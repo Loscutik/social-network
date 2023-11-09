@@ -1,9 +1,8 @@
 <script setup>
-  import HelloWorld from './views/HomeView.vue';
-  HelloWorld
+  import Home from './views/HomeView.vue';
 </script>
 <template>
-  <HelloWorld/>
+  <Home/>
 </template>
 
 <style>
