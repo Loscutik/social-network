@@ -41,14 +41,14 @@ func logging(next http.Handler) http.Handler { // middleware, to check authoriza
 	})
 }
 
-func index() http.Handler {
+func loadInitial() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fmt.Println("serving index")
+		// for requests that load the initial page?
 		w.WriteHeader(http.StatusOK)
 	})
 }
 
 func createAPIroutes(mux *http.ServeMux) *http.ServeMux {
-	mux.Handle("/", logging(index()))
+	mux.Handle("/loadInitial", logging(loadInitial()))
 	return mux
 }

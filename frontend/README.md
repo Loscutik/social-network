@@ -1,29 +1,10 @@
-# frontend
 
-This template should help get you started developing with Vue 3 in Vite.
+File ordering for Vue files: 
 
-## Recommended IDE Setup
+components are elements on a page
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur) + [TypeScript Vue Plugin (Volar)](https://marketplace.visualstudio.com/items?itemName=Vue.vscode-typescript-vue-plugin).
+views are the full pages comprising of components
 
-## Customize configuration
+icons is for svg elements
 
-See [Vite Configuration Reference](https://vitejs.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
-npm run build
-```
+router is for url routing in the frontend, handled by vue-router
