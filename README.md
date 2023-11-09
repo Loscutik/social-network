@@ -5,10 +5,10 @@
 install node dependencies
 you need to have nodeJS installed in your WSL2 along with npm.
 
-Commands after cloning repo:
-cd frontend
-npm install
+# usage
 
-if you want to look at the .vue files more comfortably, install volar extension into vs code.
+after cloning the repo, go into main directory and launch command: `sh script.sh`
 
+To stop the app, press `Ctrl+C` while focused in terminal
 
+#TODO: have it run on docker eventually
