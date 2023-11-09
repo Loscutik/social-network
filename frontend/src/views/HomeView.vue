@@ -1,9 +1,8 @@
 <script setup>
-import TheWelcome from '../components/TheWelcome.vue'
+import ClickButton from '../components/ClickButton.vue';
 </script>
 
+
 <template>
-  <main>
-    <TheWelcome />
-  </main>
+  <ClickButton/>
 </template>
