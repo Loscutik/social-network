@@ -1,12 +1,13 @@
 <script setup>
-import ClickButton from '../components/ClickButton.vue';
-import HelloWorld from '../components/HelloWorld.vue';
+import Post from '../components/Post.vue';
+import Navbar from "../components/Navbar.vue";
 </script>
 
 
 <template>
-  <ClickButton/>
-  <HelloWorld></HelloWorld>
+  <Navbar>jes</Navbar>
+  <Post/>
+
 </template>
 
 <style>
