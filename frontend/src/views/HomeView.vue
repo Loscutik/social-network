@@ -6,24 +6,23 @@
   
 </script>
   
-<script>
+<script>/*
   const posts = await fetchUserPosts()
-  console.log(posts)
+  console.log(posts)*/
 </script>
 
 <template>
   <div id="mainPage">
     <Navbar></Navbar>
     <!--<Suspense>
-      <h1>{{ posts }}</h1>
+      <h1>{{ posts.PostBody  }}</h1>
     </Suspense>-->
-    <h1>{{ posts.PostBody }}</h1>
     <Post/>
   </div>
   
 </template>
 
-<style>
+<style scoped>
   #mainPage { /* maybe change later with tailwindCSS */
     display: flex;
     flex-direction: column;

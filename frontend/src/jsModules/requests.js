@@ -17,3 +17,14 @@ export async function fetchUserPosts() {
         console.log(err)
     }
 }
+
+export async function sendLogin(event) {
+    const loginForm = Array.from(new FormData(event.target))
+    console.log(loginForm)
+}
+
+export async function sendRegister(event) {
+    const loginForm = Array.from(new FormData(event.target))
+    console.log(loginForm)
+}
+
