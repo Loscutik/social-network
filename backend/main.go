@@ -6,14 +6,16 @@ import (
 	"net/http"
 	"os"
 	"time"
+
+	"01.kood.tech/git/Hems_Chrisworth/social-network/routes"
 )
 
 func main() {
 	mux := http.NewServeMux()
-	mux = CreateAPIroutes(mux)
+	mux = routes.CreateAPIroutes(mux)
 	port, ok := os.LookupEnv("PORT")
 	if !ok {
-		port = "8080"
+		port = "8000"
 	}
 
 	addr := fmt.Sprintf(":%s", port)

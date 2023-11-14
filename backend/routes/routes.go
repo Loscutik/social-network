@@ -5,6 +5,8 @@ import (
 	"log"
 	"net/http"
 	"time"
+
+	"01.kood.tech/git/Hems_Chrisworth/social-network/handlers"
 )
 
 func routerMiddleware(next http.Handler) http.Handler { // middleware, to check authorization for example
@@ -18,6 +20,6 @@ func routerMiddleware(next http.Handler) http.Handler { // middleware, to check 
 }
 
 func CreateAPIroutes(mux *http.ServeMux) *http.ServeMux {
-	mux.Handle("/getUserPosts", routerMiddleware(GetUserPosts()))
+	mux.Handle("/getUserPosts", routerMiddleware(handlers.GetUserPosts()))
 	return mux
 }
