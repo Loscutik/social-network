@@ -11,7 +11,6 @@ import (
 func main() {
 	mux := http.NewServeMux()
 	mux = CreateAPIroutes(mux)
-
 	port, ok := os.LookupEnv("PORT")
 	if !ok {
 		port = "8080"

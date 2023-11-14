@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-func middleware(next http.Handler) http.Handler { // middleware, to check authorization for example
+func routerMiddleware(next http.Handler) http.Handler { // middleware, to check authorization for example
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
 		req := fmt.Sprintf("%s %s", r.Method, r.URL)
@@ -18,6 +18,6 @@ func middleware(next http.Handler) http.Handler { // middleware, to check author
 }
 
 func CreateAPIroutes(mux *http.ServeMux) *http.ServeMux {
-	mux.Handle("/loadInitial", middleware(GetUserPosts()))
+	mux.Handle("/getUserPosts", routerMiddleware(GetUserPosts()))
 	return mux
 }
