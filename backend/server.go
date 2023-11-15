@@ -7,7 +7,7 @@ import (
 	"os"
 	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/routes"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/pkg/routes"
 )
 
 func main() {
