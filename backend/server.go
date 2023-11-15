@@ -4,20 +4,18 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"os"
 	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/pkg/routes"
 )
 
+var port = "8000"
+
 func main() {
+	//sqlite.InitDB()
+	log.SetFlags(log.LstdFlags | log.Lshortfile) // set flags in log package to print out file/line number on errors
 	mux := http.NewServeMux()
 	mux = routes.CreateAPIroutes(mux)
-	port, ok := os.LookupEnv("PORT")
-	if !ok {
-		port = "8000"
-	}
-
 	addr := fmt.Sprintf(":%s", port)
 	server := http.Server{
 		Addr:         addr,

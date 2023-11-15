@@ -3,7 +3,6 @@
 export async function fetchUserPosts() {
     const init = {
         method: "POST",
-        'Access-Control-Allow-Origin': "http://localhost:8000"
     }
     try {
         const resp = await fetch("http://localhost:8000/getUserPosts", init)
@@ -25,14 +24,14 @@ export async function sendLogin(event) {
     })
     const init = {
         method: "POST",
-        'Access-Control-Allow-Origin': "http://localhost:8000",
-        body: loginObj
+        body: JSON.stringify(loginObj) 
     }
     try {
         const resp = await fetch("http://localhost:8000/loginUser", init)
         if (resp.ok) {
             const parsedResp = await resp.json()
-            return parsedResp
+            
+            // add the sessionID from response into cookies, then redirect the url to /home
         } else {
             throw new Error(resp.statusText)
         }
@@ -43,13 +42,16 @@ export async function sendLogin(event) {
 
 export async function sendRegister(event) {
     const loginObj = {}
-    new FormData(event.target).forEach((formEntry, key) => {
+    const formData = new FormData(event.target)
+    formData.forEach((formEntry, key) => {
         loginObj[key] = formEntry
     })
+    console.log(loginObj)
     const init = {
         method: "POST",
-        'Access-Control-Allow-Origin': "http://localhost:8000",
-        body: loginObj
+        body: JSON.stringify(loginObj) ,
+        headers: {
+        }
     }
     try {
         const resp = await fetch("http://localhost:8000/registerUser", init)
@@ -59,6 +61,6 @@ export async function sendRegister(event) {
             throw new Error(resp.statusText)
         }
     } catch (err) {
-        console.log(err)
+        alert(err)
     }
 }
