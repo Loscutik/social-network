@@ -2,30 +2,58 @@ package sqlite
 
 import (
 	"database/sql"
+	"fmt"
 	"log"
-	"os"
+
+	"github.com/golang-migrate/migrate/v4"
+	_ "github.com/golang-migrate/migrate/v4/database"
+	"github.com/golang-migrate/migrate/v4/database/sqlite3"
+	_ "github.com/mattn/go-sqlite3"
 )
 
 var DB *sql.DB
 
 func InitDB() {
 	DB = openDatabase()
-	schema, err := os.ReadFile("backend/database/schemas/tables.sql") // TODO: create a schema based on migrations
+	driver, _ := sqlite3.WithInstance(DB, &sqlite3.Config{})
+	migration, err := migrate.NewWithDatabaseInstance(
+		"sqlite3://pkg/db/migrations/sqlite?query",
+		"sqlite3", driver)
 	if err != nil {
-		log.Println(err)
+		fmt.Println("schenez")
+		log.Fatal(err)
 		return
 	}
-	_, err = DB.Exec(string(schema))
+	fmt.Println(migration)
+	/*schema, err := os.ReadFile("../migrations/sqlite/YAADAYAADA.sql") // TODO: create a schema based on migrations
 	if err != nil {
-		log.Println(err)
+		log.Fatal(err)
+		return
+		"sqlite3://pkg/db/migrations/sqlite?query"
+	}*/
+	_, err = DB.Exec("")
+	if err != nil {
+		log.Fatal(err)
 		return
 	}
 }
 
 func openDatabase() *sql.DB {
-	database, err := sql.Open("sqlite3", "backend/database/forum.db")
+	database, err := sql.Open("sqlite3", "pkg/db/forum.db")
 	if err != nil {
 		log.Fatal(err)
 	}
 	return database
 }
+
+/*
+ driver, _ := sqlite3.WithInstance(DB, &sqlite3.Config{})
+	migration, err := migrate.NewWithDatabaseInstance(
+		"pkg/db/migrations/sqlite",
+		"sqlite3", driver)
+	if err != nil {
+		fmt.Println("schenez")
+		log.Fatal(err)
+		return
+	}
+*/

@@ -6,13 +6,14 @@ import (
 	"net/http"
 	"time"
 
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/pkg/db/sqlite"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/pkg/routes"
 )
 
 var port = "8000"
 
 func main() {
-	//sqlite.InitDB()
+	sqlite.InitDB()
 	log.SetFlags(log.LstdFlags | log.Lshortfile) // set flags in log package to print out file/line number on errors
 	mux := http.NewServeMux()
 	mux = routes.CreateAPIroutes(mux)
