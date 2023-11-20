@@ -13,9 +13,10 @@ func GetUserPosts() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("get posts")
 
-		response := post{
-			0011,
-			"jeees"}
+		response := models.Post{
+            PostID:   0011,
+            PostBody: "jeees",
+        }
 		payload, _ := json.Marshal(response)
 
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
@@ -27,7 +28,7 @@ func GetUserPosts() http.Handler {
 func RegisterUser() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("register user")
-		body := userCredentials{}
+		body := models.UserCredentials{}
 		err := json.NewDecoder(r.Body).Decode(&body)
 		fmt.Println(body)
 		if err != nil {
@@ -48,7 +49,7 @@ func RegisterUser() http.Handler {
 func LoginUser() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("login user")
-		body := userCredentials{}
+		body := models.UserCredentials{}
 		err := json.NewDecoder(r.Body).Decode(&body)
 		if err != nil {
 			log.Println("error unmarshalling: ", err.Error())
