@@ -15,30 +15,41 @@ var upgrader = websocket.Upgrader{
     WriteBufferSize: 1024,
 }
 
+var connectedClients = make(map[string]*websocket.Conn) //list of active clients
+
 func WebsocketConnectionHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Retrieve user information (userID) from the request context (this is given to the req context in the middleware)
+		userID, ok := r.Context().Value("userID").(string) //ok -> boolean true if userID string was found in the context
+		if !ok {
+			log.Println("Error getting userID from context (check middleware)")
+			w.Header().Add("Access-Control-Allow-Origin", "*")
+			w.WriteHeader(http.StatusForbidden)
+			return
+		}
+		
 		//upgrade web connection to use websocket
-		conn, err := upgrader.Upgrade(w, r, nil)
+		connection, err := upgrader.Upgrade(w, r, nil)
 		if err != nil {
 			log.Println(err)
 			return
 		}
-		defer conn.Close()
-
+		defer connection.Close()
+		
 		for {
-			messageType, payload, err := conn.ReadMessage() //read message
+			messageType, payload, err := connection.ReadMessage() //read message
 			if err != nil {
 				log.Println(err)
                 return
             }
-			
+
 			if messageType == websocket.TextMessage {
 				var msg models.Message
                 if err := json.Unmarshal(payload, &msg); err != nil {
                     log.Println(err)
                     return
                 }
-                handleWebsocketMessage(conn, msg) // decide on what to do with the websocket message
+                handleWebsocketMessage(connection, msg) // decide on what to do with the websocket message
 			}
 		}
 	})
@@ -61,7 +72,9 @@ func handleChatMessage(conn *websocket.Conn, msg models.Message) {
 }
 
 func handleLoginAction(conn *websocket.Conn, msg models.Message) {
+	//once user has logged in, add user to connectedClients map
 }
 
 func handleLogoutAction(conn *websocket.Conn, msg models.Message) {
+	//remove user from connectedClients map when they clicked log out
 }
