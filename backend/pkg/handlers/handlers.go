@@ -5,21 +5,9 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 )
-
-type post struct {
-	PostID   int
-	PostBody string
-}
-
-type userCredentials struct {
-	Username    string
-	Password    string
-	Email       string
-	FirstName   string
-	LastName    string
-	DateOfBirth string
-}
 
 func GetUserPosts() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

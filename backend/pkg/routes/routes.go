@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/pkg/handlers"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/handlers"
 )
 
 func routerMiddleware(next http.Handler) http.Handler { // middleware, to check authentication
@@ -32,5 +32,6 @@ func CreateAPIroutes(mux *http.ServeMux) *http.ServeMux {
 	mux.Handle("/getUserPosts", routerMiddleware(handlers.GetUserPosts()))
 	mux.Handle("/loginUser", routerMiddleware(handlers.LoginUser()))
 	mux.Handle("/registerUser", routerMiddleware(handlers.RegisterUser()))
+	mux.Handle("/websocket", routerMiddleware(handlers.WebsocketConnectionHandler())) //websocket stuff here
 	return mux
 }
