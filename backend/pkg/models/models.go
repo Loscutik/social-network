@@ -17,5 +17,5 @@ type UserCredentials struct {
 type Message struct {
     Body       string `json:"body"`
     Sender     string `json:"sender"`
-    MessageType string `json:"messageType"`
+    MessageType string `json:"messageType"` // msg, login, logout
 }
