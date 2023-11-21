@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/pkg/handlers"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/handlers"
 )
 
 func routerMiddleware(next http.Handler) http.Handler { // middleware, to check authentication

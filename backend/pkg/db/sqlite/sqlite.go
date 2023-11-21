@@ -16,8 +16,9 @@ var DB *sql.DB
 func InitDB() {
 	DB = openDatabase()
 	driver, _ := sqlite3.WithInstance(DB, &sqlite3.Config{})
+	fmt.Println(driver.Version())
 	migration, err := migrate.NewWithDatabaseInstance(
-		"sqlite3://pkg/db/migrations/sqlite?query",
+		"file://pkg/db/migrations/sqlite",
 		"sqlite3", driver)
 	if err != nil {
 		fmt.Println("schenez")
