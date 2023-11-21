@@ -1,5 +1,5 @@
 
-const ws = new WebSocket('ws://your-backend-url/websocket');
+const ws = new WebSocket('ws://localhost:8080');
 
 ws.onopen = function (event) {
     console.log('WebSocket connection opened:', event);
