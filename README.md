@@ -9,9 +9,15 @@ you need to have nodeJS installed in your WSL2 along with npm.
 
 # usage
 
+In WSL/Linux:
 After cloning the repo, go into main directory and launch command: `sh script.sh`. This will launch the frontend of the website.
-Then open terminal in `backend` directory and run command `go run .`. This will run the server of the project.
+Then open terminal in `backend` directory and run command `go run .`. This will run the backend server of the project.
 
 To stop the app, press `Ctrl+C` while focused in terminal
+
+In Windows:
+Go to the `/frontend` repository and run:
+`npm install`
+`npm run dev`
 
 #TODO: have it run on docker eventually

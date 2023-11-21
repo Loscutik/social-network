@@ -5,18 +5,22 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/golang-migrate/migrate/v4"
-	_ "github.com/golang-migrate/migrate/v4/database"
-	"github.com/golang-migrate/migrate/v4/database/sqlite3"
+	"github.com/golang-migrate/migrate"
+	_ "github.com/golang-migrate/migrate/database"
+	"github.com/golang-migrate/migrate/database/sqlite3"
 	_ "github.com/mattn/go-sqlite3"
 )
 
 var DB *sql.DB
 
-func InitDB() {
+func InitDB() { // have go-migrate run all the up migrations
 	DB = openDatabase()
-	driver, _ := sqlite3.WithInstance(DB, &sqlite3.Config{})
-	fmt.Println(driver.Version())
+	driver, err := sqlite3.WithInstance(DB, &sqlite3.Config{})
+	if err != nil {
+		fmt.Println("error opening driver")
+		log.Fatal(err)
+		return
+	}
 	migration, err := migrate.NewWithDatabaseInstance(
 		"file://pkg/db/migrations/sqlite",
 		"sqlite3", driver)
@@ -26,21 +30,26 @@ func InitDB() {
 		return
 	}
 	fmt.Println(migration)
+	err = migration.Up()
+	if err != nil {
+		log.Fatal(err)
+		return
+	}
 	/*schema, err := os.ReadFile("../migrations/sqlite/YAADAYAADA.sql") // TODO: create a schema based on migrations
 	if err != nil {
 		log.Fatal(err)
 		return
 		"sqlite3://pkg/db/migrations/sqlite?query"
-	}*/
+	}
 	_, err = DB.Exec("")
 	if err != nil {
 		log.Fatal(err)
 		return
-	}
+	}*/
 }
 
 func openDatabase() *sql.DB {
-	database, err := sql.Open("sqlite3", "pkg/db/forum.db")
+	database, err := sql.Open("sqlite3", "pkg/db/social-network.db")
 	if err != nil {
 		log.Fatal(err)
 	}
