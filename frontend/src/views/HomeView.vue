@@ -1,9 +1,16 @@
 <script setup>
   import Post from '../components/Post.vue';
   import Navbar from "../components/Navbar.vue";
-  import { fetchUserPosts } from '../jsModules/requests.js';
+  import ChatButton from "../components/ChatButton.vue";
+  import Chat from "../components/Chat.vue"; 
+  import { ref } from 'vue';
 
-  
+  const isChatOpen = ref(false); // Add isChatOpen ref
+
+  // Method to open the chat window
+  const openChatWindow = () => {
+    isChatOpen.value = true;
+  };
 </script>
   
 <script>/*
@@ -18,8 +25,9 @@
       <h1>{{ posts.PostBody  }}</h1>
     </Suspense>-->
     <Post/>
+    <ChatButton @open-chat="openChatWindow"/>
+    <Chat v-if="isChatOpen"/>
   </div>
-  
 </template>
 
 <style scoped>

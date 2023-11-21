@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-
 	"github.com/gorilla/websocket"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
@@ -28,7 +27,7 @@ func WebsocketConnectionHandler() http.Handler {
 			w.WriteHeader(http.StatusForbidden)
 			return
 		}
-		fmt.Println(userID)
+		
 		//upgrade web connection to use websocket
 		connection, err := upgrader.Upgrade(w, r, nil)
 		if err != nil {
@@ -37,10 +36,14 @@ func WebsocketConnectionHandler() http.Handler {
 		}
 		defer connection.Close()
 
+		// Add user to connectedClients map of (userID and *websocket.Conn)
+		connectedClients[userID] = connection
+
 		for {
 			messageType, payload, err := connection.ReadMessage() //read message
 			if err != nil {
 				log.Println(err)
+				delete(connectedClients, userID)
 				return
 			}
 
@@ -70,6 +73,19 @@ func handleWebsocketMessage(conn *websocket.Conn, msg models.Message) {
 }
 
 func handleChatMessage(conn *websocket.Conn, msg models.Message) {
+    // Check if the message is intended for a specific user
+    recipient, found := connectedClients[msg.Recipient]
+    if !found {
+        log.Println("Recipient not found in connectedClients")
+        return
+    }
+
+    // Forward the message to the recipient to frontend ws.js
+    err := recipient.WriteJSON(msg)
+    if err != nil {
+        log.Println("Error forwarding message to recipient:", err)
+        return
+    }
 }
 
 func handleLoginAction(conn *websocket.Conn, msg models.Message) {
