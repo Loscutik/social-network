@@ -5,9 +5,10 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/golang-migrate/migrate"
-	_ "github.com/golang-migrate/migrate/database"
-	"github.com/golang-migrate/migrate/database/sqlite3"
+	"github.com/golang-migrate/migrate/v4"
+	_ "github.com/golang-migrate/migrate/v4/database"
+	"github.com/golang-migrate/migrate/v4/database/sqlite3"
+	_ "github.com/golang-migrate/migrate/v4/database/sqlite3"
 	_ "github.com/mattn/go-sqlite3"
 )
 
@@ -40,11 +41,6 @@ func InitDB() { // have go-migrate run all the up migrations
 		log.Fatal(err)
 		return
 		"sqlite3://pkg/db/migrations/sqlite?query"
-	}
-	_, err = DB.Exec("")
-	if err != nil {
-		log.Fatal(err)
-		return
 	}*/
 }
 
