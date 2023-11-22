@@ -1,11 +1,11 @@
 package routes
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/http"
 	"time"
-	"context"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/handlers"
@@ -26,7 +26,8 @@ func routerMiddleware(next http.Handler) http.Handler { // middleware, to check 
 		if err != nil {
 			log.Println("Error getting userID from session:", err)
 			w.Header().Add("Access-Control-Allow-Origin", "*")
-			w.WriteHeader(http.StatusForbidden)
+			w.WriteHeader(http.StatusUnauthorized)
+
 			return
 		}
 
@@ -47,8 +48,8 @@ func routerMiddleware(next http.Handler) http.Handler { // middleware, to check 
 
 func CreateAPIroutes(mux *http.ServeMux) *http.ServeMux {
 	mux.Handle("/getUserPosts", routerMiddleware(handlers.GetUserPosts()))
-	mux.Handle("/loginUser", routerMiddleware(handlers.LoginUser()))
-	mux.Handle("/registerUser", routerMiddleware(handlers.RegisterUser()))
+	mux.Handle("/loginUser", handlers.LoginUser())
+	mux.Handle("/registerUser", handlers.RegisterUser())
 	mux.Handle("/websocket", routerMiddleware(handlers.WebsocketConnectionHandler())) //websocket stuff here
 	return mux
 }

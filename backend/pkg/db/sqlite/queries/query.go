@@ -1,5 +1,31 @@
 package queries
 
-func GetUserIDFromSession(cookie string) (string, error) { // TODO:
-	return "yes", nil
+import (
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+)
+
+func GetUserIDFromSession(cookie string) (string, error) {
+	userID := ""
+	err := sqlite.DB.QueryRow(getIDFromSession, cookie).Scan(&userID)
+	if err != nil {
+		return "", err
+	}
+	return userID, err
+}
+
+func CheckUserCredentials(user models.UserCredentials) (string, error) { // when logging in, return userID from database to the frontend client
+	credentials := struct {
+		userID        string
+		password_hash string
+	}{}
+	err := sqlite.DB.QueryRow(checkUserCredsQuery, user.Username).Scan(&credentials.userID, &credentials.password_hash)
+	if err != nil {
+		return "", err
+	}
+	if !helpers.CompareHashToPassword(credentials.password_hash, user.Password) { // check password
+		return "", err
+	}
+	return credentials.userID, err
 }

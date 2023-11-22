@@ -10,6 +10,7 @@ import { sendRegister } from '../jsModules/requests.js';
         <input type="email" name="email" placeholder="email">
         <input type="text" name="firstName" placeholder="First Name">
         <input type="text" name="lastName" placeholder="Last Name">
+        <input type="text" name="userName" placeholder="Username">
         <input type="text" name="dateOfBirth" placeholder="DATEOFBIRTH INPUT TYPE CALENDAR????">
         <input type="password" name="password" placeholder="Password">
         <input type="submit" value="Register">
