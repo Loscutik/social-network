@@ -4,6 +4,7 @@
   import ChatButton from "../components/ChatButton.vue";
   import Chat from "../components/Chat.vue"; 
   import { ref } from 'vue';
+  import LogoutButton from '../components/LogoutButton.vue';
 
   const isChatOpen = ref(false); // Add isChatOpen ref
 
@@ -20,6 +21,7 @@
 
 <template>
   <div id="mainPage">
+    <LogoutButton></LogoutButton>
     <Navbar></Navbar>
     <!--<Suspense>
       <h1>{{ posts.PostBody  }}</h1>

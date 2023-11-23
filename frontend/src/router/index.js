@@ -4,10 +4,9 @@ import ProfileView from '../views/ProfileView.vue';
 import PageNotFound from '../views/PageNotFound.vue';
 import LoginView from '../views/LoginView.vue';
 import RegisterView from '../views/RegisterView.vue';
-import auth from '../middleware/auth.js';
 import checkAuth from '../middleware/auth.js';
+import { sendLogout } from '../jsModules/requests.js';
 
-const loggedIn = true
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -33,9 +32,6 @@ const router = createRouter({
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       component: ProfileView,
-      /*meta: {
-        middleware: auth,
-      }*/
     },
     {
       path: '/login',
@@ -47,18 +43,19 @@ const router = createRouter({
       name: 'register',
       component: RegisterView,
     },
+    {
+      path: '/logout',
+      name: 'logout',
+      component: sendLogout,
+    },
   ]
 })
 
 router.beforeEach(async function (to, from) {
-  console.log(from, to)
+  const authenticated = await checkAuth()
   if (to.path!="/login" && to.path!="/register") {
-    const authenticated = await checkAuth()
-    console.log(authenticated)
     if (!authenticated) return '/login'
   } else {
-    const authenticated = await checkAuth()
-    console.log(authenticated)
     if (authenticated) return '/'
   }
 })

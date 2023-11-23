@@ -49,6 +49,7 @@ func routerMiddleware(next http.Handler) http.Handler { // middleware, to check 
 func CreateAPIroutes(mux *http.ServeMux) *http.ServeMux {
 	mux.Handle("/getUserPosts", routerMiddleware(handlers.GetUserPosts()))
 	mux.Handle("/loginUser", handlers.LoginUser())
+	mux.Handle("/logout", handlers.LogoutUser())
 	mux.Handle("/registerUser", handlers.RegisterUser())
 	mux.Handle("/websocket", routerMiddleware(handlers.WebsocketConnectionHandler())) //websocket stuff here
 	mux.Handle("/checkAuth", routerMiddleware(passAuth()))
@@ -57,9 +58,6 @@ func CreateAPIroutes(mux *http.ServeMux) *http.ServeMux {
 
 func passAuth() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Add("Access-Control-Allow-Credentials", "true")
-		w.Header().Add("Access-Control-Allow-Headers", "*")
-		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.WriteHeader(http.StatusOK)
 	})
 }

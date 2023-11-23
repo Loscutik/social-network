@@ -31,6 +31,8 @@ export async function sendLogin(event) {
         if (resp.ok) {
             const parsedResp = await resp.json()
             console.log(parsedResp)
+            
+            document.cookie = "userLoggedIn" + "=" + (parsedResp.SessionID || "")  +"; expires="+ Date.now()+3600 + ";SameSite=None; Secure; path=/";
             window.location.href = "/";
             // add the sessionID from response into cookies, then redirect the url to /home
         } else {
@@ -63,6 +65,28 @@ export async function sendRegister(event) {
             const parsedResp = await resp.json()
             console.log(parsedResp)
             return parsedResp.Errors
+            throw new Error(parsedResp)
+        }
+    } catch (err) {
+        console.log(err)
+        alert(err)
+    }
+}
+
+export async function sendLogout() {
+    const init = {
+        method: "POST",
+        credentials: 'include', // this will send the cookie in the request
+    }
+    try {
+        const resp = await fetch("http://localhost:8000/logout", init)
+        if (resp.ok) {
+            console.log("logout ok")
+            document.cookie = "userLoggedIn=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"; 
+            window.location.href = "/";
+        } else {
+            
+            const parsedResp = await resp.json()
             throw new Error(parsedResp)
         }
     } catch (err) {

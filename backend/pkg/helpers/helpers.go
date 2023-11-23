@@ -2,6 +2,7 @@ package helpers
 
 import (
 	"log"
+	"time"
 
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
@@ -24,4 +25,10 @@ func HashPassword(password string) (string, error) {
 func CompareHashToPassword(hashedPassword, password string) bool {
 	err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
 	return err == nil
+}
+
+func GetCurrentTime() string {
+	currentTime := time.Now()
+	timeStr := currentTime.Format("02.01.2006") + " " + currentTime.Format("15:04:05")
+	return timeStr
 }

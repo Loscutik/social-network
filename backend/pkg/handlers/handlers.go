@@ -14,15 +14,21 @@ import (
 
 func GetUserPosts() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		fmt.Println("get posts")
-
-		response := models.Post{
-			PostID:   0011,
-			PostBody: "jeees",
-		}
-		payload, _ := json.Marshal(response)
-
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
+		w.Header().Add("Access-Control-Allow-Credentials", "true")
+		w.Header().Add("Access-Control-Allow-Headers", "*")
+		fmt.Println("get user posts")
+
+		posts, err := queries.GetUserPosts()
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		payload, err := json.Marshal(posts)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
 		w.WriteHeader(http.StatusOK)
 		w.Write(payload)
 	})
@@ -89,19 +95,32 @@ func LoginUser() http.Handler {
 			Name:     "userLoggedIn",
 			Value:    sessionID,
 			MaxAge:   3600,
-			Path:     "http://localhost:8080",
+			Path:     "http://localhost:8000",
 			SameSite: http.SameSiteNoneMode,
 			Secure:   true,
 		}
 		payload, _ := json.Marshal(struct {
-			UserID   string
-			Username string
-		}{userID, body.Username})
+			UserID    string
+			Username  string
+			SessionID string
+		}{userID, body.Username, sessionID})
 
-		// then we send 200OK resp along with the sessionID, which the frontend will store in cookies
-		http.SetCookie(w, &cookie)
+		http.SetCookie(w, &cookie) // TODO: get it working without sending cookie in payload
 		w.WriteHeader(http.StatusOK)
 		w.Write(payload)
 
+	})
+}
+
+func LogoutUser() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
+		w.Header().Add("Access-Control-Allow-Credentials", "true")
+		w.Header().Add("Access-Control-Allow-Headers", "*")
+		cookie, _ := r.Cookie("userLoggedIn")
+		if err := queries.DeleteCookieFromDB(cookie); err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+		}
+		w.WriteHeader(http.StatusOK)
 	})
 }

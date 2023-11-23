@@ -2,5 +2,6 @@
 *,
 *::before,
 *::after {
+  border: solid 1px black;
   margin: 5px;
 }

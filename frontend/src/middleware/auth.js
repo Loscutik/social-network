@@ -1,6 +1,6 @@
 export default async function checkAuth() {
   const cookie = getCookieValue("userLoggedIn")
-  if (cookie != "") {
+  if (cookie != undefined) {
     const authenticated = await checkSessionID()
     if (authenticated) {
       return true
@@ -25,7 +25,6 @@ async function checkSessionID() {
   try {
     const resp = await fetch("http://localhost:8000/checkAuth", init)
     if (resp.ok) {
-      console.log("jeees")
       return true
     } else {
       throw new Error(resp.statusText);

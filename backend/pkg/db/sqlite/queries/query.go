@@ -29,3 +29,8 @@ func CheckUserCredentials(user models.UserCredentials) (string, error) { // when
 	}
 	return credentials.userID, err
 }
+
+func GetUserPosts() ([]models.Post, error) {
+	var posts = []models.Post{}
+	return posts, nil
+}

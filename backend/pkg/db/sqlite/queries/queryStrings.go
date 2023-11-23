@@ -8,7 +8,8 @@ var insertUserQuery = `INSERT INTO users (
 	VALUES
 	(
 		?,?,?,?
-	)`
+	)
+`
 
 var checkUserCredsQuery = `SELECT
 	userID,
@@ -16,11 +17,19 @@ var checkUserCredsQuery = `SELECT
 	FROM 
 		users 
 	WHERE 
-		userName = ?`
+		userName = ?
+`
 
 var getUserIDFromSession = `SELECT
 	userID
 	FROM 
 		sessions 
 	WHERE 
-		sessionID = ?`
+		sessionID = ?
+`
+
+var deleteSessionQuery = `DELETE FROM 
+sessions
+WHERE userID LIKE (
+	SELECT userID from sessions WHERE sessionID = ?
+)`

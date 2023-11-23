@@ -1,6 +1,6 @@
 <template>
     <header class="navbar">
-        <div class="navbar-items flex flex-wrap justify-between items-center mx-auto max-w-screen-xl p-4 top-0 fixed animate rounded-xl bg-purple-800 text-white text-sm">
+        <div class="navbar-items flex flex-wrap justify-between items-center mx-auto max-w-screen-xl p-4 top-0 rounded-xl bg-purple-800 text-white text-sm">
             <h2>Navbar</h2>
             <a href="/profile">LINK TO CURRENT PROFILE, User Name (leads to profile)</a> 
             <h2>user settings</h2>
