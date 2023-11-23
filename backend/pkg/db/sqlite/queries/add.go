@@ -7,6 +7,8 @@ import (
 )
 
 func AddUserToDatabase(user models.UserCredentials) error {
+
+	// check if user exists
 	userID, err := helpers.GenerateNewUUID()
 	if err != nil {
 		return err
@@ -18,7 +20,7 @@ func AddUserToDatabase(user models.UserCredentials) error {
 	if _, err = sqlite.DB.Exec(insertUserQuery, userID, user.Email, user.Username, password_hash); err != nil {
 		return err
 	}
-	return nil
+	return err
 }
 
 func AddSessionToDatabase(userID, cookie string) error {

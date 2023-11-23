@@ -1,0 +1,37 @@
+export default async function checkAuth() {
+  const cookie = getCookieValue("userLoggedIn")
+  if (cookie != "") {
+    const authenticated = await checkSessionID()
+    if (authenticated) {
+      return true
+    }
+  } 
+  return false
+}
+
+function getCookieValue(name) {
+  const regex = new RegExp(`(^| )${name}=([^;]+)`)
+  const match = document.cookie.match(regex)
+  if (match) {
+    return match[2]
+  }
+}
+
+async function checkSessionID() {
+  const init = {
+    method: "GET",
+    credentials: 'include' // this will send the cookie in the request
+  }
+  try {
+    const resp = await fetch("http://localhost:8000/checkAuth", init)
+    if (resp.ok) {
+      console.log("jeees")
+      return true
+    } else {
+      throw new Error(resp.statusText);
+    }
+  } catch (err) {
+    console.log(err)
+    return false
+  }
+}

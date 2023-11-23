@@ -4,6 +4,8 @@ import ProfileView from '../views/ProfileView.vue';
 import PageNotFound from '../views/PageNotFound.vue';
 import LoginView from '../views/LoginView.vue';
 import RegisterView from '../views/RegisterView.vue';
+import auth from '../middleware/auth.js';
+import checkAuth from '../middleware/auth.js';
 
 const loggedIn = true
 
@@ -14,11 +16,15 @@ const router = createRouter({
       path: '/:catchAll(.*)*',
       name: "PageNotFound",
       component: PageNotFound,
+      
     },
     {
       path: '/',
       name: 'home',
       component: HomeView,
+      /*meta: {
+        middleware: auth,
+      }*/
     },
     {
       path: '/profile',
@@ -27,6 +33,9 @@ const router = createRouter({
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
       component: ProfileView,
+      /*meta: {
+        middleware: auth,
+      }*/
     },
     {
       path: '/login',
@@ -41,29 +50,21 @@ const router = createRouter({
   ]
 })
 
-export default router
-
-/*
-router.beforeEach(function (to, from, next) {
-  console.log('beforeEach', to.path + ' - Auth: ' + auth.user.authenticated)
-  if ((to.path !== '/login' && to.path !== 'login') && !auth.user.authenticated) {
-    next({ path: '/login' })
-  } else if ((to.path === '/login' || to.path === 'login') && auth.user.authenticated) {
-    next({ path: '/' })
+router.beforeEach(async function (to, from) {
+  console.log(from, to)
+  if (to.path!="/login" && to.path!="/register") {
+    const authenticated = await checkAuth()
+    console.log(authenticated)
+    if (!authenticated) return '/login'
   } else {
-    next()
+    const authenticated = await checkAuth()
+    console.log(authenticated)
+    if (authenticated) return '/'
   }
 })
 
 
 
-  // Whenerver Server Gives 401 Status Code, it logouts and redirect to login page
-Vue.http.interceptors.push(function (request, next) {
-  next(function (response) {
-    if (response.status === 401) {
-      let msg = response.body.returnMessage
-      localStorage.setItem('logoutReason', msg)
-      auth.logout()
-    }
-  })
-})*/
+export default router
+
+

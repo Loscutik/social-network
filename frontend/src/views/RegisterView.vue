@@ -1,7 +1,7 @@
 <script setup>
 import { sendRegister } from '../jsModules/requests.js';
 
-
+// have it display the error from sendRegister here
 </script>
 
 <template>
@@ -15,4 +15,5 @@ import { sendRegister } from '../jsModules/requests.js';
         <input type="password" name="password" placeholder="Password">
         <input type="submit" value="Register">
     </form>
+    <a href="/login">Login</a>
 </template>

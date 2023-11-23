@@ -30,10 +30,11 @@ export async function sendLogin(event) {
         const resp = await fetch("http://localhost:8000/loginUser", init)
         if (resp.ok) {
             const parsedResp = await resp.json()
-            
+            console.log(parsedResp)
+            window.location.href = "/";
             // add the sessionID from response into cookies, then redirect the url to /home
         } else {
-            throw new Error(resp.statusText)
+            throw new Error(resp)
         }
     } catch (err) {
         console.log(err)
@@ -58,9 +59,14 @@ export async function sendRegister(event) {
         if (resp.ok) {
             sendLogin(event) // if registering user went fine, then we log the user in
         } else {
-            throw new Error(resp.statusText)
+            
+            const parsedResp = await resp.json()
+            console.log(parsedResp)
+            return parsedResp.Errors
+            throw new Error(parsedResp)
         }
     } catch (err) {
+        console.log(err)
         alert(err)
     }
 }

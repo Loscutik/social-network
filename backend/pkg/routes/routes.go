@@ -14,20 +14,20 @@ import (
 func routerMiddleware(next http.Handler) http.Handler { // middleware, to check authentication
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		//check if user has cookie
+		w.Header().Add("Access-Control-Allow-Credentials", "true")
+		w.Header().Add("Access-Control-Allow-Headers", "*")
+		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		cookie, err := r.Cookie("userLoggedIn")
-		if err == nil { // if user does not have cookie in r header, direct to main page, TODO: change to err != nil when cookies are working
-			log.Println("Error getting cookie.")
-			w.Header().Add("Access-Control-Allow-Origin", "*")
-			w.WriteHeader(http.StatusForbidden)
+		if err != nil { // if user does not have cookie in r header, direct to main page, TODO: change to err != nil when cookies are working
+			log.Println("Error getting cookie:", err)
+			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
 		// TODO: Check if the cookie value exists in the sessions table, if not, redirect user to login page
 		userID, err := queries.GetUserIDFromSession(cookie.Value)
 		if err != nil {
 			log.Println("Error getting userID from session:", err)
-			w.Header().Add("Access-Control-Allow-Origin", "*")
 			w.WriteHeader(http.StatusUnauthorized)
-
 			return
 		}
 
@@ -51,5 +51,15 @@ func CreateAPIroutes(mux *http.ServeMux) *http.ServeMux {
 	mux.Handle("/loginUser", handlers.LoginUser())
 	mux.Handle("/registerUser", handlers.RegisterUser())
 	mux.Handle("/websocket", routerMiddleware(handlers.WebsocketConnectionHandler())) //websocket stuff here
+	mux.Handle("/checkAuth", routerMiddleware(passAuth()))
 	return mux
+}
+
+func passAuth() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Access-Control-Allow-Credentials", "true")
+		w.Header().Add("Access-Control-Allow-Headers", "*")
+		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
+		w.WriteHeader(http.StatusOK)
+	})
 }

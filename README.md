@@ -21,3 +21,14 @@ Go to the `/frontend` repository and run:
 `npm run dev`
 
 #TODO: have it run on docker eventually
+
+
+# 
+You will have to create a Facebook-like social network that will contain the following features:
+
+Followers
+Profile
+Posts
+Groups
+Notification
+Chats

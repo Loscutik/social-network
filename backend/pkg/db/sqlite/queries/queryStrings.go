@@ -18,7 +18,7 @@ var checkUserCredsQuery = `SELECT
 	WHERE 
 		userName = ?`
 
-var getIDFromSession = `SELECT
+var getUserIDFromSession = `SELECT
 	userID
 	FROM 
 		sessions 

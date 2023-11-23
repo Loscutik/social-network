@@ -2,12 +2,9 @@ package models
 
 import "github.com/gorilla/websocket"
 
-type errorMessage struct {
+type ErrorMessage struct {
 	Errors string
 }
-
-var InvalidCredentials = errorMessage{"Invalid credentials"}
-var Unauthorized = errorMessage{"Not logged in"}
 
 type Post struct {
 	PostID   int

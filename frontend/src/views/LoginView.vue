@@ -12,4 +12,5 @@ import { sendLogin } from '../jsModules/requests.js';
         <input type="password" name="password" placeholder="Password">
         <input type="submit" value="Login">
     </form>
+    <a href="/register">Register</a>
 </template>

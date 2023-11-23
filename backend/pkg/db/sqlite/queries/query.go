@@ -8,7 +8,7 @@ import (
 
 func GetUserIDFromSession(cookie string) (string, error) {
 	userID := ""
-	err := sqlite.DB.QueryRow(getIDFromSession, cookie).Scan(&userID)
+	err := sqlite.DB.QueryRow(getUserIDFromSession, cookie).Scan(&userID)
 	if err != nil {
 		return "", err
 	}
