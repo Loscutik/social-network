@@ -35,11 +35,13 @@ export async function sendLogin(event) {
             document.cookie = "userLoggedIn" + "=" + (parsedResp.SessionID || "")  +"; expires="+ Date.now()+3600 + ";SameSite=None; Secure; path=/";
             window.location.href = "/";
             // add the sessionID from response into cookies, then redirect the url to /home
+            return
         } else {
-            throw new Error(resp)
+            throw new Error(resp.statusText)
         }
     } catch (err) {
         console.log(err)
+        return "Invalid credentials"
     }
 }
 
@@ -97,7 +99,11 @@ export async function sendLogout() {
 
 export async function getAllPosts() {
     try {
-        const resp = await fetch("https://jsonplaceholder.typicode.com/posts") // placeholder endpoint
+        const init = {
+            method: "GET",
+            credentials: 'include', // this will send the cookie in the request
+        }
+        const resp = await fetch("https://jsonplaceholder.typicode.com/posts", init) // placeholder endpoint
         if (resp.ok) {
             const parsed = await resp.json()
             console.log(parsed)
@@ -109,5 +115,35 @@ export async function getAllPosts() {
         
         console.log(error)
         return error
+    }
+}
+
+export async function submitPost(e) {
+    const postObj = {}
+    const formData = new FormData(e.target)
+    formData.forEach((formEntry, key) => {
+        postObj[key] = formEntry
+    })
+    console.log(postObj)
+    const init = {
+        method: "POST",
+        body: JSON.stringify(postObj) ,
+        credentials: 'include', // this will send the cookie in the request
+    }
+    try {
+        const resp = await fetch("http://localhost:8000/submitPost", init)
+        if (resp.ok) {
+            const parsed = await resp.json()
+            console.log(parsed)
+        } else {
+            
+            const parsedResp = await resp.json()
+            console.log(parsedResp)
+            return parsedResp.Errors
+            throw new Error(parsedResp)
+        }
+    } catch (err) {
+        console.log(err)
+        alert(err)
     }
 }

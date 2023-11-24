@@ -1,10 +1,11 @@
 <script setup>
 import { ref } from 'vue';
 import { sendRegister } from '../jsModules/requests.js';
-    let error = ref("")
+    let error = ref()
     async function handleRegister(e) {
         error.value = await sendRegister(e)
     }
+    
 </script>
 
 <template>
@@ -18,8 +19,8 @@ import { sendRegister } from '../jsModules/requests.js';
         <input type="password" name="password" placeholder="Password">
         <input type="submit" value="Register">
     </form>
-    <alert-box>
+    <div v-if="error!=undefined" class="demo-alert-box">
         {{ error }}
-    </alert-box>
+    </div>
     <a href="/login">Login</a>
 </template>
