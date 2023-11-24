@@ -5,7 +5,6 @@ import { sendRegister } from '../jsModules/requests.js';
     async function handleRegister(e) {
         error.value = await sendRegister(e)
     }
-// have it display the error from sendRegister here
 </script>
 
 <template>
@@ -19,6 +18,8 @@ import { sendRegister } from '../jsModules/requests.js';
         <input type="password" name="password" placeholder="Password">
         <input type="submit" value="Register">
     </form>
-    <h1>{{ error }}</h1>
+    <alert-box>
+        {{ error }}
+    </alert-box>
     <a href="/login">Login</a>
 </template>

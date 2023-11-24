@@ -95,7 +95,7 @@ func LoginUser() http.Handler {
 			Name:     "userLoggedIn",
 			Value:    sessionID,
 			MaxAge:   3600,
-			Path:     "http://localhost:8000",
+			Path:     "http://localhost:8080", // TODO: path of the frontend?
 			SameSite: http.SameSiteNoneMode,
 			Secure:   true,
 		}
@@ -122,5 +122,14 @@ func LogoutUser() http.Handler {
 			w.WriteHeader(http.StatusInternalServerError)
 		}
 		w.WriteHeader(http.StatusOK)
+	})
+}
+
+func GetPosts() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
+		w.Header().Add("Access-Control-Allow-Credentials", "true")
+		w.Header().Add("Access-Control-Allow-Headers", "*")
+		//cookie, _ := r.Cookie("userLoggedIn")
 	})
 }

@@ -1,6 +1,15 @@
+<script setup>
+    const props = defineProps({
+        title: String,
+        body: String
+    })
+</script>
+
+
 <template>
     <div class="postBox">
-        <h1>post content</h1>
+        <h1>{{ title }}</h1>
+        <p>{{ body }}</p>
         <button>comments (number of comments)</button>
     </div>
 </template>

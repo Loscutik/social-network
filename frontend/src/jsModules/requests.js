@@ -94,3 +94,20 @@ export async function sendLogout() {
         alert(err)
     }
 }
+
+export async function getAllPosts() {
+    try {
+        const resp = await fetch("https://jsonplaceholder.typicode.com/posts") // placeholder endpoint
+        if (resp.ok) {
+            const parsed = await resp.json()
+            console.log(parsed)
+            return parsed
+        } else {
+            throw new Error(resp.statusText)
+        }
+    } catch (error) {
+        
+        console.log(error)
+        return error
+    }
+}

@@ -20,7 +20,7 @@ func CheckUserCredentials(user models.UserCredentials) (string, error) { // when
 		userID        string
 		password_hash string
 	}{}
-	err := sqlite.DB.QueryRow(checkUserCredsQuery, user.Username).Scan(&credentials.userID, &credentials.password_hash)
+	err := sqlite.DB.QueryRow(checkUserCredsQuery, user.Username, user.Username).Scan(&credentials.userID, &credentials.password_hash)
 	if err != nil {
 		return "", err
 	}
