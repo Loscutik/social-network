@@ -15,7 +15,7 @@ var DB *sql.DB
 
 func InitDB() { // have go-migrate run all the up migrations
 	DB = openDatabase()
-	//applyUpMigrations()
+	applyUpMigrations()
 	//applyDownMigrations()
 }
 

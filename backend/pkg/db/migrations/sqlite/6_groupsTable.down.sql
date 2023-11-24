@@ -1,1 +1,2 @@
-DROP TABLE groups
+DROP TABLE userGroups
+DROP TABLE groupNames

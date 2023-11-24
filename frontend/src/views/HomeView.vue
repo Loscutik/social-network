@@ -4,7 +4,7 @@
   import ChatButton from "../components/ChatButton.vue";
   import Chat from "../components/Chat.vue"; 
   import { ref } from 'vue';
-  import LogoutButton from '../components/LogoutButton.vue';
+import CreatePostBox from '../components/CreatePostBox.vue';
 
   const isChatOpen = ref(false); // Add isChatOpen ref
 
@@ -20,12 +20,12 @@
 </script>
 
 <template>
-  <div id="mainPage">
-    <LogoutButton></LogoutButton>
+  <div id="mainPage" class="content-center bg-purple content-around">
     <Navbar></Navbar>
     <!--<Suspense>
       <h1>{{ posts.PostBody  }}</h1>
     </Suspense>-->
+    <CreatePostBox></CreatePostBox>
     <Post/>
     <ChatButton @open-chat="openChatWindow"/>
     <Chat v-if="isChatOpen"/>

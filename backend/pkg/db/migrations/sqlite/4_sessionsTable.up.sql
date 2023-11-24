@@ -1,3 +1,3 @@
 CREATE TABLE sessions (
-sessionID TEXT,
+sessionID TEXT PRIMARY KEY,
 userID TEXT REFERENCES users(userID));

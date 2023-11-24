@@ -6,7 +6,7 @@ import LoginView from '../views/LoginView.vue';
 import RegisterView from '../views/RegisterView.vue';
 import checkAuth from '../middleware/auth.js';
 import { sendLogout } from '../jsModules/requests.js';
-
+import GroupView from '../views/GroupView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -47,6 +47,11 @@ const router = createRouter({
       path: '/logout',
       name: 'logout',
       component: sendLogout,
+    },
+    {
+      path: '/groups',
+      name: 'groups',
+      component: GroupView,
     },
   ]
 })
