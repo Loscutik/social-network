@@ -9,18 +9,21 @@ import { sendRegister } from '../jsModules/requests.js';
 </script>
 
 <template>
-    <a href="/">Main page button (remove when login working)</a>
-    <form id="loginForm" @submit.prevent="handleRegister">
-        <input type="email" name="email" placeholder="email">
+    <form id="registerForm" @submit.prevent="handleRegister">
+        <input type="email" name="email" placeholder="Email">
         <input type="text" name="firstName" placeholder="First Name">
         <input type="text" name="lastName" placeholder="Last Name">
         <input type="text" name="userName" placeholder="Username">
-        <input type="text" name="dateOfBirth" placeholder="DATEOFBIRTH INPUT TYPE CALENDAR????">
+        <input type="date" name="dateOfBirth" placeholder="Date of Birth">
         <input type="password" name="password" placeholder="Password">
         <input type="submit" value="Register">
+        <a href="/login" class="login-link">Login</a>
     </form>
     <div v-if="error!=undefined" class="demo-alert-box">
         {{ error }}
     </div>
-    <a href="/login">Login</a>
 </template>
+
+<style lang="css" scoped>
+  @import '../assets/register.css';
+</style>

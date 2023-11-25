@@ -19,7 +19,7 @@ const posts = await getAllPosts()
 </script>
 
 <template>
-  <div id="mainPage" class="content-center bg-purple content-around">
+  <div id="mainPage" class="content-center bg-purple">
     <Navbar></Navbar>
     <CreatePostBox></CreatePostBox>
       
