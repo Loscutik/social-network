@@ -46,6 +46,7 @@ func routerMiddleware(next http.Handler) http.Handler { // middleware, to check 
 func CreateAPIroutes(mux *http.ServeMux) *http.ServeMux {
 	mux.Handle("/getUserPosts", routerMiddleware(handlers.GetUserPosts()))
 	mux.Handle("/loginUser", handlers.LoginUser())
+	mux.Handle("/submitPost", handlers.SubmitPost())
 	mux.Handle("/logout", handlers.LogoutUser())
 	mux.Handle("/registerUser", handlers.RegisterUser())
 	mux.Handle("/websocket", routerMiddleware(handlers.WebsocketConnectionHandler())) //websocket stuff here

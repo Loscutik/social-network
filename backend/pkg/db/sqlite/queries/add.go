@@ -43,7 +43,7 @@ func AddPostToDatabase(post models.Post) (models.Post, error) { // main post add
 	post.PostID = uuid
 	post.Comments = []models.Comment{}
 	_, err = sqlite.DB.Exec(addPostQuery,
-		post.PostID, post.UserID, post.Title, post.Body, 0, 0, "", "", joinedCats, post.TimeStamp)
+		post.PostID, post.UserID, post.Title, post.Body, joinedCats, post.TimeStamp)
 	if err != nil {
 		return post, err
 	}
@@ -58,7 +58,7 @@ func AddCommentToDatabase(comment models.Comment) (models.Comment, error) {
 		return comment, err
 	}
 	_, err = sqlite.DB.Exec(addCommentQuery,
-		comment.CommentID, comment.PostID, comment.UserID, comment.Body, 0, 0, "", "", comment.TimeStamp)
+		comment.CommentID, comment.PostID, comment.UserID, comment.Body, comment.TimeStamp)
 	if err != nil {
 		return comment, err
 	}

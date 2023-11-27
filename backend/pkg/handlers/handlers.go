@@ -133,3 +133,42 @@ func GetPosts() http.Handler {
 		//cookie, _ := r.Cookie("userLoggedIn")
 	})
 }
+
+func SubmitPost() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
+		w.Header().Add("Access-Control-Allow-Credentials", "true")
+		w.Header().Add("Access-Control-Allow-Headers", "*")
+
+		cookie, _ := r.Cookie("userLoggedIn")
+		userID, _ := queries.GetUserIDFromSession(cookie.Value)
+		var post models.Post
+		json.NewDecoder(r.Body).Decode(&post)
+		post.UserID = userID
+		post, err := queries.AddPostToDatabase(post)
+		if err != nil {
+			w.WriteHeader(http.StatusInternalServerError)
+		}
+
+		// add post to database
+
+		// if ok, return response post with timestamp etc
+
+	})
+}
+
+func SubmitComment() http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
+		w.Header().Add("Access-Control-Allow-Credentials", "true")
+		w.Header().Add("Access-Control-Allow-Headers", "*")
+		cookie, _ := r.Cookie("userLoggedIn")
+		userID, _ := queries.GetUserIDFromSession(cookie.Value)
+		fmt.Println(userID)
+
+		// add post to database
+
+		// if ok, return response post with timestamp etc
+
+	})
+}

@@ -1,6 +1,7 @@
 <script setup>
     async function handleSubmitPost(e) {
         const resp = await submitPost(e) // TODO: make working post submitting
+        console.log(resp)
     }
     import {submitPost} from '../jsModules/requests.js'
 </script>
