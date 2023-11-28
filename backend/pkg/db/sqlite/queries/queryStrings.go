@@ -39,3 +39,18 @@ var addCommentQuery = `INSERT INTO comments
 VALUES 
 (?, ?, ?, ?, ?)
 `
+
+// TODO: make it get posts only from users that the current user is following
+var getAllPostsQuery = `SELECT
+	postID,userID,title,body,category,timeStamp
+FROM 
+	posts
+`
+
+var getUserPostsQuery = `SELECT
+	postID,userID,title,body,category,timeStamp
+FROM 
+	posts
+WHERE
+	userID = ?
+`

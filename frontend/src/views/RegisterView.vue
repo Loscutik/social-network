@@ -8,12 +8,14 @@ import { sendRegister } from '../jsModules/requests.js';
 </script>
 
 <template>
+    
     <body class="overflow-hidden">
-    <div class="grid grid-rows-[auto,1fr] h-screen">
+    <div class="grid grid-rows-[auto,1fr]">
         <a href="/login" 
             class="login-link text-center p-3 text-lg shadow-xl w-1/6 mx-auto mt-5 cursor-pointer gradient-animation rounded">Login instead
         </a>
-        <div class="flex flex-col items-center justify-center h-screen">
+        
+        <div class="flex flex-col items-center justify-center">
             <form id="registerForm" @submit.prevent="handleRegister" class="bg-slate-100 p-6 rounded-md shadow-xl w-1/4 mx-auto ">
                 <input type="email" name="email" placeholder="Email" class="w-full p-3 mb-4 border border-gray-400 rounded">
                 <input type="text" name="firstName" placeholder="First Name" class="w-full p-3 mb-4 border border-gray-400 rounded">
@@ -24,11 +26,12 @@ import { sendRegister } from '../jsModules/requests.js';
                 <input type="submit" value="Register" class="w-full p-3 text-white text-lg cursor-pointer gradient-animation rounded">
             </form>
         </div>
+        <div v-if="error !== undefined" class="bg-red-200 border border-red-500 text-red-700 p-3 rounded m-4 text-center w-1/4 mx-auto">
+            {{ error }}
+        </div>
     </div>
     
-    <div v-if="error != undefined" class="demo-alert-box bg-red-200 border border-red-500 text-red-700 p-3 rounded mt-4">
-      {{ error }}
-    </div>
+    
     </body>
   </template>
 
@@ -39,7 +42,9 @@ import { sendRegister } from '../jsModules/requests.js';
         background-size: 400% 400%;
         animation: gradient 6s ease infinite;
     }
-
+    * {
+  margin: 20px;
+}
     @keyframes gradient {
         0% {
             background-position: 0 50%;

@@ -18,8 +18,8 @@ func GetUserPosts() http.Handler {
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
 		fmt.Println("get user posts")
-
-		posts, err := queries.GetUserPosts()
+		userID, _ := r.Context().Value("userID").(string) //ok -> boolean true if userID string was found in the context
+		posts, err := queries.GetUserPostsFromDB(userID)
 		if err != nil {
 			w.WriteHeader(http.StatusInternalServerError)
 			return
@@ -78,7 +78,6 @@ func LoginUser() http.Handler {
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
-		fmt.Println(body) // TODO: remove later
 		userID, err := queries.CheckUserCredentials(body)
 		if err != nil {
 			log.Println("Invalid creds: ", err.Error())
@@ -125,12 +124,22 @@ func LogoutUser() http.Handler {
 	})
 }
 
-func GetPosts() http.Handler {
+func GetAllPosts() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
-		//cookie, _ := r.Cookie("userLoggedIn")
+
+		// get user ID from r.context for getting all posts from people who he/she follows
+		posts, err := queries.GetAllPostsFromDB()
+		if err != nil {
+			log.Println("error adding post to db: ", err)
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		payload, _ := json.Marshal(posts)
+		w.Write(payload)
+		w.WriteHeader(http.StatusOK)
 	})
 }
 
@@ -140,12 +149,12 @@ func SubmitPost() http.Handler {
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
 
-		cookie, _ := r.Cookie("userLoggedIn")
-		userID, _ := queries.GetUserIDFromSession(cookie.Value)
 		var post models.Post
 		json.NewDecoder(r.Body).Decode(&post)
+		userID, _ := r.Context().Value("userID").(string) //ok -> boolean true if userID string was found in the context
 		post.UserID = userID
-		post, err := queries.AddPostToDatabase(post)
+
+		post, err := queries.AddPostToDatabase(post) // the response post with timestamp, postID etc
 		if err != nil {
 			log.Println("error adding post to db: ", err)
 			w.WriteHeader(http.StatusInternalServerError)
@@ -154,14 +163,10 @@ func SubmitPost() http.Handler {
 		payload, _ := json.Marshal(post)
 		w.Write(payload)
 		w.WriteHeader(http.StatusOK)
-		// add post to database
-
-		// if ok, return response post with timestamp etc
-
 	})
 }
 
-func SubmitComment() http.Handler {
+func SubmitComment() http.Handler { // TODO
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")

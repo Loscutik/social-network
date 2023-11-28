@@ -9,8 +9,10 @@
 </script>
 
 <template>
-    <div class="grid grid-rows-[auto,1fr] h-screen">
+  
+    <div class="grid grid-rows-[auto,1fr]">
         <a href="/register" class="register-link text-center p-3 text-lg shadow-xl w-1/6 mx-auto mt-5 cursor-pointer gradient-animation rounded">Register instead</a>
+        
         <div class="flex flex-col justify-center items-center">
             <form id="loginForm" @submit.prevent="handleLogin" class="bg-slate-100 p-6 rounded-md shadow-xl w-1/4">
                 <input type="text" name="username" placeholder="Username" class="w-full p-3 mb-4 border border-gray-400 rounded">
@@ -18,10 +20,11 @@
                 <input type="submit" value="Login" class="w-full p-3 text-white text-lg cursor-pointer gradient-animation rounded">
             </form>
         </div>
+        <div v-if="error !== undefined" class="bg-red-200 border border-red-500 text-red-700 p-3 rounded m-4 text-center w-1/4 mx-auto">
+            {{ error }}
+        </div>
     </div>
-    <div v-if="error !== undefined" class="demo-alert-box bg-red-200 border border-red-500 text-red-700 p-3 rounded mt-4">
-        {{ error }}
-    </div>
+    
 </template>
 
 <style>
@@ -31,6 +34,9 @@
   animation: gradient 6s ease infinite;
 }
 
+* {
+  margin: 20px;
+}
 @keyframes gradient {
   0% {
     background-position: 0 50%;

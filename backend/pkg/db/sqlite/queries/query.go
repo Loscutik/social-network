@@ -24,13 +24,36 @@ func CheckUserCredentials(user models.UserCredentials) (string, error) { // when
 	if err != nil {
 		return "", err
 	}
-	if !helpers.CompareHashToPassword(credentials.password_hash, user.Password) { // check password
+	if err = helpers.CompareHashToPassword(credentials.password_hash, user.Password); err != nil { // check password
 		return "", err
 	}
 	return credentials.userID, err
 }
 
-func GetUserPosts() ([]models.Post, error) {
+func GetUserPostsFromDB(userID string) ([]models.Post, error) {
 	var posts = []models.Post{}
+	rows, err := sqlite.DB.Query(getUserPostsQuery, userID)
+	if err != nil {
+		return posts, err
+	}
+	for rows.Next() {
+		var post models.Post
+		rows.Scan(&post.PostID, &post.UserID, &post.Title, &post.Body, &post.Categories, &post.TimeStamp)
+		posts = append(posts, post)
+	}
+	return posts, nil
+}
+
+func GetAllPostsFromDB() ([]models.Post, error) {
+	var posts = []models.Post{}
+	rows, err := sqlite.DB.Query(getAllPostsQuery)
+	if err != nil {
+		return posts, err
+	}
+	for rows.Next() {
+		var post models.Post
+		rows.Scan(&post.PostID, &post.UserID, &post.Title, &post.Body, &post.Categories, &post.TimeStamp)
+		posts = append(posts, post)
+	}
 	return posts, nil
 }

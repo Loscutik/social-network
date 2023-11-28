@@ -22,7 +22,7 @@ func routerMiddleware(next http.Handler) http.Handler { // middleware, to check 
 			w.WriteHeader(http.StatusUnauthorized)
 			return
 		}
-		userID, err := queries.GetUserIDFromSession(cookie.Value)
+		userID, err := queries.GetUserIDFromSession(cookie.Value) // check if a session with that session id exists
 		if err != nil {
 			log.Println("Error getting userID from session:", err)
 			w.WriteHeader(http.StatusUnauthorized)
@@ -44,13 +44,14 @@ func routerMiddleware(next http.Handler) http.Handler { // middleware, to check 
 }
 
 func CreateAPIroutes(mux *http.ServeMux) *http.ServeMux {
-	mux.Handle("/getUserPosts", routerMiddleware(handlers.GetUserPosts()))
+	mux.Handle("/getUserPosts", routerMiddleware(handlers.GetUserPosts())) // for when user profile is clicked
 	mux.Handle("/loginUser", handlers.LoginUser())
 	mux.Handle("/submitPost", handlers.SubmitPost())
+	mux.Handle("/submitComment", handlers.SubmitComment())
 	mux.Handle("/logout", handlers.LogoutUser())
 	mux.Handle("/registerUser", handlers.RegisterUser())
 	mux.Handle("/websocket", routerMiddleware(handlers.WebsocketConnectionHandler())) //websocket stuff here
-	mux.Handle("/checkAuth", routerMiddleware(passAuth()))
+	mux.Handle("/checkAuth", routerMiddleware(passAuth()))                            // for initial page loading to check if a user is logged in
 	return mux
 }
 

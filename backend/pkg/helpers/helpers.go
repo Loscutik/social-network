@@ -22,9 +22,9 @@ func HashPassword(password string) (string, error) {
 	return string(bytes), err
 }
 
-func CompareHashToPassword(hashedPassword, password string) bool {
+func CompareHashToPassword(hashedPassword, password string) error {
 	err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
-	return err == nil
+	return err
 }
 
 func GetCurrentTime() string {
