@@ -42,9 +42,6 @@ import { sendRegister } from '../jsModules/requests.js';
         background-size: 400% 400%;
         animation: gradient 6s ease infinite;
     }
-    * {
-  margin: 20px;
-}
     @keyframes gradient {
         0% {
             background-position: 0 50%;

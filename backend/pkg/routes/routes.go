@@ -44,12 +44,16 @@ func routerMiddleware(next http.Handler) http.Handler { // middleware, to check 
 }
 
 func CreateAPIroutes(mux *http.ServeMux) *http.ServeMux {
-	mux.Handle("/getUserPosts", routerMiddleware(handlers.GetUserPosts())) // for when user profile is clicked
-	mux.Handle("/loginUser", handlers.LoginUser())
-	mux.Handle("/submitPost", handlers.SubmitPost())
-	mux.Handle("/submitComment", handlers.SubmitComment())
+	// no auth stuff
 	mux.Handle("/logout", handlers.LogoutUser())
+	mux.Handle("/loginUser", handlers.LoginUser())
 	mux.Handle("/registerUser", handlers.RegisterUser())
+
+	// auth stuff
+	mux.Handle("/getUserPosts", routerMiddleware(handlers.GetUserPosts())) // for when user profile is clicked
+	mux.Handle("/submitPost", routerMiddleware(handlers.SubmitPost()))
+	mux.Handle("/getAllPosts", routerMiddleware(handlers.GetAllPosts()))
+	mux.Handle("/submitComment", routerMiddleware(handlers.SubmitComment()))
 	mux.Handle("/websocket", routerMiddleware(handlers.WebsocketConnectionHandler())) //websocket stuff here
 	mux.Handle("/checkAuth", routerMiddleware(passAuth()))                            // for initial page loading to check if a user is logged in
 	return mux

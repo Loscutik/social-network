@@ -40,10 +40,11 @@ func AddPostToDatabase(post models.Post) (models.Post, error) { // main post add
 	if err != nil {
 		return post, err
 	}
+	post.UserName = GetUserNameFromID(post.UserID)
 	post.PostID = uuid
 	post.Comments = []models.Comment{}
 	_, err = sqlite.DB.Exec(addPostQuery,
-		post.PostID, post.UserID, post.Title, post.Body, joinedCats, post.TimeStamp)
+		post.PostID, post.UserID, post.Title, post.Body, joinedCats, post.TimeStamp, "")
 	if err != nil {
 		return post, err
 	}

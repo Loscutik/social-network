@@ -1,10 +1,22 @@
 package queries
 
 import (
+	"log"
+
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 )
+
+func GetUserNameFromID(userID string) string {
+	userName := ""
+	err := sqlite.DB.QueryRow("SELECT userName FROM users WHERE userID = ?", userID).Scan(&userName)
+	if err != nil {
+		log.Println(err)
+		return ""
+	}
+	return userName
+}
 
 func GetUserIDFromSession(cookie string) (string, error) {
 	userID := ""

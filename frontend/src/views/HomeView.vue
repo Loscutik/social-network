@@ -19,14 +19,15 @@ const posts = await getAllPosts()
 </script>
 
 <template>
-  <div id="mainPage" class="content-center bg-purple">
-    <Navbar></Navbar>
+  <Navbar></Navbar>
+  <div id="mainPage" class="content-center bg-purple-200 flex flex-col">
+    
     <CreatePostBox></CreatePostBox>
       
       
       
       <Suspense>
-        <Post v-for="post in posts" :key="post.id" :title="post.title" :body="post.body">
+        <Post v-for="post in posts" :key="post.PostID" :title="post.Title" :body="post.Body" :userName="post.UserName">
         </Post>
         
         <template #fallback>
@@ -40,8 +41,4 @@ const posts = await getAllPosts()
 </template>
 
 <style scoped>
-  #mainPage { /* maybe change later with tailwindCSS */
-    display: flex;
-    flex-direction: column;
-  }
 </style>
