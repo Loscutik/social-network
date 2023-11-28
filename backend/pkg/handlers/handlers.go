@@ -147,9 +147,13 @@ func SubmitPost() http.Handler {
 		post.UserID = userID
 		post, err := queries.AddPostToDatabase(post)
 		if err != nil {
+			log.Println("error adding post to db: ", err)
 			w.WriteHeader(http.StatusInternalServerError)
+			return
 		}
-
+		payload, _ := json.Marshal(post)
+		w.Write(payload)
+		w.WriteHeader(http.StatusOK)
 		// add post to database
 
 		// if ok, return response post with timestamp etc
