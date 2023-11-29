@@ -192,6 +192,32 @@ func (f *DBModel) GetUserByEmail(email string) (*models.User, error) {
 }
 
 /*
+returns a user from DB by the userName or email
+*/
+func (f *DBModel) GetUserByNameOrEmail(str string) (*models.User, error) {
+	q := `SELECT ` + ConstFields + `, u.password_hash, s.id, s.expirySession 
+	      FROM users u LEFT JOIN sessions s ON u.id=s.userID 
+		  WHERE u.userName = ? OR u.email = ?`
+
+	user := &models.User{}
+	var uuidInDB sql.NullString
+	var expirySessionInDB sql.NullTime
+	row := f.DB.QueryRow(q, str,str)
+	err := row.Scan(&user.ID, &user.Username, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, models.ErrNoRecord
+		}
+		return nil, err
+	}
+
+	user.SessionUuid = uuidInDB.String
+	user.ExpirySession = expirySessionInDB.Time
+
+	return user, nil
+}
+
+/*
 returns a user from DB by the email
 */
 func (f *DBModel) GetUserBySession(uuid string) (*models.User, error) {

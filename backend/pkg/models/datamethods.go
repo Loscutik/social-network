@@ -1,6 +1,7 @@
 package models
 
 import (
+	"encoding/json"
 	"fmt"
 )
 
@@ -40,6 +41,14 @@ func (u *User) StringFull() string {
 		u.ID, u.Username, u.Email, "****", u.DateCreate.String(), u.SessionUuid, u.ExpirySession, u.DateBirth, u.Gender, u.FirstName, u.LastName)
 }
 
+func (u *User)UnmarshalJSON(data []byte) error{
+	type tmpUser User
+	var tmp tmpUser
+	err := json.Unmarshal(data, &tmp)
+	*u = User(tmp)
+	return err
+}
+
 func (p *Post) String() string {
 	if p == nil {
 		return "nil"
@@ -54,6 +63,14 @@ func (m *Content) String() string {
 	}
 	return fmt.Sprintf("   Author: (%p)\n   %v\n   Content: %s\n   DataCreate: %s | Likes: %#v | UserReaction: %#v\n",
 		m.Author, m.Author, m.Text, m.DateCreate.String(), m.Likes, m.UserReaction)
+}
+
+func (c *Content)UnmarshalJSON(data []byte) error{
+	type tmpContent Content
+	var tmp tmpContent
+	err := json.Unmarshal(data, &tmp)
+	*c = Content(tmp)
+	return err
 }
 
 func (c *Category) String() string {
@@ -88,4 +105,12 @@ func (c *Comment) String() string {
 		return "nil"
 	}
 	return fmt.Sprintf("comment id: %s | Comment Message: \n%s\n", c.ID, c.Content.String())
+}
+
+func (c *Comment)UnmarshalJSON(data []byte) error{
+	type tmpComment Comment
+	var tmp tmpComment
+	err := json.Unmarshal(data, &tmp)
+	*c = Comment(tmp)
+	return err
 }

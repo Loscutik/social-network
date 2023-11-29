@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"reflect"
 	"strings"
-	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
@@ -38,12 +37,12 @@ LEFT JOIN (SELECT messageID, like FROM posts_likes pl  WHERE pl.userID = ?) ul O
 /*
 inserts a new post into DB, returns an ID for the post
 */
-func (f *DBModel) AddPost(theme, text string, images []string, categories []string, userID string, dateCreate time.Time) (*models.Post, error) {
-	joinedCats := strings.Join(categories, ";")
+func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
+	joinedCats := strings.Join(post.Categories, ";")
 
 	var strOfImages sql.NullString
-	if len(images) != 0 {
-		strOfImages.String = strings.Join(images, ",")
+	if len(post.Content.Images) != 0 {
+		strOfImages.String = strings.Join(post.Content.Images, ",")
 		strOfImages.Valid = true
 	}
 
@@ -51,32 +50,21 @@ func (f *DBModel) AddPost(theme, text string, images []string, categories []stri
 	if err != nil {
 		return nil, err
 	}
+//TODO may be get date from frontend - it could be more precise
+	dateCreate := helpers.GetCurrentTime()
 
 	q := `INSERT INTO posts (id, theme, content, images, categories, userID, dateCreate, commentsQuantity) VALUES (?,?,?,?,?,?,?,?)`
-	_, err = f.DB.Exec(q, postID, theme, text, strOfImages, joinedCats, userID, dateCreate, 0)
+	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, joinedCats, post.Content.Author.ID, dateCreate, 0)
 	if err != nil {
 		return nil, err
 	}
 
-	author := models.User{
-		ID: userID,
-	}
-	content := models.Content{
-		Author:     &author,
-		Text:       text,
-		Images:     images,
-		DateCreate: dateCreate,
-	}
-	post := models.Post{
-		ID:               postID,
-		Theme:            theme,
-		Content:          content,
-		Categories:       categories,
-		Comments:         nil,
-		CommentsQuantity: 0,
-	}
+	post.Content.DateCreate = dateCreate
+	post.ID = postID
+	post.Comments = nil
+	post.CommentsQuantity = 0
 
-	return &post, nil
+	return post, nil
 }
 
 /*
@@ -149,11 +137,11 @@ The posts are sorted by date of creation in descending order.
 The parametr userID is used to mark the user's reaction to a post.
 If beforeId and/or postNumbers is less or equal to 0 it will ignore the conditions.
 */
-func (f *DBModel) GetPosts(filter *models.Filter, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
+func (f *DBModel) GetPosts(filter models.Filter, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
 	condition := ""
 	var arguments []any
-	v := reflect.ValueOf(*filter)
-	for _, field := range reflect.VisibleFields(reflect.TypeOf(*filter)) {
+	v := reflect.ValueOf(filter)
+	for _, field := range reflect.VisibleFields(reflect.TypeOf(filter)) {
 		// if either of the fields !=0 add conditions to the query
 		if !v.FieldByIndex(field.Index).IsZero() {
 			condition = ` WHERE `
@@ -270,14 +258,13 @@ func scanRowForPosts(rows *sql.Rows) (*models.Post, *models.User, error) {
 
 	post.Content.Images = getImagesArray(images)
 
-	return post,  author, err
+	return post, author, err
 }
 
 /*
 creates an item of modelPost type and addes it to the slice. Used in the getPostsByCondition function
 */
 func addNewPostStruct(posts *[]*models.Post, post *models.Post, author *models.User, authors map[string]*models.User) {
-
 	// find out if the author in the current row is found before, if yes, keep that previouse one
 	if existingAuthor, ok := authors[author.ID]; ok {
 		post.Content.Author = existingAuthor

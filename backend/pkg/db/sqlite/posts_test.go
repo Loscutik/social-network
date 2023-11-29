@@ -3,7 +3,6 @@ package sqlite
 import (
 	"fmt"
 	"testing"
-	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 )
@@ -39,8 +38,20 @@ func TestInsertPost(t *testing.T) {
 	defer db.Close()
 
 	f := DBModel{db}
-
-	post, err := f.AddPost("theme1", "it's content1", []string{}, []string{"cat1", "cat2"},"1", time.Date(2023, time.March, 7, 12, 12, 21, 0, time.UTC))
+	author := models.User{
+		ID: "1",
+	}
+	content := models.Content{
+		Author: &author,
+		Text:   "it's content1",
+		Images: []string{},
+	}
+	post := &models.Post{
+		Content: content,
+		Theme:      "theme1",
+		Categories: []string{"cat1", "cat2"},
+	}
+	post, err = f.AddPost(post)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,7 +149,7 @@ func TestGetPostsFilters(t *testing.T) {
 
 	fmt.Println("--get posts--")
 
-	filter := &models.Filter{
+	filter := models.Filter{
 		AuthorID:      "",
 		CategoryID:    nil,
 		LikedByUserID: "",
@@ -152,7 +163,7 @@ func TestGetPostsFilters(t *testing.T) {
 	}
 
 	fmt.Println("--get posts author 2--")
-	filter = &models.Filter{
+	filter = models.Filter{
 		AuthorID:      "2",
 		CategoryID:    nil,
 		LikedByUserID: "",
@@ -166,7 +177,7 @@ func TestGetPostsFilters(t *testing.T) {
 	}
 
 	fmt.Println("--get posts category 2--")
-	filter = &models.Filter{
+	filter = models.Filter{
 		AuthorID:      "",
 		CategoryID:    []string{"2"},
 		LikedByUserID: "",
@@ -180,7 +191,7 @@ func TestGetPostsFilters(t *testing.T) {
 	}
 
 	fmt.Println("--get posts liked by user 1--")
-	filter = &models.Filter{
+	filter = models.Filter{
 		AuthorID:      "",
 		CategoryID:    nil,
 		LikedByUserID: "1",
@@ -193,7 +204,7 @@ func TestGetPostsFilters(t *testing.T) {
 		fmt.Printf("%s\n", post.String())
 	}
 	fmt.Println("--get posts by author 1 category 2--")
-	filter = &models.Filter{
+	filter = models.Filter{
 		AuthorID:      "1",
 		CategoryID:    []string{"2"},
 		LikedByUserID: "",
@@ -207,7 +218,7 @@ func TestGetPostsFilters(t *testing.T) {
 	}
 
 	fmt.Println("--get posts liked by user 1 category 2--")
-	filter = &models.Filter{
+	filter = models.Filter{
 		AuthorID:      "",
 		CategoryID:    []string{"2"},
 		LikedByUserID: "1",
@@ -221,7 +232,7 @@ func TestGetPostsFilters(t *testing.T) {
 	}
 
 	fmt.Println("--get posts category 1,2--")
-	filter = &models.Filter{
+	filter = models.Filter{
 		AuthorID:      "",
 		CategoryID:    []string{"1", "2"},
 		LikedByUserID: "",
@@ -243,7 +254,7 @@ func TestGetPostsNumberPosts(t *testing.T) {
 	defer db.Close()
 	f := DBModel{db}
 
-	filter := &models.Filter{
+	filter := models.Filter{
 		AuthorID:      "",
 		CategoryID:    nil,
 		LikedByUserID: "",
@@ -305,7 +316,7 @@ func TestGetPostsByCategory(t *testing.T) {
 
 	fmt.Println("--get posts cat 2--")
 
-	posts, err := f.GetPostsByCategory( "2", "0", 20, 0)
+	posts, err := f.GetPostsByCategory("2", "0", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -315,7 +326,7 @@ func TestGetPostsByCategory(t *testing.T) {
 
 	fmt.Println("--get posts cat 0--")
 
-	posts, err = f.GetPostsByCategory( "0", "0", 20, 0)
+	posts, err = f.GetPostsByCategory("0", "0", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -344,7 +355,7 @@ func TestGetPostsLikedByUser(t *testing.T) {
 
 	fmt.Println("--get posts liked by user 2 --")
 
-	posts, err = f.GetPostsLikedByUser( "2", 20, 0)
+	posts, err = f.GetPostsLikedByUser("2", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}

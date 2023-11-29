@@ -12,19 +12,19 @@ import (
 
 var (
 	port = "8000"
-	DB   *sqlite.DBModel
+	//DB   *sqlite.DBModel
 )
 
 func main() {
 	log.SetFlags(log.LstdFlags | log.Lshortfile) // set flags in log package to print out file/line number on errors
 	var err error
-	DB, err = sqlite.InitDB()
+	appDB, err := sqlite.InitDB()
 	if err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
 
 	mux := http.NewServeMux()
-	mux = routes.CreateAPIroutes(mux)
+	mux = routes.CreateAPIroutes(mux,appDB)
 	addr := fmt.Sprintf(":%s", port)
 	server := &http.Server{
 		Addr:         addr,
