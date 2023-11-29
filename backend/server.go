@@ -18,7 +18,7 @@ func main() {
 	mux := http.NewServeMux()
 	mux = routes.CreateAPIroutes(mux)
 	addr := fmt.Sprintf(":%s", port)
-	server := http.Server{
+	server := &http.Server{
 		Addr:         addr,
 		Handler:      mux,
 		ReadTimeout:  15 * time.Second,
