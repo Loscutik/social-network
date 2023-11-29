@@ -29,13 +29,28 @@ WHERE userID LIKE (
 )`
 
 var addPostQuery = `INSERT INTO posts 
-(postID, userID, title, body, category, timeStamp) 
+(postID, userID, title, body, category, timeStamp, groupID) 
 VALUES 
-(?, ?, ?, ?, ?, ?)
+(?, ?, ?, ?, ?, ?, ?)
 `
 
 var addCommentQuery = `INSERT INTO comments 
 (commentID, postID, userID, body, timeStamp) 
 VALUES 
 (?, ?, ?, ?, ?)
+`
+
+// TODO: make it get posts only from users that the current user is following
+var getAllPostsQuery = `SELECT
+	postID,userID,title,body,category,timeStamp
+FROM 
+	posts
+`
+
+var getUserPostsQuery = `SELECT
+	postID,userID,title,body,category,timeStamp
+FROM 
+	posts
+WHERE
+	userID = ?
 `

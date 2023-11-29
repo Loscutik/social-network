@@ -10,3 +10,7 @@ func DeleteCookieFromDB(cookie *http.Cookie) error {
 	_, err := sqlite.DB.Exec(deleteSessionQuery, cookie.Value)
 	return err
 }
+
+func DeletePostFromDB() {
+
+}
