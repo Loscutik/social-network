@@ -40,7 +40,7 @@ func RegisterUser() http.Handler {
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
 		fmt.Println("register user")
-		body := models.UserCredentials{}
+		body := models.User{}
 		err := json.NewDecoder(r.Body).Decode(&body)
 		fmt.Println(body)
 		if err != nil {
@@ -72,7 +72,7 @@ func LoginUser() http.Handler {
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
 		fmt.Println("login user")
-		body := models.UserCredentials{}
+		body := models.User{}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			log.Println("error unmarshalling: ", err.Error())
 			w.WriteHeader(http.StatusInternalServerError)
@@ -108,7 +108,6 @@ func LoginUser() http.Handler {
 		http.SetCookie(w, &cookie) // TODO: get it working without sending cookie in payload
 		w.WriteHeader(http.StatusOK)
 		w.Write(payload)
-
 	})
 }
 
@@ -130,6 +129,6 @@ func GetPosts() http.Handler {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
-		//cookie, _ := r.Cookie("userLoggedIn")
+		// cookie, _ := r.Cookie("userLoggedIn")
 	})
 }

@@ -1,4 +1,4 @@
 CREATE TABLE followers (
-    followerID TEXT REFERENCES users(userID),
-    followingID TEXT REFERENCES users(userID)
-)
+    followerID TEXT NOT NULL REFERENCES users(userID),
+    followingID TEXT NOT NULL REFERENCES users(userID)
+);

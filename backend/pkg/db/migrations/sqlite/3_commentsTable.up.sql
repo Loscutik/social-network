@@ -1,10 +1,14 @@
-CREATE TABLE comments (
-commentID TEXT PRIMARY KEY,
-postID TEXT REFERENCES posts(postID),
-userID TEXT REFERENCES users(userID),
-body TEXT,
-likes INT,
-dislikes INT,
-liked_by INT,
-disliked_by INT,
-timeStamp TEXT);
+CREATE TABLE 'comments' (
+	id TEXT PRIMARY KEY NOT NULL,
+	content TEXT NOT NULL,  
+	images TEXT, 
+	userID TEXT NOT NULL,
+	dateCreate TIMESTAMP NOT NULL,
+	postID TEXT NOT NULL,
+	FOREIGN KEY (postID)REFERENCES posts(postID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    FOREIGN KEY (userID)REFERENCES users(userID) 
+        ON UPDATE CASCADE
+        ON DELETE CASCADE
+);

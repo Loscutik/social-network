@@ -17,18 +17,18 @@ func GenerateNewUUID() (string, error) {
 	return uuid.String(), nil //convert 16 byte uuid into string
 }
 
-func HashPassword(password string) (string, error) {
-	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+func HashPassword(password []byte) (string, error) {
+	bytes, err := bcrypt.GenerateFromPassword(password, bcrypt.DefaultCost)
 	return string(bytes), err
 }
 
-func CompareHashToPassword(hashedPassword, password string) bool {
-	err := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(password))
+func CompareHashToPassword(hashedPassword , password []byte) bool {
+	err := bcrypt.CompareHashAndPassword(hashedPassword, password)
 	return err == nil
 }
 
-func GetCurrentTime() string {
+func GetCurrentTime() time.Time {
 	currentTime := time.Now()
-	timeStr := currentTime.Format("02.01.2006") + " " + currentTime.Format("15:04:05")
-	return timeStr
+	//timeStr := currentTime.Format("02.01.2006") + " " + currentTime.Format("15:04:05")
+	return currentTime
 }

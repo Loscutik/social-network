@@ -1,0 +1,91 @@
+package models
+
+import (
+	"fmt"
+)
+
+func (f *Filter) IsCheckedCategory(id string) bool {
+	for _, c := range f.CategoryID {
+		if id == c {
+			return true
+		}
+	}
+	return false
+}
+
+func (u *User) String() string {
+	if u == nil {
+		return "nil"
+	}
+	return fmt.Sprintf(`name: %s (id: %s)`, u.Username, u.ID)
+}
+
+func (u *User) StringFull() string {
+	if u == nil {
+		return "nil"
+	}
+	return fmt.Sprintf(`user: {
+		    id:           %s
+		    username:     %s
+		    email:        %s
+		    password:     %s
+		    DataCreate:   %s
+		    session: uuid %s
+			till:         %v
+		    DateBirth:    %s
+		    Gender:       %s
+		    First Name:   %s
+		    Last Name:    %s
+			}`,
+		u.ID, u.Username, u.Email, "****", u.DateCreate.String(), u.SessionUuid, u.ExpirySession, u.DateBirth, u.Gender, u.FirstName, u.LastName)
+}
+
+func (p *Post) String() string {
+	if p == nil {
+		return "nil"
+	}
+	return fmt.Sprintf("id: %s | Theme: %s\nMessage: \n%s\nCategories: \n%v\nComments: \n%v\n",
+		p.ID, p.Theme, p.Content.String(), p.Categories, p.Comments)
+}
+
+func (m *Content) String() string {
+	if m == nil {
+		return "nil"
+	}
+	return fmt.Sprintf("   Author: (%p)\n   %v\n   Content: %s\n   DataCreate: %s | Likes: %#v | UserReaction: %#v\n",
+		m.Author, m.Author, m.Text, m.DateCreate.String(), m.Likes, m.UserReaction)
+}
+
+func (c *Category) String() string {
+	if c == nil {
+		return "nil"
+	}
+	return fmt.Sprintf("categ id: %s | name: %s\n", c.ID, c.Name)
+}
+
+func (c *Chat) String() string {
+	if c == nil {
+		return "nil"
+	}
+	// members := ""
+	// for _, m := range c.Members {
+	// 	members += fmt.Sprintf("- %s(id%d) -", m.Name, m.ID)
+	// }
+	messages := ""
+	for _, m := range c.Messages {
+		messages += fmt.Sprintf("%s\n--------\n", m)
+	}
+	return fmt.Sprintf("chat id: %s | name: %s | type: %d  \n   Messages:\n%s\n\n", c.ID, c.Name, c.Type, messages)
+}
+
+func (m ChatMessage) String() string {
+	return fmt.Sprintf("    Author:    %s\n    Content: %s\n    DataCreate: %s \n",
+		m.Author.Username, m.Content, m.DateCreate.String())
+}
+
+func (c *Comment) String() string {
+	if c == nil {
+		return "nil"
+	}
+	return fmt.Sprintf("comment id: %s | Comment Message: \n%s\n", c.ID, c.Content.String())
+}

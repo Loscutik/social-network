@@ -1,1 +1,1 @@
-DROP TABLE commentLikes
+DROP TABLE 'comments_likes';

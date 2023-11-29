@@ -15,10 +15,10 @@ func GetUserIDFromSession(cookie string) (string, error) {
 	return userID, err
 }
 
-func CheckUserCredentials(user models.UserCredentials) (string, error) { // when logging in, return userID from database to the frontend client
+func CheckUserCredentials(user models.User) (string, error) { // when logging in, return userID from database to the frontend client
 	credentials := struct {
 		userID        string
-		password_hash string
+		password_hash []byte
 	}{}
 	err := sqlite.DB.QueryRow(checkUserCredsQuery, user.Username, user.Username).Scan(&credentials.userID, &credentials.password_hash)
 	if err != nil {
@@ -31,6 +31,6 @@ func CheckUserCredentials(user models.UserCredentials) (string, error) { // when
 }
 
 func GetUserPosts() ([]models.Post, error) {
-	var posts = []models.Post{}
+	posts := []models.Post{}
 	return posts, nil
 }

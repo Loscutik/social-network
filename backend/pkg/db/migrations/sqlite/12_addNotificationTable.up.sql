@@ -4,4 +4,4 @@ CREATE TABLE notifications (
     type TEXT,
     body TEXT,
     read INT
-)
+);

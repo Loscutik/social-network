@@ -8,8 +8,7 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 )
 
-func AddUserToDatabase(user models.UserCredentials) error {
-
+func AddUserToDatabase(user models.User) error {
 	// check if user exists
 	userID, err := helpers.GenerateNewUUID()
 	if err != nil {

@@ -1,9 +1,9 @@
 CREATE TABLE userGroups (
-    groupID TEXT REFERENCES userGroups(groupID),
-    userID TEXT REFERENCES users(userID)
+    groupID TEXT NOT NULL REFERENCES userGroups(groupID),
+    userID TEXT NOT NULL REFERENCES users(userID)
 );
 
 CREATE TABLE groupNames (
-    groupID TEXT PRIMARY KEY,
-    groupName TEXT
+    groupID TEXT NOT NULL PRIMARY KEY,
+    groupName TEXT NOT NULL 
 );

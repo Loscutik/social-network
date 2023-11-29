@@ -10,11 +10,19 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/routes"
 )
 
-var port = "8000"
+var (
+	port = "8000"
+	DB   *sqlite.DBModel
+)
 
 func main() {
-	sqlite.InitDB()
 	log.SetFlags(log.LstdFlags | log.Lshortfile) // set flags in log package to print out file/line number on errors
+	var err error
+	DB, err = sqlite.InitDB()
+	if err != nil {
+		log.Fatalf("Failed to initialize database: %v", err)
+	}
+
 	mux := http.NewServeMux()
 	mux = routes.CreateAPIroutes(mux)
 	addr := fmt.Sprintf(":%s", port)

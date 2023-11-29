@@ -1,0 +1,11 @@
+CREATE TABLE users (
+    id TEXT PRIMARY KEY NOT NULL,
+	userName TEXT NOT NULL UNIQUE,
+	email TEXT NOT NULL UNIQUE,
+	password_hash TEXT NOT NULL,
+	dateCreate TIMESTAMP NOT NULL,
+	dateBirth TIMESTAMP NOT NULL,
+	gender TEXT NOT NULL,    
+	firstName TEXT NOT NULL,
+	lastName TEXT NOT NULL
+);

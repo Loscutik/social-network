@@ -1,19 +1,122 @@
 package models
 
-import "github.com/gorilla/websocket"
+import (
+	"errors"
+	"time"
+
+	"github.com/gorilla/websocket"
+)
+
+const (
+	POST    = "post"
+	COMMENT = "comment"
+)
+
+const N_REACTIONS = 2
+
+const (
+	DISLIKE UserReactions = iota
+	LIKE
+)
+
+var (
+	ErrNoRecord        = errors.New("there is no record in the DB")
+	ErrTooManyRecords  = errors.New("there are more than one record")
+	ErrUnique          = errors.New("unique constraint failed")
+	ErrUniqueUserName  = errors.New("user with the given name already exists")
+	ErrUniqueUserEmail = errors.New("user with the given email already exists")
+)
 
 type ErrorMessage struct {
 	Errors string
 }
 
-type UserCredentials struct {
-	Username    string
-	Password    string
-	Email       string
-	FirstName   string
-	LastName    string
-	DateOfBirth string
-	UserID      string
+type User struct {
+	ID              string    `json:"id"`
+	Username        string    `json:"userName"`
+	Password        []byte    `json:"-"`
+	Email           string    `json:"email,omitempty"`
+	DateCreate      time.Time `json:"dateCreate,omitempty"`
+	DateBirth       time.Time `json:"dateBirth,omitempty"`
+	Gender          string    `json:"gender,omitempty"`
+	FirstName       string    `json:"firstName,omitempty"`
+	LastName        string    `json:"lastName,omitempty"`
+	SessionUuid     string    `json:"sessionUuid,omitempty"`
+	ExpirySession   time.Time `json:"expirySession,omitempty"`
+	LastMessageDate string    `json:"lastMessageDate"`
+}
+
+// type Post struct {
+// 	PostID     string
+// 	UserID     string
+// 	UserName   string
+// 	Title      string
+// 	Body       string
+// 	Categories []string
+// 	Likes      int
+// 	Dislikes   int
+// 	LikedBy    string
+// 	DislikedBy string
+// 	Comments   []Comment
+// 	TimeStamp  string
+// }
+
+type Content struct {
+	Author       *User         `json:"author,omitempty"`
+	Text         string        `json:"text"`
+	DateCreate   time.Time     `json:"dateCreate,omitempty"`
+	Likes        []int         `json:"likes,omitempty"` // index 0 keeps number of dislikes, index 1 keeps number of likes
+	Images       []string      `json:"-"`
+	UserReaction UserReactions `json:"userReaction,omitempty"` //-1 => no reaction
+}
+
+type UserReactions int
+
+type Post struct {
+	ID               string     `json:"id,omitempty"`
+	Theme            string     `json:"theme"`
+	Content          Content    `json:"content"`
+	Categories       []string   `json:"categories"`
+	Comments         []*Comment `json:"comments,omitempty"`
+	CommentsQuantity int        `json:"commentsQuantity,omitempty"`
+}
+
+type Category struct {
+	ID   string `json:"id"`
+	Name string `json:"name,omitempty"`
+}
+
+type Comment struct {
+	ID      string  `json:"id,omitempty"`
+	PostID  string  `json:"postID"`
+	Content Content `json:"content"`
+}
+
+type Chat struct {
+	ID       string        `json:"id"`
+	Name     string        `json:"name"`
+	Type     int           `json:"type"`
+	Messages []ChatMessage `json:"message"`
+}
+
+type ChatMessage struct {
+	ID         string    `json:"id"`
+	Author     *User     `json:"author,omitempty"`
+	Content    string    `json:"content"`
+	DateCreate time.Time `json:"dateCreate,omitempty"`
+	Images     []string  `json:"-"`
+}
+
+type Filter struct {
+	CategoryID       []string `json:"categoryID"`
+	AuthorID         string   `json:"authorID"`
+	LikedByUserID    string   `json:"likedByUserID"`
+	DisLikedByUserID string   `json:"disLikedByUserID"`
+}
+
+type Session struct {
+	ID      string    `json:"id"`
+	Expired time.Time `json:"expired,omitempty"`
 }
 
 type Message struct {
@@ -30,30 +133,9 @@ type Connection struct {
 	userID   string
 }
 
-type Post struct {
-	PostID     string
-	UserID     string
-	UserName   string
-	Title      string
-	Body       string
-	Categories []string
-	Likes      int
-	Dislikes   int
-	LikedBy    string
-	DislikedBy string
-	Comments   []Comment
-	TimeStamp  string
-}
-
-type Comment struct {
-	UserName   string
-	PostID     string
-	CommentID  string
-	UserID     string
-	Body       string
-	Likes      int
-	Dislikes   int
-	LikedBy    string
-	DislikedBy string
-	TimeStamp  string
+/*
+checkID must return true if a user with the given ID has to be added to the result of selection from DB
+*/
+type IdChecker interface {
+	CheckID(id string) bool
 }

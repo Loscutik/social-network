@@ -1,2 +1,2 @@
-DROP TABLE userGroups
-DROP TABLE groupNames
+DROP TABLE userGroups;
+DROP TABLE groupNames;

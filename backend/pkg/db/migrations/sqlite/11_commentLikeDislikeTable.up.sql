@@ -1,5 +1,9 @@
-CREATE TABLE commentLikes (
-    commentID TEXT REFERENCES comments(commentID),
-    userID TEXT REFERENCES users(userID),
-    likeType TEXT
+CREATE TABLE 'comments_likes' (
+	id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+	userID INT NOT NULL,
+	messageID INT NOT NULL,
+	like BOOL NOT NULL,
+	UNIQUE (userID, messageID),
+	FOREIGN KEY (userID) REFERENCES users(id) ON DELETE CASCADE,
+	FOREIGN KEY (messageID) REFERENCES posts(id) ON DELETE CASCADE
 );

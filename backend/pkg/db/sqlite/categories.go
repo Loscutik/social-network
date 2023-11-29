@@ -1,0 +1,50 @@
+package sqlite
+
+import (
+	"database/sql"
+	"errors"
+
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+
+)
+
+/*
+inserts a new comment into DB, returns an ID for the comment
+*/
+func (f *DBModel) GetCategories() ([]*models.Category, error) {
+	q := `SELECT id, name FROM categories ORDER BY name`
+	rows, err := f.DB.Query(q)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	// parsing the query's result
+	var categories []*models.Category
+	for rows.Next() {
+		category := &models.Category{}
+		err = rows.Scan(&category.ID, &category.Name)
+		if err != nil {
+			return nil, err
+		}
+		categories = append(categories, category)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return categories, nil
+}
+
+func (f *DBModel) GetCategoryByID(id string) (*models.Category, error) {
+	q := `SELECT id, name FROM categories WHERE id=?`
+	category := models.Category{}
+	row := f.DB.QueryRow(q, id)
+	err := row.Scan(&category.ID, &category.Name)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, models.ErrNoRecord
+		}
+		return nil, err
+	}
+	return &category, nil
+}
