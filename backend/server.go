@@ -23,6 +23,8 @@ func main() {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
 
+	defer appDB.DB.Close()
+
 	mux := http.NewServeMux()
 	mux = routes.CreateAPIroutes(mux,appDB)
 	addr := fmt.Sprintf(":%s", port)

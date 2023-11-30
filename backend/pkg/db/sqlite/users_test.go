@@ -11,7 +11,7 @@ import (
 )
 
 func TestAddUserSession(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,7 +25,7 @@ func TestAddUserSession(t *testing.T) {
 }
 
 func TestDeleteUsersSession(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,19 +33,20 @@ func TestDeleteUsersSession(t *testing.T) {
 	f := DBModel{db}
 
 	fmt.Println("--- delete the session ses1 ---")
-	fmt.Println(f.DeleteUsersSession("ses1"))
-	fmt.Println("--- delete the session d8ce41bc-a504-4c4d-9285-c560a4bcaa7b ---")
-	fmt.Println(f.DeleteUsersSession("d8ce41bc-a504-4c4d-9285-c560a4bcaa7b"))
+	fmt.Println("err: ", f.DeleteUsersSession("ses1"))
+	fmt.Println("--- delete the session c58f0ec5-8807-490a-98c5-9ad9fdb73f43 ---")
+	fmt.Println("err: ", f.DeleteUsersSession("c58f0ec5-8807-490a-98c5-9ad9fdb73f43"))
 }
 
 func TestInsertUser(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
 	f := DBModel{db}
 
+	fmt.Println("--- insert a user -ussertest1-  ---")
 	user := models.User{
 		Username:   "ussertest1",
 		Email:      "emailt1@email",
@@ -57,10 +58,10 @@ func TestInsertUser(t *testing.T) {
 	}
 	user.Password, _ = bcrypt.GenerateFromPassword([]byte("pass"), bcrypt.DefaultCost) // hash the password
 
-	fmt.Println("--- add a user with the existing name ---")
 	err = f.InsertUser(&user)
 	fmt.Printf("err= %v\n", err)
 
+	fmt.Println("--- add a user -usserAdd-  ---")
 	user = models.User{
 		Username:   "usserAdd",
 		Email:      "emailtAdd@email",
@@ -77,24 +78,24 @@ func TestInsertUser(t *testing.T) {
 }
 
 func TestGetUserByUUID(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
 	f := DBModel{db}
 
-	fmt.Println("------")
-	u, err := f.GetUserBySession("d8ce41bc-a504-4c4d-9285-c560a4bcaa7b")
+	fmt.Println("---GetUserBySession(2472691e-d35d-47e4-8ed5-48c46345be6d)---")
+	u, err := f.GetUserBySession("2472691e-d35d-47e4-8ed5-48c46345be6d")
 	fmt.Printf("user= %v, \nerr= %v\n", u, err)
 
-	fmt.Println("---no that session---")
+	fmt.Println("---no that session- d8ce41bc-a504-4c4d-9285-c560a4b--")
 	u, err = f.GetUserBySession("d8ce41bc-a504-4c4d-9285-c560a4b")
 	fmt.Printf("user= %v, \nerr= %v\n", u, err)
 }
 
 func TestGetUserByID(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -111,7 +112,7 @@ func TestGetUserByID(t *testing.T) {
 }
 
 func TestGetUserByName(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -128,7 +129,7 @@ func TestGetUserByName(t *testing.T) {
 }
 
 func TestGetUserByEmail(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -145,7 +146,7 @@ func TestGetUserByEmail(t *testing.T) {
 }
 
 // func TestGetFilteredUsersOrderedByMessageDate(t *testing.T) {
-// 	db, err := openDatabase(DBFileName)
+// 	db, err := openDatabase(DBPath)
 // 	if err != nil {
 // 		t.Fatal(err)
 // 	}

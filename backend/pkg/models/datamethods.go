@@ -53,8 +53,8 @@ func (p *Post) String() string {
 	if p == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("id: %s | Theme: %s\nMessage: \n%s\nCategories: \n%v\nComments: \n%v\n",
-		p.ID, p.Theme, p.Content.String(), p.Categories, p.Comments)
+	return fmt.Sprintf("id: %s | Theme: %s\nMessage: \n%s\nCategories: \n%v\nComments(%d): \n%v\n",
+		p.ID, p.Theme, p.Content.String(), p.Categories, p.CommentsQuantity, p.Comments)
 }
 
 func (m *Content) String() string {

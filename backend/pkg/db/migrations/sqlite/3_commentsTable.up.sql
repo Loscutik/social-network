@@ -5,10 +5,10 @@ CREATE TABLE 'comments' (
 	userID TEXT NOT NULL,
 	dateCreate TIMESTAMP NOT NULL,
 	postID TEXT NOT NULL,
-	FOREIGN KEY (postID)REFERENCES posts(postID) 
+	FOREIGN KEY (postID) REFERENCES posts(id) 
         ON UPDATE CASCADE
         ON DELETE CASCADE,
-    FOREIGN KEY (userID)REFERENCES users(userID) 
+    FOREIGN KEY (userID) REFERENCES users(id) 
         ON UPDATE CASCADE
         ON DELETE CASCADE
 );

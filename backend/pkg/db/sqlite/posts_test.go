@@ -1,37 +1,15 @@
 package sqlite
 
 import (
+	"errors"
 	"fmt"
 	"testing"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 )
 
-func TestDeletePost(t *testing.T) {
-	db, err := openDatabase(DBFileName)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-
-	f := DBModel{db}
-
-	q := `DELETE FROM posts  WHERE id=3`
-	res, err := f.DB.Exec(q)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	postID, err := res.RowsAffected()
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	fmt.Printf("---id=%d-------\n", postID)
-}
-
-func TestInsertPost(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+func TestInsertAndDeletePost(t *testing.T) {
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,7 +25,7 @@ func TestInsertPost(t *testing.T) {
 		Images: []string{},
 	}
 	post := &models.Post{
-		Content: content,
+		Content:    content,
 		Theme:      "theme1",
 		Categories: []string{"cat1", "cat2"},
 	}
@@ -56,11 +34,59 @@ func TestInsertPost(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	fmt.Printf("---id=%s-------\n", post)
+	fmt.Printf("---post=-------\n%s", post)
+
+	f.DeletePost(post.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	fmt.Printf("---delete err=%v-------\n", err)
+	fmt.Printf("try to get deleted post (id: %s)\n", post.ID)
+	p, err := f.GetPostByID(post.ID, "1")
+
+	if err != nil {
+		if errors.Is(err, models.ErrNoRecord) {
+			fmt.Println("no post found")
+		} else {
+			t.Fatal(err)
+		}
+	} else {
+		t.Fatalf("the post was not deleted successfully. Got the post from DB %v", p)
+	}
+
+	fmt.Println("-----add post and 2 comments to it-----------")
+	post, err = f.AddPost(post)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.AddComment(post.ID, "comm1 from 2", []string{}, "2")
+	f.AddComment(post.ID, "comm2 from 1", []string{}, "1")
+
+	post,err = f.GetPostByID(post.ID, "1")
+	fmt.Printf("---post=-------\n%s", post)
+
+	f.DeletePost(post.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	fmt.Printf("---delete err=%v-------\n", err)
+	fmt.Printf("try to get deleted post (id: %s)\n", post.ID)
+	p, err = f.GetPostByID(post.ID, "1")
+	if err != nil {
+		if errors.Is(err, models.ErrNoRecord) {
+			fmt.Println("no post found")
+		} else {
+			t.Fatal(err)
+		}
+	} else {
+		t.Fatalf("the post was not deleted successfully. Got the post from DB %v", p)
+	}
 }
 
 func TestGetPostsByCondition(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,7 +129,7 @@ func TestGetPostsByCondition(t *testing.T) {
 }
 
 func BenchmarkGetPostsByCondition(b *testing.B) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -140,7 +166,7 @@ func BenchmarkGetPostsByCondition(b *testing.B) {
 }
 
 func TestGetPostsFilters(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,7 +188,7 @@ func TestGetPostsFilters(t *testing.T) {
 		fmt.Printf("%s\n", post.String())
 	}
 
-	fmt.Println("--get posts author 2--")
+	fmt.Println("--get posts author 2 (2,4,8)--")
 	filter = models.Filter{
 		AuthorID:      "2",
 		CategoryID:    nil,
@@ -172,23 +198,14 @@ func TestGetPostsFilters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, post := range posts {
+	expRes:=[]string{"8","4","2"}
+	for i, post := range posts {
 		fmt.Printf("%s\n", post.String())
+		if post.ID != expRes[i]{
+			t.Fatalf("expected post ID %s, got %s", expRes[i], post.ID)
+		}
 	}
 
-	fmt.Println("--get posts category 2--")
-	filter = models.Filter{
-		AuthorID:      "",
-		CategoryID:    []string{"2"},
-		LikedByUserID: "",
-	}
-	posts, err = f.GetPosts(filter, "0", 20, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, post := range posts {
-		fmt.Printf("%s\n", post.String())
-	}
 
 	fmt.Println("--get posts liked by user 1--")
 	filter = models.Filter{
@@ -200,54 +217,38 @@ func TestGetPostsFilters(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, post := range posts {
+
+	expRes=[]string{"3","2","1"}
+	for i, post := range posts {
 		fmt.Printf("%s\n", post.String())
+		if post.ID != expRes[i]{
+			t.Fatalf("expected post ID %s, got %s", expRes[i], post.ID)
+		}
 	}
-	fmt.Println("--get posts by author 1 category 2--")
+
+	fmt.Println("--get posts by author 1--")
 	filter = models.Filter{
 		AuthorID:      "1",
-		CategoryID:    []string{"2"},
+		CategoryID:    nil,
 		LikedByUserID: "",
 	}
 	posts, err = f.GetPosts(filter, "0", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, post := range posts {
+	
+	expRes=[]string{"6","5","1"}
+	for i, post := range posts {
 		fmt.Printf("%s\n", post.String())
+		if post.ID != expRes[i]{
+			t.Fatalf("expected post ID %s, got %s", expRes[i], post.ID)
+		}
 	}
 
-	fmt.Println("--get posts liked by user 1 category 2--")
-	filter = models.Filter{
-		AuthorID:      "",
-		CategoryID:    []string{"2"},
-		LikedByUserID: "1",
-	}
-	posts, err = f.GetPosts(filter, "0", 20, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, post := range posts {
-		fmt.Printf("%s\n", post.String())
-	}
-
-	fmt.Println("--get posts category 1,2--")
-	filter = models.Filter{
-		AuthorID:      "",
-		CategoryID:    []string{"1", "2"},
-		LikedByUserID: "",
-	}
-	posts, err = f.GetPosts(filter, "0", 20, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, post := range posts {
-		fmt.Printf("%s\n", post.String())
-	}
 }
 
 func TestGetPostsNumberPosts(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,7 +261,8 @@ func TestGetPostsNumberPosts(t *testing.T) {
 		LikedByUserID: "",
 	}
 
-	fmt.Println("--get posts id <10 5posts--")
+	fmt.Println("--get posts offset 10 5posts--")
+	expRes:= 0
 	posts, err := f.GetPosts(filter, "0", 5, 10)
 	if err != nil {
 		t.Fatal(err)
@@ -268,35 +270,12 @@ func TestGetPostsNumberPosts(t *testing.T) {
 	for _, post := range posts {
 		fmt.Printf("%s\n", post.String())
 	}
-
-	fmt.Println("--get postsid <3 5posts: must be 2 posts--")
-	posts, err = f.GetPosts(filter, "0", 5, 3)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, post := range posts {
-		fmt.Printf("%s\n", post.String())
+	if(len(posts)!=0){
+		t.Fatalf("should be %d posts, got %d", expRes, len(posts))
 	}
 
-	fmt.Println("--get all posts (beforeId=0, postNumbers=0)--")
-	posts, err = f.GetPosts(filter, "0", 0, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, post := range posts {
-		fmt.Printf("%s\n", post.String())
-	}
-
-	fmt.Println("--get posts beforeId 0 (from the last one) 5 posts--")
-	posts, err = f.GetPosts(filter, "0", 5, 0)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, post := range posts {
-		fmt.Printf("%s\n", post.String())
-	}
-
-	fmt.Println("--get the all posts after id 10 (postNumbers=0)--")
+	fmt.Println("--get posts offset 0 10posts expect 8--")
+	expRes= 8
 	posts, err = f.GetPosts(filter, "0", 10, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -304,39 +283,40 @@ func TestGetPostsNumberPosts(t *testing.T) {
 	for _, post := range posts {
 		fmt.Printf("%s\n", post.String())
 	}
-}
-
-func TestGetPostsByCategory(t *testing.T) {
-	db, err := openDatabase(DBFileName)
-	if err != nil {
-		t.Fatal(err)
+	if(len(posts)!=expRes){
+		t.Fatalf("should be %d posts, got %d", expRes, len(posts))
 	}
-	defer db.Close()
-	f := DBModel{db}
 
-	fmt.Println("--get posts cat 2--")
-
-	posts, err := f.GetPostsByCategory("2", "0", 20, 0)
+	fmt.Println("--get posts offset=6 5posts: must be 2 posts--")
+	expRes= 2
+	posts, err = f.GetPosts(filter, "0", 5, 6)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, post := range posts {
 		fmt.Printf("%s\n", post.String())
 	}
+	if(len(posts)!=expRes){
+		t.Fatalf("should be %d posts, got %d", expRes, len(posts))
+	}
 
-	fmt.Println("--get posts cat 0--")
-
-	posts, err = f.GetPostsByCategory("0", "0", 20, 0)
+	fmt.Println("--get posts offset 0 (from the last one) 5 posts--")
+	expRes= 5
+	posts, err = f.GetPosts(filter, "0", 5, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, post := range posts {
 		fmt.Printf("%s\n", post.String())
 	}
+	if(len(posts)!=expRes){
+		t.Fatalf("should be %d posts, got %d", expRes, len(posts))
+	}
+
 }
 
 func TestGetPostsLikedByUser(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -344,27 +324,33 @@ func TestGetPostsLikedByUser(t *testing.T) {
 	f := DBModel{db}
 
 	fmt.Println("--get liked by user 1 --")
-
+	expRes:=[]string{"3","2","1"}
 	posts, err := f.GetPostsLikedByUser("1", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, post := range posts {
+	for i, post := range posts {
 		fmt.Printf("%s\n", post.String())
+		if post.ID != expRes[i]{
+			t.Fatalf("expected post ID %s, got %s", expRes[i], post.ID)
+		}
 	}
 
 	fmt.Println("--get posts liked by user 2 --")
-
+	expRes=[]string{"2"}
 	posts, err = f.GetPostsLikedByUser("2", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, post := range posts {
+	for i, post := range posts {
 		fmt.Printf("%s\n", post.String())
+		if post.ID != expRes[i]{
+			t.Fatalf("expected post ID %s, got %s", expRes[i], post.ID)
+		}
 	}
 
 	fmt.Println("--get liked by user 0 --")
-
+	expRes= []string{}
 	posts, err = f.GetPostsLikedByUser("0", 20, 0)
 	if err != nil {
 		t.Fatal(err)
@@ -372,10 +358,14 @@ func TestGetPostsLikedByUser(t *testing.T) {
 	for _, post := range posts {
 		fmt.Printf("%s\n", post.String())
 	}
+	if len(posts)>0{
+		t.Fatalf("expected post %d posts, got %d", len(expRes), len(posts))
+
+	}
 }
 
 func TestGetPostByDI(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -383,18 +373,24 @@ func TestGetPostByDI(t *testing.T) {
 	f := DBModel{db}
 
 	fmt.Println("--get post 1--")
-
+	expRes:="1"
 	post, err := f.GetPostByID("1", "0")
 	if err != nil {
 		t.Fatal(err)
 	}
 	fmt.Printf("%s\n", post.String())
+	if post.ID != expRes{
+		t.Fatalf("expected post ID %s, got %s", expRes, post.ID)
+	}
 
 	fmt.Println("--get post 3--")
-
+	expRes="3"
 	post, err = f.GetPostByID("3", "0")
 	if err != nil {
 		t.Fatal(err)
 	}
 	fmt.Printf("%s\n", post.String())
+	if post.ID != expRes{
+		t.Fatalf("expected post ID %s, got %s", expRes, post.ID)
+	}
 }

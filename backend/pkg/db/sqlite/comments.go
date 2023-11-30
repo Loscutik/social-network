@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
@@ -94,7 +93,7 @@ func scanRowForCommentsByPostID(rows *sql.Rows) (*models.Comment, error) {
 /*
 inserts a new comment into DB, returns an ID for the comment
 */
-func (f *DBModel) AddComment(postID string, text string, images []string, authorID string, dateCreate time.Time) (*models.Comment, error) {
+func (f *DBModel) AddComment(postID string, text string, images []string, authorID string) (*models.Comment, error) {
 	var strOfImages sql.NullString
 
 	if len(images) != 0 {
@@ -107,6 +106,9 @@ func (f *DBModel) AddComment(postID string, text string, images []string, author
 	if err != nil {
 		return nil, err
 	}
+
+	// TODO may be get date from frontend - it could be more precise
+	dateCreate := helpers.GetCurrentTime()
 
 	q := `INSERT INTO comments (id, content, images, userID, dateCreate, postID) VALUES (?,?,?,?,?,?)`
 	_, err = f.DB.Exec(q, commentID, text, strOfImages, authorID, dateCreate, postID)
@@ -197,14 +199,14 @@ func (f *DBModel) GetCommentByID(id string) (*models.Comment, error) {
 }
 
 /*
-Delete a post from the database (this is "hard" delete, we should use "soft" delete instead)
+Delete a comment from the database (this is "hard" delete, we should use "soft" delete instead)
 */
-func (f *DBModel) Delete(id string) error {
+func (f *DBModel) DeleteComment(id string) error {
 	row := f.DB.QueryRow(`SELECT c.postID FROM comments c WHERE c.id = ? `, id)
 	var postID string
 	err := row.Scan(&postID)
 	if err != nil {
-		return fmt.Errorf("cant get postID for comment to delete: %w",err)
+		return fmt.Errorf("cant get postID for comment to delete: %w", err)
 	}
 
 	_, err = f.DB.Exec("DELETE FROM comments WHERE id = ?", id)

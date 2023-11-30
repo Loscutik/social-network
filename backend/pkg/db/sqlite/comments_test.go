@@ -3,11 +3,10 @@ package sqlite
 import (
 	"fmt"
 	"testing"
-	"time"
 )
 
 func TestInsertComment(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -15,7 +14,7 @@ func TestInsertComment(t *testing.T) {
 
 	f := DBModel{db}
 
-	comment, err := f.AddComment("2", "comment 2 tto post 2", []string{}, "1", time.Date(2023, time.March, 8, 12, 12, 21, 0, time.UTC))
+	comment, err := f.AddComment("2", "comment 2 to post 2", []string{}, "1")
 	if err != nil {
 		t.Fatal(err)
 	}

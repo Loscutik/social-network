@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	SelectPostByIDQuery = `SELECT p.id, p.theme, p.content, p.images, p.categories, p.userID, u.userName, u.dateCreate, p.dateCreate, p.commentsQuantity, 
+	SelectPostByIDQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, u.dateCreate, p.dateCreate, p.commentsQuantity, 
 count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END), 
 (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 1
 	 WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 0
@@ -23,7 +23,7 @@ LEFT JOIN posts_likes pl ON pl.messageID=p.id
 WHERE p.id = ?;
 `
 
-	SelectPostsByConditionQuery = `SELECT p.id, p.theme, p.content, p.images, p.categories, p.userID, u.userName, u.dateCreate, p.dateCreate, p.commentsQuantity,  
+	SelectPostsByConditionQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, u.dateCreate, p.dateCreate, p.commentsQuantity,  
 count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
 (CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
 		
@@ -50,10 +50,10 @@ func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 	if err != nil {
 		return nil, err
 	}
-//TODO may be get date from frontend - it could be more precise
+	// TODO may be get date from frontend - it could be more precise
 	dateCreate := helpers.GetCurrentTime()
 
-	q := `INSERT INTO posts (id, theme, content, images, categories, userID, dateCreate, commentsQuantity) VALUES (?,?,?,?,?,?,?,?)`
+	q := `INSERT INTO posts (id, theme, content, images, category, userID, dateCreate, commentsQuantity) VALUES (?,?,?,?,?,?,?,?)`
 	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, joinedCats, post.Content.Author.ID, dateCreate, 0)
 	if err != nil {
 		return nil, err
@@ -70,46 +70,49 @@ func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 /*
 search in the DB a post by the given ID
 */
-func (f *DBModel) GetPostByID(id string, userID string) (*models.Post, error) {
-	post := &models.Post{}
-	post.Content.Likes = make([]int, models.N_REACTIONS)
-	post.Content.Author = &models.User{}
-	categories := ""
-	var images sql.NullString
-
-	row := f.DB.QueryRow(SelectPostByIDQuery, userID, userID, id)
-
-	// parse the row with fields:
-	// p.id, p.theme, p.content, p.images, p.categories, p.userID, u.userName, u.dateCreate, p.dateCreate, p.commentsQuantity,
-	// count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END)
-	// (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 1
-	// 			      WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 0
-	// 				  ELSE -1 END)
-	err := row.Scan(&post.ID, &post.Theme,
-		&post.Content.Text, &images, &categories,
-		&post.Content.Author.ID, &post.Content.Author.Username, &post.Content.Author.DateCreate,
-		&post.Content.DateCreate, &post.CommentsQuantity,
-		&post.Content.Likes[models.LIKE], &post.Content.Likes[models.DISLIKE],
-		&post.Content.UserReaction,
-	)
+func (f *DBModel) GetPostByID(id string, userIDForReaction string) (*models.Post, error) {
+	// use Query instead of QueryRow to get using scanRowToPost function
+	rows, err := f.DB.Query(SelectPostByIDQuery, userIDForReaction, userIDForReaction, id)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
-		}
 		return nil, err
 	}
+	defer rows.Close()
 
-	post.Content.Images = getImagesArray(images)
-	post.Categories = strings.Split(categories, ";")
+	var post *models.Post
+	if rows.Next() {
+		post, err = scanRowToPost(rows)
+		if err != nil {
+			return nil, err
+		}
+	}else{
+		return nil, models.ErrNoRecord
+	}
 
 	if post.CommentsQuantity > 0 {
-		post.Comments, err = f.GetCommentsByPostID(id, userID, 10, 0)
+		post.Comments, err = f.GetCommentsByPostID(id, userIDForReaction, 10, 0)
 		if err != nil {
 			return nil, err
 		}
 	}
 
 	return post, nil
+}
+
+func assemblePost(post *models.Post, postID, theme, content, images, category, userID, userName sql.NullString,
+	commentsQuantity sql.NullInt64, userCreate, postCreate sql.NullTime,
+) *models.Post {
+	post.ID = postID.String
+	post.Theme = theme.String
+	post.Content.Text = content.String
+	post.Content.Images = getImagesArray(images)
+	post.Categories = strings.Split(category.String, ";")
+	post.Content.Author.ID = userID.String
+	post.Content.Author.Username = userName.String
+	post.CommentsQuantity = int(commentsQuantity.Int64)
+	post.Content.Author.DateCreate = userCreate.Time
+	post.Content.DateCreate = postCreate.Time
+
+	return post
 }
 
 /*
@@ -170,16 +173,6 @@ func (f *DBModel) GetPosts(filter models.Filter, userIDForReaction string, limit
 }
 
 /*
-returns posts that have the given category
-*/
-func (f *DBModel) GetPostsByCategory(category string, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
-	condition := ` WHERE p.id IN (SELECT postID FROM post_categories pc  WHERE pc.categoryID = ?) `
-	arguments := []any{category}
-
-	return f.getPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
-}
-
-/*
 returns posts that have got the given category
 */
 func (f *DBModel) GetPostsLikedByUser(userID string, limit, offset int) ([]*models.Post, error) {
@@ -215,11 +208,11 @@ func (f *DBModel) getPostsByCondition(condition string, argumentsForCondition []
 
 	// add the first post without condition
 	for rows.Next() {
-		post, author, err := scanRowForPosts(rows)
+		post, err := scanRowToPost(rows)
 		if err != nil {
 			return nil, err
 		}
-		addNewPostStruct(&posts, post, author, authors)
+		addNewPostStruct(&posts, post, authors)
 	}
 
 	if err := rows.Err(); err != nil {
@@ -233,44 +226,52 @@ func (f *DBModel) getPostsByCondition(condition string, argumentsForCondition []
 }
 
 /*
-scans and prefilles an item of modelPost for getPosts
+scans and prefilles an item of modelPost for getPosts and getPostById
 */
-func scanRowForPosts(rows *sql.Rows) (*models.Post, *models.User, error) {
+func scanRowToPost(rows *sql.Rows) (*models.Post, error) {
 	post := &models.Post{}
 	post.Content.Likes = make([]int, models.N_REACTIONS)
-	author := &models.User{}
-	var images sql.NullString
-	categories := ""
+	post.Content.Author = &models.User{}
+
+	var postID, theme, content, images, category, userID, userName sql.NullString
+	var commentsQuantity sql.NullInt64
+	var userCreate, postCreate sql.NullTime
 
 	// parse the row with fields:
-	// p.id, p.theme, p.content, p.images, p.categories, p.userID, u.userName, u.dateCreate, p.dateCreate, p.commentsQuantity,
+	// p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, u.dateCreate, p.dateCreate, p.commentsQuantity,
 	// count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
 	// (CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
-	err := rows.Scan(&post.ID, &post.Theme, &post.Content.Text, &images, &categories,
-		&author.ID, &author.Username, &author.DateCreate,
-		&post.Content.DateCreate, &post.CommentsQuantity,
+	err := rows.Scan(&postID, &theme, &content, &images, &category,
+		&userID, &userName, &userCreate,
+		&postCreate, &commentsQuantity,
 		&post.Content.Likes[models.LIKE], &post.Content.Likes[models.DISLIKE],
 		&post.Content.UserReaction,
 	)
 	if err != nil {
-		return nil, nil, err
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, models.ErrNoRecord
+		}
+		return nil, err
 	}
 
-	post.Content.Images = getImagesArray(images)
+	if !postID.Valid {
+		return nil, models.ErrNoRecord
+	}
 
-	return post, author, err
+	post = assemblePost(post, postID, theme, content, images, category, userID, userName, commentsQuantity, userCreate, postCreate)
+
+	return post, err
 }
 
 /*
 creates an item of modelPost type and addes it to the slice. Used in the getPostsByCondition function
 */
-func addNewPostStruct(posts *[]*models.Post, post *models.Post, author *models.User, authors map[string]*models.User) {
+func addNewPostStruct(posts *[]*models.Post, post *models.Post, authors map[string]*models.User) {
 	// find out if the author in the current row is found before, if yes, keep that previouse one
-	if existingAuthor, ok := authors[author.ID]; ok {
+	if existingAuthor, ok := authors[post.Content.Author.ID]; ok {
 		post.Content.Author = existingAuthor
 	} else {
-		post.Content.Author = author
-		authors[author.ID] = author
+		authors[post.Content.Author.ID] = post.Content.Author
 	}
 	*posts = append(*posts, post)
 }
@@ -327,6 +328,26 @@ func (f *DBModel) decreaseCommentsQuantityForPost(id string) error {
 	_, err := f.DB.Exec(`UPDATE posts SET commentsQuantity=commentsQuantity-1 WHERE id=?`, id)
 	if err != nil {
 		return err
+	}
+
+	return nil
+}
+
+/*
+Delete a comment from the database (this is "hard" delete, we should use "soft" delete instead)
+*/
+func (f *DBModel) DeletePost(id string) error {
+	res, err := f.DB.Exec("DELETE FROM posts WHERE id = ?", id)
+	if err != nil {
+		return fmt.Errorf("post delete failed: %w", err)
+	}
+
+	rowsNumber, err := res.RowsAffected()
+	if err != nil {
+		return fmt.Errorf("post delete failed: %w", err)
+	}
+	if rowsNumber != 1 {
+		return fmt.Errorf("post delete failed: deleted %d rows, expected 1", rowsNumber)
 	}
 
 	return nil

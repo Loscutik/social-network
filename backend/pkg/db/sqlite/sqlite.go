@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"os"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 	"github.com/golang-migrate/migrate/v4"
@@ -32,7 +31,7 @@ func InitDB() (*DBModel, error) { // have go-migrate run all the up migrations
 	}
 
 	dbModel := &DBModel{DB: DB}
-	if err := dbModel.applyUpMigrations(); err != nil { // this migrates all the way to the latest version
+	if err := dbModel.applyUpMigrations(MigratePath); err != nil { // this migrates all the way to the latest version
 		return nil, err
 	}
 	/* if err := applySpecificMigrations(0); err != nil && err != migrate.ErrNoChange { // this migrates either up or down from the current ver based on the number argument, <0 migrates down versions, >0 migrates up.
@@ -57,14 +56,14 @@ func openDatabase(fileName string) (*sql.DB, error) {
 	return db, nil
 }
 
-func (f *DBModel) applyUpMigrations() error {
+func (f *DBModel) applyUpMigrations(path string) error {
 	driver, err := sqlite3.WithInstance(f.DB, &sqlite3.Config{})
 	if err != nil {
 		return fmt.Errorf("error opening driver: %v", err)
 	}
 
 	migration, err := migrate.NewWithDatabaseInstance(
-		"file://"+MigratePath,
+		"file://"+path,
 		"sqlite3", driver)
 	if err != nil {
 		return fmt.Errorf("error creating instance: %v", err)
@@ -105,38 +104,46 @@ func handleErrAndCloseDB(db *sql.DB, operation string, err error) error {
 }
 
 /*
-	TODO it
-
 fills in the DB with data from the given file
 */
-func (f *DBModel) FillInTestDB(fileName string, params ...any) error {
-	query, err := os.ReadFile(fileName)
+func (f *DBModel) FillInTestDB(path string, version int) error {
+	driver, err := sqlite3.WithInstance(f.DB, &sqlite3.Config{})
 	if err != nil {
-		return fmt.Errorf("reading '%s' faild: %w", fileName, err)
-	}
-	// use a  transaction
-	tx, err := f.DB.Begin()
-	if err != nil {
-		return fmt.Errorf("table filling failed: transaction begin faild: %w", err) // close DB and return error
+		return fmt.Errorf("filling DB: error opening driver: %v", err)
 	}
 
-	// try exec transaction
-	_, errExec := tx.Exec(string(query), params...)
-	if errExec != nil {
-		errRoll := tx.Rollback()
-		if errRoll != nil {
-			return fmt.Errorf("table filling failed: %w, unable to rollback the transaction: %w", errExec, errRoll)
-		}
-		return fmt.Errorf("table filling failed: transaction execute faild: %w", errExec)
-	}
-
-	// if the transaction was a success
-	err = tx.Commit()
+	migration, err := migrate.NewWithDatabaseInstance(
+		"file://"+path,
+		"sqlite3", driver)
 	if err != nil {
-		return fmt.Errorf("table filling failed: transaction commit faild: %w", err)
+		return fmt.Errorf("filling DB: error creating instance: %v", err)
 	}
 
+	err = migration.Force(version)
+	if err != nil {
+		return fmt.Errorf("filling DB: error forcing the version of database: %v", err)
+	}
+
+	if err = migration.Up(); err != nil && err != migrate.ErrNoChange {
+		return fmt.Errorf("filling DB: error migrating from %s : %v", path, err)
+	}
 	return nil
+}
+
+func CreateDB(fileDB, createMigrationPath, dataMigrationPath string, dataVersion int) (*DBModel, error) {
+	var err error
+	DB, err = openDatabase(fileDB)
+	if err != nil {
+		return nil, fmt.Errorf("open database %s failed: %v", fileDB, err)
+	}
+
+	dbModel := &DBModel{DB: DB}
+	if err := dbModel.applyUpMigrations(createMigrationPath); err != nil { // this migrates all the way to the latest version
+		return nil, fmt.Errorf("apply up migration from %v failed: %v", createMigrationPath, err)
+	}
+
+	err = dbModel.FillInTestDB(dataMigrationPath, dataVersion)
+	return dbModel, err
 }
 
 /*

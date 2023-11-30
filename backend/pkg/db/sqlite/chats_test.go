@@ -8,7 +8,7 @@ import (
 )
 
 func TestGetChatMessagesByUsersIds(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +55,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	offset := 5
 	fmt.Println("-----get 3 messages offset ", offset)
 	if id != "" {
-		chat, err = f.GetPrivateChatMessagesByChatId(id, 3,offset)
+		chat, err = f.GetPrivateChatMessagesByChatId(id, 3, offset)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -67,7 +67,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	offset = 4
 	fmt.Println("-----get 3 messages offset ", offset)
 	if id != "" {
-		chat, err = f.GetPrivateChatMessagesByChatId(id, 3,offset)
+		chat, err = f.GetPrivateChatMessagesByChatId(id, 3, offset)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -84,7 +84,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 
 	fmt.Println("id=", id)
 	if id != "" {
-		chat, err = f.GetPrivateChatMessagesByChatId(id,3, 0)
+		chat, err = f.GetPrivateChatMessagesByChatId(id, 3, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -95,7 +95,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 }
 
 func TestGetLastMessageDateFromUserToRecipientt(t *testing.T) {
-	db, err := openDatabase(DBFileName)
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}

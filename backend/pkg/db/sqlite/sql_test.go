@@ -1,7 +1,9 @@
 package sqlite
 
 import (
+	"errors"
 	"fmt"
+	"os"
 	"testing"
 	"time"
 
@@ -9,32 +11,29 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
-
 )
 
-const DBPath = "../../forumDB.db"
+const (
+	DBPath          = "../testDB.db"
+	MigratePathTest = "../migrations/sqlite"
+	MigrateTestDB   = "../migrations/testDB"
+)
 
 func TestCreateDB(t *testing.T) {
-	admin := models.User{
-		ID:        "1",
-		Username:      "admin",
-		Email:     "admin@forum.com",
-		Password:  []byte("admin"),
-		DateBirth: time.Date(2001, time.January, 1, 0, 0, 0, 0, time.UTC),
-		Gender:    "They",
-		FirstName: "AD",
-		LastName:  "MIN",
+	err := os.Remove(DBPath)
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		t.Fatal(err)
 	}
-	db, err := openDatabase(DBFileName)
-	f := DBModel{db}
-	err = f.FillInTestDB("test.db", &admin)//TODO change this
+
+	db, err := CreateDB(DBPath, MigratePathTest, MigrateTestDB, 1000)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
 
+	defer db.DB.Close()
 
-	uss, err := f.GetAllUsers()
+	fmt.Println("-----GetAllUsers-------")
+	uss, err := db.GetAllUsers()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,9 +42,12 @@ func TestCreateDB(t *testing.T) {
 		fmt.Println(us)
 	}
 	fmt.Println("------------")
+	
+	fmt.Println("------AddUser------")
 
 	user := models.User{
-		Username:       "test11",
+		ID:         "4",
+		Username:   "test11",
 		Email:      "test1@email",
 		DateCreate: time.Date(2023, time.March, 3, 12, 12, 21, 0, time.UTC),
 		DateBirth:  time.Date(2003, time.March, 3, 12, 12, 21, 0, time.UTC),
@@ -55,12 +57,14 @@ func TestCreateDB(t *testing.T) {
 	}
 	user.Password, _ = bcrypt.GenerateFromPassword([]byte("pass"), bcrypt.DefaultCost) // hash the password
 
-	err = f.AddUser(&user)
+	err = db.AddUser(&user)
 	if err != nil {
 		t.Fatal(err)
 	}
 	fmt.Println("------------")
-	uss, err = f.GetAllUsers()
+	
+	fmt.Println("------GetAllUsers------")
+	uss, err = db.GetAllUsers()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,8 +76,7 @@ func TestCreateDB(t *testing.T) {
 }
 
 func TestAuthenDB(t *testing.T) {
-	db, err := openDatabase(DBFileName)
-
+	db, err := openDatabase(DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}

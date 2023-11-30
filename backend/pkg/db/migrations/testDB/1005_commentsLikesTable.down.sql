@@ -1,0 +1,1 @@
+DELETE FROM pcomments_likes;
