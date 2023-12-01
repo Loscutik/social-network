@@ -3,7 +3,6 @@ package handlers
 import (
 	"encoding/json"
 	"errors"
-	"fmt"
 	"log"
 	"net/http"
 
@@ -20,9 +19,14 @@ func RegisterUser(appDB *sqlite.DBModel) http.Handler {
 
 		body := models.User{}
 		err := json.NewDecoder(r.Body).Decode(&body)
-		fmt.Println(body)
 		if err != nil {
 			log.Println("error unmarshalling: ", err.Error())
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		body.Password, err = helpers.HashPassword(body.Password)
+		if err != nil {
+			log.Println("error hashing password: ", err.Error())
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
@@ -75,7 +79,6 @@ func LoginUser(appDB *sqlite.DBModel) http.Handler {
 		}
 
 		if !helpers.CompareHashToPassword(user.Password, body.Password) { // check password
-			log.Println("Invalid creds: ", err.Error())
 			w.WriteHeader(http.StatusUnauthorized)
 			payload, _ := json.Marshal(models.ErrorMessage{
 				Errors: "Invalid credentials.",

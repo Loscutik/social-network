@@ -1,6 +1,6 @@
 module 01.kood.tech/git/Hems_Chrisworth/social-network/backend
 
-go 1.23
+go 1.21.4
 
 require (
 	github.com/golang-migrate/migrate/v4 v4.16.2

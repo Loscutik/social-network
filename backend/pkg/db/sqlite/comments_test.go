@@ -6,7 +6,7 @@ import (
 )
 
 func TestInsertComment(t *testing.T) {
-	db, err := openDatabase(DBPath)
+	db, err := openDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}

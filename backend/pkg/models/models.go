@@ -34,10 +34,10 @@ type ErrorMessage struct {
 type User struct {
 	ID              string    `json:"id"`
 	Username        string    `json:"userName"`
-	Password        []byte    `json:"-"`
+	Password        string    `json:"password"`
 	Email           string    `json:"email,omitempty"`
 	DateCreate      time.Time `json:"dateCreate,omitempty"`
-	DateBirth       time.Time `json:"dateBirth,omitempty"`
+	DateBirth       string `json:"dateOfBirth,omitempty"`
 	Gender          string    `json:"gender,omitempty"`
 	FirstName       string    `json:"firstName,omitempty"`
 	LastName        string    `json:"lastName,omitempty"`
@@ -131,6 +131,11 @@ type Connection struct {
 	client   websocket.Conn
 	userName string
 	userID   string
+}
+
+type Migration struct {
+	Version int
+	Dirty int
 }
 
 /*

@@ -3,6 +3,7 @@ package sqlite
 import (
 	"database/sql"
 	"errors"
+	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
@@ -272,7 +273,7 @@ func (f *DBModel) AddUserSession(userID string) (models.Session, error) {
 		return session, err
 	}
 
-	session.Expired = helpers.GetCurrentTime()
+	session.Expired = helpers.GetCurrentTime().Add(3600* time.Second)
 
 	q := `INSERT INTO sessions (id, userID, expirySession,agent) VALUES (?,?,?,?)`
 	_, err = f.DB.Exec(q, session.ID, userID, session.Expired, "")

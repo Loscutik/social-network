@@ -8,7 +8,7 @@ import (
 )
 
 func TestGetChatMessagesByUsersIds(t *testing.T) {
-	db, err := openDatabase(DBPath)
+	db, err := openDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +95,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 }
 
 func TestGetLastMessageDateFromUserToRecipientt(t *testing.T) {
-	db, err := openDatabase(DBPath)
+	db, err := openDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
