@@ -39,8 +39,7 @@ func GetAllPosts(appDB *sqlite.DBModel) http.Handler {
 
 func SubmitPost(appDB *sqlite.DBModel) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		var post *models.Post
-
+		post:= &models.Post{}
 		json.NewDecoder(r.Body).Decode(post)
 		userID, ok := r.Context().Value(CTX_USER).(string) // ok -> boolean true if userID string was found in the context
 		if !ok {
@@ -49,7 +48,7 @@ func SubmitPost(appDB *sqlite.DBModel) http.Handler {
 			return
 		}
 
-		post.Content.Author.ID = userID
+		post.Content.UserID = userID
 		post, err := appDB.AddPost(post) // the response post with timestamp, postID etc
 		if err != nil {
 			log.Println("error adding post to db: ", err)

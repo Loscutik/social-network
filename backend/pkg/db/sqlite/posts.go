@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	SelectPostByIDQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, u.dateCreate, p.dateCreate, p.commentsQuantity, 
+	SelectPostByIDQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName,  p.dateCreate, p.commentsQuantity, 
 count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END), 
 (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 1
 	 WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 0
@@ -23,7 +23,7 @@ LEFT JOIN posts_likes pl ON pl.messageID=p.id
 WHERE p.id = ?;
 `
 
-	SelectPostsByConditionQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, u.dateCreate, p.dateCreate, p.commentsQuantity,  
+	SelectPostsByConditionQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, p.dateCreate, p.commentsQuantity,  
 count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
 (CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
 		
@@ -54,7 +54,7 @@ func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 	dateCreate := helpers.GetCurrentTime()
 
 	q := `INSERT INTO posts (id, theme, content, images, category, userID, dateCreate, commentsQuantity) VALUES (?,?,?,?,?,?,?,?)`
-	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, joinedCats, post.Content.Author.ID, dateCreate, 0)
+	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, joinedCats, post.Content.UserID, dateCreate, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -96,23 +96,6 @@ func (f *DBModel) GetPostByID(id string, userIDForReaction string) (*models.Post
 	}
 
 	return post, nil
-}
-
-func assemblePost(post *models.Post, postID, theme, content, images, category, userID, userName sql.NullString,
-	commentsQuantity sql.NullInt64, userCreate, postCreate sql.NullTime,
-) *models.Post {
-	post.ID = postID.String
-	post.Theme = theme.String
-	post.Content.Text = content.String
-	post.Content.Images = getImagesArray(images)
-	post.Categories = strings.Split(category.String, ";")
-	post.Content.Author.ID = userID.String
-	post.Content.Author.Username = userName.String
-	post.CommentsQuantity = int(commentsQuantity.Int64)
-	post.Content.Author.DateCreate = userCreate.Time
-	post.Content.DateCreate = postCreate.Time
-
-	return post
 }
 
 /*
@@ -204,7 +187,6 @@ func (f *DBModel) getPostsByCondition(condition string, argumentsForCondition []
 
 	// parsing the query's result
 	var posts []*models.Post
-	authors := make(map[string]*models.User)
 
 	// add the first post without condition
 	for rows.Next() {
@@ -212,7 +194,7 @@ func (f *DBModel) getPostsByCondition(condition string, argumentsForCondition []
 		if err != nil {
 			return nil, err
 		}
-		addNewPostStruct(&posts, post, authors)
+		posts = append(posts, post)
 	}
 
 	if err := rows.Err(); err != nil {
@@ -231,18 +213,17 @@ scans and prefilles an item of modelPost for getPosts and getPostById
 func scanRowToPost(rows *sql.Rows) (*models.Post, error) {
 	post := &models.Post{}
 	post.Content.Likes = make([]int, models.N_REACTIONS)
-	post.Content.Author = &models.User{}
 
 	var postID, theme, content, images, category, userID, userName sql.NullString
 	var commentsQuantity sql.NullInt64
-	var userCreate, postCreate sql.NullTime
+	var postCreate sql.NullTime
 
 	// parse the row with fields:
-	// p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, u.dateCreate, p.dateCreate, p.commentsQuantity,
+	// p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, p.dateCreate, p.commentsQuantity,
 	// count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
 	// (CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
 	err := rows.Scan(&postID, &theme, &content, &images, &category,
-		&userID, &userName, &userCreate,
+		&userID, &userName, 
 		&postCreate, &commentsQuantity,
 		&post.Content.Likes[models.LIKE], &post.Content.Likes[models.DISLIKE],
 		&post.Content.UserReaction,
@@ -258,22 +239,26 @@ func scanRowToPost(rows *sql.Rows) (*models.Post, error) {
 		return nil, models.ErrNoRecord
 	}
 
-	post = assemblePost(post, postID, theme, content, images, category, userID, userName, commentsQuantity, userCreate, postCreate)
+	post = assemblePost(post, postID, theme, content, images, category, userID, userName, commentsQuantity, postCreate)
 
 	return post, err
 }
 
-/*
-creates an item of modelPost type and addes it to the slice. Used in the getPostsByCondition function
-*/
-func addNewPostStruct(posts *[]*models.Post, post *models.Post, authors map[string]*models.User) {
-	// find out if the author in the current row is found before, if yes, keep that previouse one
-	if existingAuthor, ok := authors[post.Content.Author.ID]; ok {
-		post.Content.Author = existingAuthor
-	} else {
-		authors[post.Content.Author.ID] = post.Content.Author
-	}
-	*posts = append(*posts, post)
+
+func assemblePost(post *models.Post, postID, theme, content, images, category, userID, userName sql.NullString,
+	commentsQuantity sql.NullInt64, postCreate sql.NullTime,
+) *models.Post {
+	post.ID = postID.String
+	post.Theme = theme.String
+	post.Content.Text = content.String
+	post.Content.Images = getImagesArray(images)
+	post.Categories = strings.Split(category.String, ";")
+	post.Content.UserID = userID.String
+	post.Content.UserName = userName.String
+	post.CommentsQuantity = int(commentsQuantity.Int64)
+	post.Content.DateCreate = postCreate.Time
+
+	return post
 }
 
 /*

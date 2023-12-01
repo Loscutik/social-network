@@ -71,7 +71,7 @@ func LoginUser(appDB *sqlite.DBModel) http.Handler {
 			return
 		}
 
-		user, err := appDB.GetUserByNameOrEmail(body.Username)
+		user, err := appDB.GetUserByNameOrEmail(body.UserName)
 		if err != nil {
 			log.Printf("error getting user from DB: %v", err)
 			w.WriteHeader(http.StatusInternalServerError)
@@ -106,7 +106,7 @@ func LoginUser(appDB *sqlite.DBModel) http.Handler {
 			UserID    string
 			Username  string
 			SessionID string
-		}{user.ID, body.Username, session.ID})
+		}{user.ID, body.UserName, session.ID})
 
 		http.SetCookie(w, &cookie) // TODO: get it working without sending cookie in payload
 		// not needed w.WriteHeader(http.StatusOK)

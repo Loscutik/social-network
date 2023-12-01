@@ -48,7 +48,7 @@ func TestInsertUser(t *testing.T) {
 
 	fmt.Println("--- insert a user -ussertest1-  ---")
 	user := models.User{
-		Username:   "ussertest1",
+		UserName:   "ussertest1",
 		Email:      "emailt1@email",
 		DateCreate: time.Now(),
 		DateBirth:  "2001-03-12",
@@ -63,7 +63,7 @@ func TestInsertUser(t *testing.T) {
 
 	fmt.Println("--- add a user -usserAdd-  ---")
 	user = models.User{
-		Username:   "usserAdd",
+		UserName:   "usserAdd",
 		Email:      "emailtAdd@email",
 		DateCreate: time.Now(),
 		DateBirth:  "2001-03-12",

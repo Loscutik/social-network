@@ -47,7 +47,7 @@ func TestCreateDB(t *testing.T) {
 
 	user := models.User{
 		ID:         "4",
-		Username:   "test11",
+		UserName:   "test11",
 		Email:      "test1@email",
 		DateCreate: time.Date(2023, time.March, 3, 12, 12, 21, 0, time.UTC),
 		DateBirth:  "2001-03-12",

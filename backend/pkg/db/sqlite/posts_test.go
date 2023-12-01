@@ -16,11 +16,8 @@ func TestInsertAndDeletePost(t *testing.T) {
 	defer db.Close()
 
 	f := DBModel{db}
-	author := models.User{
-		ID: "1",
-	}
 	content := models.Content{
-		Author: &author,
+		UserID: "1",
 		Text:   "it's content1",
 		Images: []string{},
 	}

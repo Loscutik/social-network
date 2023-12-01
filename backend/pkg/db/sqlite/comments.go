@@ -12,7 +12,7 @@ import (
 
 const (
 	SelectCommentsForPostIDQuery = `-- select comments.
-		SELECT c.id, c.content, c.images, c.userID, u.userName, u.dateCreate, c.dateCreate, 
+		SELECT c.id, c.content, c.images, c.userID, u.userName, c.dateCreate, c.postID,
 			count(CASE WHEN cl.like THEN TRUE END), count(CASE WHEN NOT cl.like THEN TRUE END), 
 			(CASE WHEN c.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=true)  THEN 1
 				      WHEN c.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=false) THEN 0
@@ -26,8 +26,11 @@ const (
 		LIMIT ? OFFSET ?;
 `
 
-	SelectCommentByIDQuery = `SELECT c.id, c.content, c.images, c.userID, u.userName, u.dateCreate, c.dateCreate, c.postID, 
-			count(CASE WHEN cl.like THEN TRUE END), count(CASE WHEN NOT cl.like THEN TRUE END) 
+	SelectCommentByIDQuery = `SELECT c.id, c.content, c.images, c.userID, u.userName, c.dateCreate, c.postID, 
+			count(CASE WHEN cl.like THEN TRUE END), count(CASE WHEN NOT cl.like THEN TRUE END),
+			(CASE WHEN c.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=true)  THEN 1
+				      WHEN c.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=false) THEN 0
+					  ELSE -1 END) 
 	    FROM comments c
 		LEFT JOIN users u ON u.id=c.userID
 	    LEFT JOIN comments_likes cl ON cl.messageID=c.id 
@@ -36,16 +39,19 @@ const (
 		`
 )
 
-func (f *DBModel) GetCommentsByPostID(postID, userID string, limit, offset int) ([]*models.Comment, error) {
-	rows, err := f.DB.Query(SelectCommentsForPostIDQuery, userID, userID, postID, limit, offset)
-	if err != nil && err != sql.ErrNoRows {
+func (f *DBModel) GetCommentsByPostID(postID, userIDForReaction string, limit, offset int) ([]*models.Comment, error) {
+	rows, err := f.DB.Query(SelectCommentsForPostIDQuery, userIDForReaction, userIDForReaction, postID, limit, offset)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, models.ErrNoRecord
+		}
 		return nil, err
 	}
 	defer rows.Close()
 
 	var comments []*models.Comment
 	for rows.Next() {
-		comment, err := scanRowForCommentsByPostID(rows)
+		comment, err := scanRowToComment(rows)
 		if err != nil {
 			return nil, err
 		}
@@ -61,32 +67,78 @@ func (f *DBModel) GetCommentsByPostID(postID, userID string, limit, offset int) 
 }
 
 /*
-scan and prefilles an item of models.Comment for getCommentsByPostID
+scan and prefilles an item of models.Comment for getCommentsByPostID and getCommentsByID
 */
-func scanRowForCommentsByPostID(rows *sql.Rows) (*models.Comment, error) {
+func scanRowToComment(rows *sql.Rows) (*models.Comment, error) {
 	comment := &models.Comment{}
-	comment.Content.Author = &models.User{}
 	comment.Content.Likes = make([]int, models.N_REACTIONS)
-	var images sql.NullString
+
+	var commentID, content, images, userID, userName, postID sql.NullString
+	var commentCreate sql.NullTime
 
 	// parse the row with fields:
-	// c.id, c.content, c.images, c.userID, u.userName, u.dateCreate, c.dateCreate,
+	// c.id, c.content, c.images, c.userID, u.userName, c.dateCreate, c.postID,
 	// count(CASE WHEN cl.like THEN TRUE END), count(CASE WHEN NOT cl.like THEN TRUE END)
 	// (CASE WHEN p.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=true)  THEN 1
 	// 		      WHEN p.id IN (SELECT messageID FROM comments_likes cl  WHERE cl.userID = ? AND cl.like=false) THEN 0
 	// 			  ELSE -1 END)
-	err := rows.Scan(&comment.ID,
-		&comment.Content.Text, &images,
-		&comment.Content.Author.ID, &comment.Content.Author.Username, &comment.Content.Author.DateCreate,
-		&comment.Content.DateCreate,
+	err := rows.Scan(&commentID, &content, &images,
+		&userID, &userName,
+		&commentCreate, &postID,
 		&comment.Content.Likes[models.LIKE], &comment.Content.Likes[models.DISLIKE],
 		&comment.Content.UserReaction,
 	)
 	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, models.ErrNoRecord
+		}
 		return nil, err
 	}
 
+	if !commentID.Valid {
+		return nil, models.ErrNoRecord
+	}
+
+	comment = assembleComment(comment, commentID, content, images, userID, userName, postID, commentCreate)
+
+	return comment, err
+}
+
+func assembleComment(comment *models.Comment, commentID, content, images, userID, userName, postID sql.NullString, commentCreate sql.NullTime) *models.Comment {
+	comment.ID = commentID.String
+	comment.Content.Text = content.String
 	comment.Content.Images = getImagesArray(images)
+	comment.Content.UserID = userID.String
+	comment.Content.UserName = userName.String
+	comment.PostID = postID.String
+	comment.Content.DateCreate = commentCreate.Time
+
+	return comment
+}
+
+/*
+search in the DB a comment by the given ID returns comment and its postID
+*/
+func (f *DBModel) GetCommentByID(id, userIDForReaction string) (*models.Comment, error) {
+	rows, err := f.DB.Query(SelectCommentByIDQuery, userIDForReaction, userIDForReaction, id)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil, models.ErrNoRecord
+		}
+		return nil, err
+	}
+	defer rows.Close()
+
+	var comment *models.Comment
+	if rows.Next() {
+		comment, err = scanRowToComment(rows)
+		if err != nil {
+			return nil, err
+		}
+	} else {
+		return nil, models.ErrNoRecord
+	}
+
 	return comment, nil
 }
 
@@ -121,11 +173,8 @@ func (f *DBModel) AddComment(postID string, text string, images []string, author
 		return nil, err
 	}
 
-	author := models.User{
-		ID: authorID,
-	}
 	content := models.Content{
-		Author:     &author,
+		UserID:     authorID,
 		Text:       text,
 		Images:     images,
 		DateCreate: dateCreate,
@@ -165,37 +214,6 @@ func (f *DBModel) ModifyComment(id string, content string, images []string) erro
 	}
 
 	return nil
-}
-
-/*
-search in the DB a comment by the given ID returns comment and its postID
-*/
-func (f *DBModel) GetCommentByID(id string) (*models.Comment, error) {
-	row := f.DB.QueryRow(SelectCommentByIDQuery, id)
-	// get a comment
-	comment := &models.Comment{}
-	comment.Content.Author = &models.User{}
-	comment.Content.Likes = make([]int, models.N_REACTIONS)
-	var images sql.NullString
-	// parse the row with fields:
-	// c.id, c.content, c.images, c.userID, u.userName, u.dateCreate, c.dateCreate, c.postID,
-	// count(CASE WHEN cl.like THEN TRUE END), count(CASE WHEN NOT cl.like THEN TRUE END)
-	err := row.Scan(&comment.ID,
-		&comment.Content.Text, &images,
-		&comment.Content.Author.ID, &comment.Content.Author.Username, &comment.Content.Author.DateCreate,
-		&comment.Content.DateCreate, &comment.PostID,
-		&comment.Content.Likes[models.LIKE], &comment.Content.Likes[models.DISLIKE],
-	)
-	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
-		}
-		return nil, err
-	}
-
-	comment.Content.Images = getImagesArray(images)
-
-	return comment, nil
 }
 
 /*

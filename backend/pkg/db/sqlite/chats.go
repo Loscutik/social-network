@@ -7,9 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
-
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 )
 
 func (f *DBModel) CreatePrivatChat(userID1, userID2 string) (*models.Chat, error) {
@@ -63,9 +62,9 @@ func (f *DBModel) AddUserToChat(chatID, userID string) error {
 /*
 inserts a new chat message into DB, returns an ID for the message
 */
-func (f *DBModel) AddChatMessage(chatID string, authorID string, content string, images []string, dateCreate time.Time) (error) {
+func (f *DBModel) AddChatMessage(chatID string, authorID string, content string, images []string, dateCreate time.Time) error {
 	var strOfImages sql.NullString
-	
+
 	id, err := helpers.GenerateNewUUID()
 	if err != nil {
 		return err
@@ -118,7 +117,7 @@ func (f *DBModel) GetLastMessageDateFromUserToRecipient(userId string, recipient
 }
 
 func (f *DBModel) GetPrivateChat(usrID1, usrID2 string) (string, string, error) {
-	chatID:=""
+	chatID := ""
 	var chatName string
 
 	q := `SELECT ch.id, ch.name 
@@ -168,7 +167,7 @@ The messages are sorted by date of creation.
 If beforeId and/or messageNumbers is less or equal to 0 it will ignore the conditions.
 */
 func (f *DBModel) GetPrivateChatMessagesByChatId(id string, limit, offset int) (*models.Chat, error) {
-	condition, arguments := createConditionSelectMessagesByChatId(id,limit, offset)
+	condition, arguments := createConditionSelectMessagesByChatId(id, limit, offset)
 	query := createQuerySelectMessages(
 		" chat_messages.id, chat_messages.content, chat_messages.images, chat_messages.dateCreate, chat_members.userID, users.userName ",
 		condition,
@@ -189,7 +188,7 @@ func createConditionSelectMessagesByChatId(chatID string, limit, offset int) (st
 	condition := ` WHERE chats.id = ? `
 	arguments := []any{chatID}
 
-	arguments=append(arguments,limit,offset)
+	arguments = append(arguments, limit, offset)
 
 	return condition, arguments
 }
@@ -225,7 +224,7 @@ func (f *DBModel) execQuerySelectMessages(query string, arguments []any, scanRow
 
 	chat := &models.Chat{}
 	authors := make(map[string]*models.User) // to create the user's struct for the author of a messages just once and use in each message the same pointer to the same authors
-	messageCounter := 0                   // the number of the last added message
+	messageCounter := 0                      // the number of the last added message
 
 	for rows.Next() {
 		err := scanRowToChat(rows, chat)
@@ -259,7 +258,7 @@ func scanRowToChatMessageAndUser(rows *sql.Rows, chat *models.Chat) error {
 
 	// parse the row with fields:
 	// SELECT  chat_messages.id, chat_messages.content, chat_messages.images, chat_messages.dateCreate, chat_members.userID, users.userName
-	err := rows.Scan(&message.ID, &message.Content, &images, &message.DateCreate, &author.ID, &author.Username)
+	err := rows.Scan(&message.ID, &message.Content, &images, &message.DateCreate, &author.ID, &author.UserName)
 	message.Images = getImagesArray(images)
 	message.Author = &author
 	chat.Messages = append(chat.Messages, message)

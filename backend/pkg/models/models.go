@@ -33,11 +33,11 @@ type ErrorMessage struct {
 
 type User struct {
 	ID              string    `json:"id"`
-	Username        string    `json:"userName"`
+	UserName        string    `json:"userName"`
 	Password        string    `json:"password"`
 	Email           string    `json:"email,omitempty"`
 	DateCreate      time.Time `json:"dateCreate,omitempty"`
-	DateBirth       string `json:"dateOfBirth,omitempty"`
+	DateBirth       string    `json:"dateOfBirth,omitempty"`
 	Gender          string    `json:"gender,omitempty"`
 	FirstName       string    `json:"firstName,omitempty"`
 	LastName        string    `json:"lastName,omitempty"`
@@ -62,7 +62,8 @@ type User struct {
 // }
 
 type Content struct {
-	Author       *User         `json:"author,omitempty"`
+	UserID       string        `json:"userID,omitempty"`
+	UserName     string        `json:"userName,omitempty"`
 	Text         string        `json:"text"`
 	DateCreate   time.Time     `json:"dateCreate,omitempty"`
 	Likes        []int         `json:"likes,omitempty"` // index 0 keeps number of dislikes, index 1 keeps number of likes
@@ -79,6 +80,11 @@ type Post struct {
 	Categories       []string   `json:"categories"`
 	Comments         []*Comment `json:"comments,omitempty"`
 	CommentsQuantity int        `json:"commentsQuantity,omitempty"`
+}
+
+type postInData struct {
+	Title string `json:"title,omitempty"`
+	Body  string `json:"body,omitempty"`
 }
 
 type Category struct {
@@ -135,7 +141,7 @@ type Connection struct {
 
 type Migration struct {
 	Version int
-	Dirty int
+	Dirty   int
 }
 
 /*
