@@ -5,7 +5,6 @@ import (
 	"errors"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
-
 )
 
 /*
@@ -42,7 +41,7 @@ func (f *DBModel) GetCategoryByID(id string) (*models.Category, error) {
 	err := row.Scan(&category.ID, &category.Name)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}

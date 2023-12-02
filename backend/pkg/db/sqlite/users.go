@@ -129,7 +129,7 @@ func (f *DBModel) GetUserByID(id string) (*models.User, error) {
 	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -154,7 +154,7 @@ func (f *DBModel) GetUserByName(userName string) (*models.User, error) {
 	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 
 		return nil, err
@@ -181,7 +181,7 @@ func (f *DBModel) GetUserByEmail(email string) (*models.User, error) {
 	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -207,7 +207,7 @@ func (f *DBModel) GetUserByNameOrEmail(str string) (*models.User, error) {
 	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -232,7 +232,7 @@ func (f *DBModel) GetUserBySession(uuid string) (*models.User, error) {
 	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -303,7 +303,7 @@ check if a user with the given name exists,  returns nil only if there is exactl
 func (f *DBModel) CheckUserByName(userName string) error {
 	err := f.checkExisting("users", "userName", userName)
 	if errors.Is(err, sql.ErrNoRows) {
-		return models.ErrNoRecord
+		return models.ErrNoRecords
 	}
 	return err
 }
@@ -314,7 +314,7 @@ check if a user with the given email exists, returns nil only if there is exactl
 func (f *DBModel) CheckUserByEmail(email string) error {
 	err := f.checkExisting("users", "email", email)
 	if errors.Is(err, sql.ErrNoRows) {
-		return models.ErrNoRecord
+		return models.ErrNoRecords
 	}
 	return err
 }

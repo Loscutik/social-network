@@ -43,7 +43,7 @@ func TestInsertAndDeletePost(t *testing.T) {
 	p, err := f.GetPostByID(post.ID, "1")
 
 	if err != nil {
-		if errors.Is(err, models.ErrNoRecord) {
+		if errors.Is(err, models.ErrNoRecords) {
 			fmt.Println("no post found")
 		} else {
 			t.Fatal(err)
@@ -72,7 +72,7 @@ func TestInsertAndDeletePost(t *testing.T) {
 	fmt.Printf("try to get deleted post (id: %s)\n", post.ID)
 	p, err = f.GetPostByID(post.ID, "1")
 	if err != nil {
-		if errors.Is(err, models.ErrNoRecord) {
+		if errors.Is(err, models.ErrNoRecords) {
 			fmt.Println("no post found")
 		} else {
 			t.Fatal(err)

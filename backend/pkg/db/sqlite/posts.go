@@ -84,8 +84,8 @@ func (f *DBModel) GetPostByID(id string, userIDForReaction string) (*models.Post
 		if err != nil {
 			return nil, err
 		}
-	}else{
-		return nil, models.ErrNoRecord
+	} else {
+		return nil, models.ErrNoRecords
 	}
 
 	if post.CommentsQuantity > 0 {
@@ -199,7 +199,7 @@ func (f *DBModel) getPostsByCondition(condition string, argumentsForCondition []
 
 	if err := rows.Err(); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -223,27 +223,26 @@ func scanRowToPost(rows *sql.Rows) (*models.Post, error) {
 	// count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
 	// (CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
 	err := rows.Scan(&postID, &theme, &content, &images, &category,
-		&userID, &userName, 
+		&userID, &userName,
 		&postCreate, &commentsQuantity,
 		&post.Content.Likes[models.LIKE], &post.Content.Likes[models.DISLIKE],
 		&post.Content.UserReaction,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
 
 	if !postID.Valid {
-		return nil, models.ErrNoRecord
+		return nil, models.ErrNoRecords
 	}
 
 	post = assemblePost(post, postID, theme, content, images, category, userID, userName, commentsQuantity, postCreate)
 
 	return post, err
 }
-
 
 func assemblePost(post *models.Post, postID, theme, content, images, category, userID, userName sql.NullString,
 	commentsQuantity sql.NullInt64, postCreate sql.NullTime,

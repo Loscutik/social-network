@@ -7,8 +7,8 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 )
 
-const(
-	POSTS_LIKES = "posts_likes"
+const (
+	POSTS_LIKES    = "posts_likes"
 	COMMENTS_LIKES = "comments_likes"
 )
 
@@ -28,7 +28,7 @@ func (f *DBModel) GetLikes(tableName string, messageID int, userIDForReaction in
 	err := row.Scan(&likes[models.LIKE], &likes[models.DISLIKE], &userLike)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, -1, models.ErrNoRecord
+			return nil, -1, models.ErrNoRecords
 		}
 		return nil, -1, err
 	}
@@ -65,7 +65,7 @@ func (f *DBModel) getUsersLike(tableName string, userID, messageID int) (int, bo
 	err := row.Scan(&id, &like)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return 0, false, models.ErrNoRecord
+			return 0, false, models.ErrNoRecords
 		}
 		return 0, false, err
 	}

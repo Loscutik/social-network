@@ -7,35 +7,35 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 )
 
-func TestGetChatMessagesByUsersIds(t *testing.T) {
+func TestGetGroupMessagesByUsersIds(t *testing.T) {
 	db, err := openDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
 
-	var chat *models.Chat
+	var group *models.Group
 
 	f := DBModel{db}
 	fmt.Println("--------------------------------")
-	id, name, err := f.GetPrivateChat("2", "3")
+	id, name, err := f.GetPrivateGroup("2", "3")
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	fmt.Println("id=", id)
 	if id != "" {
-		chat, err = f.GetPrivateChatMessagesByChatId(id, 3, 0)
+		group, err = f.GetPrivateGroupMessagesByGroupId(id, 3, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
-	chat.ID = id
-	chat.Name = name
-	fmt.Printf("%s\n", chat.String())
+	group.ID = id
+	group.Name = name
+	fmt.Printf("%s\n", group.String())
 
 	fmt.Println("--------------------------------")
-	id, name, err = f.GetPrivateChat("4", "5")
+	id, name, err = f.GetPrivateGroup("4", "5")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,55 +43,55 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	fmt.Println("id=", id)
 	fmt.Println("-----get last 3 messages")
 	if id != "" {
-		chat, err = f.GetPrivateChatMessagesByChatId(id, 3, 0)
+		group, err = f.GetPrivateGroupMessagesByGroupId(id, 3, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
-	chat.ID = id
-	chat.Name = name
-	fmt.Printf("%s\n", chat.String())
+	group.ID = id
+	group.Name = name
+	fmt.Printf("%s\n", group.String())
 
 	offset := 5
 	fmt.Println("-----get 3 messages offset ", offset)
 	if id != "" {
-		chat, err = f.GetPrivateChatMessagesByChatId(id, 3, offset)
+		group, err = f.GetPrivateGroupMessagesByGroupId(id, 3, offset)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
-	chat.ID = id
-	chat.Name = name
-	fmt.Printf("%s\n", chat.String())
+	group.ID = id
+	group.Name = name
+	fmt.Printf("%s\n", group.String())
 
 	offset = 4
 	fmt.Println("-----get 3 messages offset ", offset)
 	if id != "" {
-		chat, err = f.GetPrivateChatMessagesByChatId(id, 3, offset)
+		group, err = f.GetPrivateGroupMessagesByGroupId(id, 3, offset)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
-	chat.ID = id
-	chat.Name = name
-	fmt.Printf("%s\n", chat.String())
+	group.ID = id
+	group.Name = name
+	fmt.Printf("%s\n", group.String())
 
 	fmt.Println("--------------------------------")
-	id, name, err = f.GetPrivateChat("2", "5")
+	id, name, err = f.GetPrivateGroup("2", "5")
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	fmt.Println("id=", id)
 	if id != "" {
-		chat, err = f.GetPrivateChatMessagesByChatId(id, 3, 0)
+		group, err = f.GetPrivateGroupMessagesByGroupId(id, 3, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
-	chat.ID = id
-	chat.Name = name
-	fmt.Printf("%s\n", chat.String())
+	group.ID = id
+	group.Name = name
+	fmt.Printf("%s\n", group.String())
 }
 
 func TestGetLastMessageDateFromUserToRecipientt(t *testing.T) {

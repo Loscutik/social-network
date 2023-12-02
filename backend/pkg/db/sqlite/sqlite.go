@@ -90,6 +90,7 @@ func (db *DBModel) applyUpMigrations(path string) error {
 	return nil
 }
 
+// TODO test it - possible file 1000_migrat is needed in migrations/sqlite
 func (db *DBModel) applyDownMigrations(path string) error {
 	driver, err := sqlite3.WithInstance(db.DB, &sqlite3.Config{})
 	if err != nil {
@@ -180,28 +181,28 @@ func CreateDB(fileDB, createMigrationPath, dataMigrationPath string, dataVersion
 	return dbModel, err
 }
 
-func CreateTestDB() (*DBModel, error){
+func CreateTestDB() (*DBModel, error) {
 	DB, err := openDatabase(TestDB)
-		if err != nil {
-			return nil, err
-		}
+	if err != nil {
+		return nil, err
+	}
 
-		dbModel := &DBModel{DB: DB}
-		
-		ok:= dbModel.checkExistingTable("schema_migrations")
-		if ok{
-			migr,err:=dbModel.getMigrationVersion()
-			if err ==nil && migr.Version > 1000 {
-				return dbModel, nil
-			}
-		}
+	dbModel := &DBModel{DB: DB}
 
-		if err := dbModel.applyUpMigrations(MigratePath); err != nil { // this migrates all the way to the latest version
-			return nil, fmt.Errorf("apply up migration from %v failed: %v", MigratePath, err)
+	ok := dbModel.checkExistingTable("schema_migrations")
+	if ok {
+		migr, err := dbModel.getMigrationVersion()
+		if err == nil && migr.Version > 1000 {
+			return dbModel, nil
 		}
-	
-		err = dbModel.FillInTestDB(MigrateTestDB, 1000)
-		return dbModel, err
+	}
+
+	if err := dbModel.applyUpMigrations(MigratePath); err != nil { // this migrates all the way to the latest version
+		return nil, fmt.Errorf("apply up migration from %v failed: %v", MigratePath, err)
+	}
+
+	err = dbModel.FillInTestDB(MigrateTestDB, 1000)
+	return dbModel, err
 }
 
 /*
@@ -209,14 +210,14 @@ checks if the table exists in DB
 */
 func (db *DBModel) checkExistingTable(tableName string) bool {
 	row := db.DB.QueryRow(`SELECT  name FROM sqlite_master WHERE type='table' AND name = ?`, tableName)
-	
+
 	var tmp string
-	err:=row.Scan(&tmp)
+	err := row.Scan(&tmp)
 
 	if err == sql.ErrNoRows {
 		return false
 	}
-	if err!=nil{
+	if err != nil {
 		log.Fatalf("sqlite failed to scan: %v", err)
 	}
 	return true
@@ -224,11 +225,11 @@ func (db *DBModel) checkExistingTable(tableName string) bool {
 
 func (db *DBModel) getMigrationVersion() (models.Migration, error) {
 	row := db.DB.QueryRow(`SELECT * FROM schema_migrations`)
-	
+
 	var migr models.Migration
 
-	err:=row.Scan(&migr.Version, &migr.Dirty)
-	if err!=nil{
+	err := row.Scan(&migr.Version, &migr.Dirty)
+	if err != nil {
 		log.Printf("sqlite failed to scan: %v", err)
 		return migr, err
 	}
@@ -259,7 +260,7 @@ func (db *DBModel) checkUnique(res sql.Result) error {
 		return nil
 	}
 	if n == 0 {
-		return models.ErrNoRecord
+		return models.ErrNoRecords
 	}
 	if n > 1 {
 		return models.ErrTooManyRecords

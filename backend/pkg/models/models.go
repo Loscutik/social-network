@@ -20,7 +20,7 @@ const (
 )
 
 var (
-	ErrNoRecord        = errors.New("there is no record in the DB")
+	ErrNoRecords       = errors.New("there is no record in the DB")
 	ErrTooManyRecords  = errors.New("there are more than one record")
 	ErrUnique          = errors.New("unique constraint failed")
 	ErrUniqueUserName  = errors.New("user with the given name already exists")
@@ -98,16 +98,31 @@ type Comment struct {
 	Content Content `json:"content"`
 }
 
+type Group struct {
+	ID       string         `json:"id"`
+	Name     string         `json:"name"`
+	Type     int            `json:"type"`
+	Messages []*ChatMessage `json:"messages,omitempty"`
+}
+
+// type GroupMessage struct {
+// 	ID         string    `json:"id"`
+// 	Author     *User     `json:"author,omitempty"`
+// 	Content    string    `json:"content"`
+// 	DateCreate time.Time `json:"dateCreate,omitempty"`
+// 	Images     []string  `json:"-"`
+// }
+
 type Chat struct {
-	ID       string        `json:"id"`
-	Name     string        `json:"name"`
-	Type     int           `json:"type"`
-	Messages []ChatMessage `json:"message"`
+	ID string `json:"id"`
+	Messages []*ChatMessage `json:"messages,omitempty"`
+
 }
 
 type ChatMessage struct {
 	ID         string    `json:"id"`
-	Author     *User     `json:"author,omitempty"`
+	UserID     string    `json:"userID,omitempty"`
+	UserName   string    `json:"userName,omitempty"`
 	Content    string    `json:"content"`
 	DateCreate time.Time `json:"dateCreate,omitempty"`
 	Images     []string  `json:"-"`

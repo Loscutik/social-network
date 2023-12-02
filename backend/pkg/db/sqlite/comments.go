@@ -43,7 +43,7 @@ func (f *DBModel) GetCommentsByPostID(postID, userIDForReaction string, limit, o
 	rows, err := f.DB.Query(SelectCommentsForPostIDQuery, userIDForReaction, userIDForReaction, postID, limit, offset)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -90,13 +90,13 @@ func scanRowToComment(rows *sql.Rows) (*models.Comment, error) {
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
 
 	if !commentID.Valid {
-		return nil, models.ErrNoRecord
+		return nil, models.ErrNoRecords
 	}
 
 	comment = assembleComment(comment, commentID, content, images, userID, userName, postID, commentCreate)
@@ -123,7 +123,7 @@ func (f *DBModel) GetCommentByID(id, userIDForReaction string) (*models.Comment,
 	rows, err := f.DB.Query(SelectCommentByIDQuery, userIDForReaction, userIDForReaction, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -136,7 +136,7 @@ func (f *DBModel) GetCommentByID(id, userIDForReaction string) (*models.Comment,
 			return nil, err
 		}
 	} else {
-		return nil, models.ErrNoRecord
+		return nil, models.ErrNoRecords
 	}
 
 	return comment, nil

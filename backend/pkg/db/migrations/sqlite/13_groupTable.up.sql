@@ -1,28 +1,28 @@
-CREATE TABLE 'chats'(
+CREATE TABLE 'groups'(
 	id TEXT PRIMARY KEY NOT NULL,
 	name TEXT NOT NULL,
 	type INTEGER NOT NULL,
 	UNIQUE (name, type)
 );
-CREATE TABLE  'chat_members' (
+CREATE TABLE  'group_members' (
 	id TEXT PRIMARY KEY NOT NULL,
-	chatID INTEGER NOT NULL,
+	groupID INTEGER NOT NULL,
 	userID INTEGER NOT NULL,
-	UNIQUE (chatID, userID),
-	FOREIGN KEY (chatID) REFERENCES chats(id) 
+	UNIQUE (groupID, userID),
+	FOREIGN KEY (groupID) REFERENCES groups(id) 
 		ON DELETE CASCADE
 		ON UPDATE CASCADE,
 	FOREIGN KEY (userID) REFERENCES users(id) 
 		ON DELETE CASCADE
 		ON UPDATE CASCADE
 );
-CREATE TABLE  'chat_messages' (
+CREATE TABLE  'group_messages' (
 	id TEXT PRIMARY KEY NOT NULL,
 	content TEXT NOT NULL,  
 	images TEXT, 
-	chat_membersID INT NOT NULL,
+	group_membersID INT NOT NULL,
 	dateCreate TIMESTAMP NOT NULL,
-	FOREIGN KEY (chat_membersID) REFERENCES chat_members(id) 
+	FOREIGN KEY (group_membersID) REFERENCES group_members(id) 
 		ON DELETE CASCADE
 		ON UPDATE CASCADE
 );

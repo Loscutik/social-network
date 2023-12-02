@@ -88,7 +88,7 @@ func (c *Category) String() string {
 	return fmt.Sprintf("categ id: %s | name: %s\n", c.ID, c.Name)
 }
 
-func (c *Chat) String() string {
+func (c *Group) String() string {
 	if c == nil {
 		return "nil"
 	}
@@ -103,9 +103,14 @@ func (c *Chat) String() string {
 	return fmt.Sprintf("chat id: %s | name: %s | type: %d  \n   Messages:\n%s\n\n", c.ID, c.Name, c.Type, messages)
 }
 
-func (m ChatMessage) String() string {
+func (m GroupMessage) String() string {
 	return fmt.Sprintf("    Author:    %s\n    Content: %s\n    DataCreate: %s \n",
 		m.Author.UserName, m.Content, m.DateCreate.String())
+}
+
+func (m ChatMessage) String() string {
+	return fmt.Sprintf("    Author:    %s (id: %s)\n    Content: %s\n    DataCreate: %s \n",
+		m.UserName, m.UserID, m.Content, m.DateCreate.String())
 }
 
 func (c *Comment) String() string {
