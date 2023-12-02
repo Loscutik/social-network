@@ -115,6 +115,8 @@ type Group struct {
 
 type Chat struct {
 	ID string `json:"id"`
+	Name string `json:"name"`
+	Type int `json:"type"` // 0 - private,  1 - group
 	Messages []*ChatMessage `json:"messages,omitempty"`
 
 }

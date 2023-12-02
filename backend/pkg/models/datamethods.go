@@ -103,14 +103,21 @@ func (c *Group) String() string {
 	return fmt.Sprintf("chat id: %s | name: %s | type: %d  \n   Messages:\n%s\n\n", c.ID, c.Name, c.Type, messages)
 }
 
-func (m GroupMessage) String() string {
-	return fmt.Sprintf("    Author:    %s\n    Content: %s\n    DataCreate: %s \n",
-		m.Author.UserName, m.Content, m.DateCreate.String())
+func (m ChatMessage) String() string {
+	return fmt.Sprintf("ID:%s\n    Author:    %s (id: %s)\n    Content: %s\n    DataCreate: %s \n",
+		m.ID, m.UserName, m.UserID, m.Content, m.DateCreate.String())
 }
 
-func (m ChatMessage) String() string {
-	return fmt.Sprintf("    Author:    %s (id: %s)\n    Content: %s\n    DataCreate: %s \n",
-		m.UserName, m.UserID, m.Content, m.DateCreate.String())
+func (c *Chat) String() string {
+	if c == nil {
+		return "nil"
+	}
+
+	messages := ""
+	for _, m := range c.Messages {
+		messages += fmt.Sprintf("%s\n--------\n", m)
+	}
+	return fmt.Sprintf("chat id: %s | name: %s | type: %d  \n   Messages:\n%s\n\n", c.ID, c.Name, c.Type, messages)
 }
 
 func (c *Comment) String() string {

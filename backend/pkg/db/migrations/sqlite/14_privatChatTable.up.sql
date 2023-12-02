@@ -1,5 +1,5 @@
 CREATE TABLE  'chat_members' (
-	id INT AUTOINCREMENT PRIMARY KEY NOT NULL,
+	id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
 	chatID TEXT NOT NULL,
 	userID TEXT NOT NULL,
 	UNIQUE (chatID, userID),
@@ -11,7 +11,7 @@ CREATE TABLE  'chat_messages' (
 	id TEXT PRIMARY KEY NOT NULL,
 	content TEXT NOT NULL,  
 	images TEXT, 
-	chat_membersID TEXT NOT NULL,
+	chat_membersID INTEGER NOT NULL,
 	dateCreate TIMESTAMP NOT NULL,
 	FOREIGN KEY (chat_membersID) REFERENCES chat_members(id) 
 		ON DELETE CASCADE

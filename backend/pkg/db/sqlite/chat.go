@@ -102,7 +102,7 @@ func (f *DBModel) GetLastMessageDateFromUserToRecipient(userId string, recipient
 	return messageDateCreate.String, nil
 }
 
-func (f *DBModel) GetPrivateChat(usrID1, usrID2 string) (string, error) {
+func (f *DBModel) GetPrivateChatID(usrID1, usrID2 string) (string, error) {
 	chatID := ""
 
 	q := `SELECT chatID 
@@ -160,6 +160,7 @@ func (f *DBModel) GetPrivateChatMessagesByChatId(chatID string, limit, offset in
 		return chat, err
 	}
 	chat.ID = chatID
+	chat.Type = 0
 	return chat, nil
 }
 
@@ -227,6 +228,7 @@ func (f *DBModel) execQuerySelectMessages(query string, arguments []any, scanRow
 	defer rows.Close()
 
 	for rows.Next() {
+		fmt.Println("in next")
 		err := scanRowToChat(rows, &chat.Messages)
 		if err != nil {
 			return chat, err

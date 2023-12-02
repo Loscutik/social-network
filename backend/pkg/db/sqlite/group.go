@@ -96,7 +96,7 @@ func (f *DBModel) DeleteGroupMessage(id string) error {
 	return nil
 }
 
-func (f *DBModel) GetLastMessageDateInGroupe(userId string, recipientID string) (string, error) {
+func (f *DBModel) GetLastMessageDateInGroup(userId string, recipientID string) (string, error) {
 	q := `SELECT max(ms.dateCreate) FROM group_messages ms 
 	WHERE ms.group_membersID IN (SELECT  mb.id as mbID FROM group_members mb
 		WHERE mb.userID=? AND mb.groupID IN (SELECT groupID FROM group_members WHERE userID=?)) 
