@@ -42,7 +42,7 @@ func TestCreateDB(t *testing.T) {
 		fmt.Println(us)
 	}
 	fmt.Println("------------")
-	
+
 	fmt.Println("------AddUser------")
 
 	user := models.User{
@@ -62,7 +62,7 @@ func TestCreateDB(t *testing.T) {
 		t.Fatal(err)
 	}
 	fmt.Println("------------")
-	
+
 	fmt.Println("------GetAllUsers------")
 	uss, err = db.GetAllUsers()
 	if err != nil {

@@ -1,6 +1,7 @@
 package models
 
 import (
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -32,18 +33,18 @@ type ErrorMessage struct {
 }
 
 type User struct {
-	ID              string    `json:"id"`
-	Username        string    `json:"userName"`
-	Password        []byte    `json:"-"`
-	Email           string    `json:"email,omitempty"`
-	DateCreate      time.Time `json:"dateCreate,omitempty"`
-	DateBirth       time.Time `json:"dateBirth,omitempty"`
-	Gender          string    `json:"gender,omitempty"`
-	FirstName       string    `json:"firstName,omitempty"`
-	LastName        string    `json:"lastName,omitempty"`
-	SessionUuid     string    `json:"sessionUuid,omitempty"`
-	ExpirySession   time.Time `json:"expirySession,omitempty"`
-	LastMessageDate string    `json:"lastMessageDate"`
+	ID              string          `json:"id"`
+	Username        string          `json:"userName"`
+	Password        json.RawMessage `json:"password"`
+	Email           string          `json:"email,omitempty"`
+	DateCreate      time.Time       `json:"dateCreate,omitempty"`
+	DateBirth       time.Time       `json:"dateBirth,omitempty"`
+	Gender          string          `json:"gender,omitempty"`
+	FirstName       string          `json:"firstName,omitempty"`
+	LastName        string          `json:"lastName,omitempty"`
+	SessionUuid     string          `json:"sessionUuid,omitempty"`
+	ExpirySession   time.Time       `json:"expirySession,omitempty"`
+	LastMessageDate string          `json:"lastMessageDate"`
 }
 
 // type Post struct {

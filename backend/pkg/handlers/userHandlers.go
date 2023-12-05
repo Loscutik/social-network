@@ -17,10 +17,9 @@ func RegisterUser(appDB *sqlite.DBModel) http.Handler {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
-
 		body := models.User{}
 		err := json.NewDecoder(r.Body).Decode(&body)
-		fmt.Println(body)
+		fmt.Println("register user", body)
 		if err != nil {
 			log.Println("error unmarshalling: ", err.Error())
 			w.WriteHeader(http.StatusInternalServerError)
@@ -73,9 +72,9 @@ func LoginUser(appDB *sqlite.DBModel) http.Handler {
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
-
+		fmt.Println(user.Password, body.Password)
 		if !helpers.CompareHashToPassword(user.Password, body.Password) { // check password
-			log.Println("Invalid creds: ", err.Error())
+			log.Println("Invalid creds: ", err) // has been reworked to bool instead of err
 			w.WriteHeader(http.StatusUnauthorized)
 			payload, _ := json.Marshal(models.ErrorMessage{
 				Errors: "Invalid credentials.",

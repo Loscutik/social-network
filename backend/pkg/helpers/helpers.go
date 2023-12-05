@@ -17,12 +17,12 @@ func GenerateNewUUID() (string, error) {
 	return uuid.String(), nil //convert 16 byte uuid into string
 }
 
-func HashPassword(password []byte) (string, error) {
+func HashPassword(password []byte) ([]byte, error) {
 	bytes, err := bcrypt.GenerateFromPassword(password, bcrypt.DefaultCost)
-	return string(bytes), err
+	return bytes, err
 }
 
-func CompareHashToPassword(hashedPassword , password []byte) bool {
+func CompareHashToPassword(hashedPassword, password []byte) bool {
 	err := bcrypt.CompareHashAndPassword(hashedPassword, password)
 	return err == nil
 }

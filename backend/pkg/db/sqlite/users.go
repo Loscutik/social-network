@@ -3,6 +3,7 @@ package sqlite
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
@@ -202,7 +203,7 @@ func (f *DBModel) GetUserByNameOrEmail(str string) (*models.User, error) {
 	user := &models.User{}
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
-	row := f.DB.QueryRow(q, str,str)
+	row := f.DB.QueryRow(q, str, str)
 	err := row.Scan(&user.ID, &user.Username, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -246,7 +247,14 @@ func (f *DBModel) GetUserBySession(uuid string) (*models.User, error) {
 adds the user to DB
 */
 func (f *DBModel) AddUser(user *models.User) error {
-	err := f.InsertUser(user)
+	bytes, err := user.Password.MarshalJSON()
+	fmt.Println("user: ", bytes)
+	/* hashedPass, err := helpers.HashPassword(user.Password)
+	if err != nil {
+		log.Println(err)
+	}
+	user.Password = hashedPass */
+	err = f.InsertUser(user)
 	if err != nil {
 		errUnique := f.CheckUserByName(user.Username)
 		if errUnique == nil {
@@ -257,7 +265,7 @@ func (f *DBModel) AddUser(user *models.User) error {
 			return models.ErrUniqueUserEmail
 		}
 	}
-
+	fmt.Println("success register")
 	return nil
 }
 
