@@ -11,10 +11,7 @@ import { sendRegister } from '../jsModules/requests.js';
     
     <body class="overflow-hidden">
     <div class="grid grid-rows-[auto,1fr]">
-        <a href="/login" 
-            class="login-link text-center p-3 text-lg shadow-xl w-1/6 mx-auto mt-5 cursor-pointer gradient-animation rounded">Login instead
-        </a>
-        
+        <router-link to="/login" class="login-link text-center p-3 text-lg shadow-xl w-1/6 mx-auto mt-5 cursor-pointer gradient-animation rounded">Login instead</router-link>
         <div class="flex flex-col items-center justify-center">
             <form id="registerForm" @submit.prevent="handleRegister" class="bg-slate-100 p-6 rounded-md shadow-xl w-1/4 mx-auto ">
                 <input type="email" name="email" placeholder="Email" class="w-full p-3 mb-4 border border-gray-400 rounded">

@@ -14,18 +14,18 @@ import (
 )
 
 const (
-	DBPath          = "../testDB.db"
-	MigratePathTest = "../migrations/sqlite"
-	MigrateTestDB   = "../migrations/testDB"
+	T_DBPath          = "../testDB.db"
+	T_MigratePathTest = "../migrations/sqlite"
+	T_MigrateTestDB   = "../migrations/testDB"
 )
 
 func TestCreateDB(t *testing.T) {
-	err := os.Remove(DBPath)
+	err := os.Remove(T_DBPath)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		t.Fatal(err)
 	}
 
-	db, err := CreateDB(DBPath, MigratePathTest, MigrateTestDB, 1000)
+	db, err := CreateDB(T_DBPath, T_MigratePathTest, T_MigrateTestDB, 1000)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,15 +47,16 @@ func TestCreateDB(t *testing.T) {
 
 	user := models.User{
 		ID:         "4",
-		Username:   "test11",
+		UserName:   "test11",
 		Email:      "test1@email",
 		DateCreate: time.Date(2023, time.March, 3, 12, 12, 21, 0, time.UTC),
-		DateBirth:  time.Date(2003, time.March, 3, 12, 12, 21, 0, time.UTC),
+		DateBirth:  "2001-03-12",
 		Gender:     "He",
 		FirstName:  "John",
 		LastName:   "Test",
 	}
-	user.Password, _ = bcrypt.GenerateFromPassword([]byte("pass"), bcrypt.DefaultCost) // hash the password
+	pass, _ := bcrypt.GenerateFromPassword([]byte("pass"), bcrypt.DefaultCost) // hash the password
+	user.Password = string(pass)
 
 	err = db.AddUser(&user)
 	if err != nil {
@@ -76,7 +77,7 @@ func TestCreateDB(t *testing.T) {
 }
 
 func TestAuthenDB(t *testing.T) {
-	db, err := openDatabase(DBPath)
+	db, err := openDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -6,7 +6,7 @@ export default async function checkAuth() {
       return true
     }
   } 
-  return false
+  return false // TODO: change to false once db is working
 }
 
 function getCookieValue(name) {

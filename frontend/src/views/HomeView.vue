@@ -12,11 +12,9 @@
   const openChatWindow = () => {
     isChatOpen.value = true;
   };
+  //const posts = await getAllPosts()
 </script>
 
-<script>
-const posts = await getAllPosts()
-</script>
 
 <template>
   <Navbar></Navbar>

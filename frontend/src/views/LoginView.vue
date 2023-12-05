@@ -11,7 +11,7 @@
 <template>
   
     <div class="grid grid-rows-[auto,1fr]">
-        <a href="/register" class="register-link text-center p-3 text-lg shadow-xl w-1/6 mx-auto mt-5 cursor-pointer gradient-animation rounded">Register instead</a>
+      <router-link to="/register" class="register-link text-center p-3 text-lg shadow-xl w-1/6 mx-auto mt-5 cursor-pointer gradient-animation rounded">Register instead</router-link>
         
         <div class="flex flex-col justify-center items-center">
             <form id="loginForm" @submit.prevent="handleLogin" class="bg-slate-100 p-6 rounded-md shadow-xl w-1/4">

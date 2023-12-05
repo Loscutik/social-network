@@ -1,5 +1,4 @@
 // here we make the fetch requests to the server
-
 export async function fetchUserPosts() {
     const init = {
         method: "POST",
@@ -20,7 +19,12 @@ export async function fetchUserPosts() {
 export async function sendLogin(event) {
     const loginObj = {}
     new FormData(event.target).forEach((formEntry, key) => {
-        loginObj[key] = formEntry
+        if (key=="password") {
+            var hashedPassword = md5(formEntry)
+            loginObj[key] = hashedPassword
+        } else {
+            loginObj[key] = formEntry
+        }
     })
     const init = {
         method: "POST",
@@ -49,12 +53,20 @@ export async function sendRegister(event) {
     const loginObj = {}
     const formData = new FormData(event.target)
     formData.forEach((formEntry, key) => {
-        loginObj[key] = formEntry
+        if (key=="password") {
+            var hashedPassword = md5(formEntry)
+            let encoder = new TextEncoder();
+            loginObj[key] = hashedPassword; // byte array of hashed password     encoder.encode(hashedPassword)
+        } else {
+            loginObj[key] = formEntry
+        }
+        
+        
     })
     console.log(loginObj)
     const init = {
         method: "POST",
-        body: JSON.stringify(loginObj) ,
+        body: JSON.stringify(loginObj), 
         headers: {
         }
     }
@@ -63,11 +75,11 @@ export async function sendRegister(event) {
         if (resp.ok) {
             sendLogin(event) // if registering user went fine, then we log the user in
         } else {
-            
+            throw new Error(parsedResp)
             const parsedResp = await resp.json()
             console.log(parsedResp)
             return parsedResp.Errors
-            throw new Error(parsedResp)
+            
         }
     } catch (err) {
         console.log(err)

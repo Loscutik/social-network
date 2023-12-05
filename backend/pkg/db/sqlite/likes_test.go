@@ -10,7 +10,7 @@ import (
 )
 
 func TestLikes(t *testing.T) {
-	db, err := openDatabase(DBPath)
+	db, err := openDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +50,7 @@ func TestLikes(t *testing.T) {
 }
 
 func TestGetLikes(t *testing.T) {
-	db, err := openDatabase(DBPath)
+	db, err := openDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestGetLikes(t *testing.T) {
 	id, like, err = f.GetUsersPostLike(3, 1)
 	fmt.Printf("err=%v, type err - %T\n", err, err)
 	if err != nil {
-		if errors.Is(err, models.ErrNoRecord) {
+		if errors.Is(err, models.ErrNoRecords) {
 			fmt.Println("no likes found")
 		} else {
 			t.Fatal(err)

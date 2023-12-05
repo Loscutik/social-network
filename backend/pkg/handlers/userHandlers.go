@@ -19,9 +19,15 @@ func RegisterUser(appDB *sqlite.DBModel) http.Handler {
 		w.Header().Add("Access-Control-Allow-Headers", "*")
 		body := models.User{}
 		err := json.NewDecoder(r.Body).Decode(&body)
-		fmt.Println("register user", body)
+		fmt.Println(body)
 		if err != nil {
 			log.Println("error unmarshalling: ", err.Error())
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		body.Password, err = helpers.HashPassword(body.Password)
+		if err != nil {
+			log.Println("error hashing password: ", err.Error())
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
@@ -66,7 +72,7 @@ func LoginUser(appDB *sqlite.DBModel) http.Handler {
 			return
 		}
 
-		user, err := appDB.GetUserByNameOrEmail(body.Username)
+		user, err := appDB.GetUserByNameOrEmail(body.UserName)
 		if err != nil {
 			log.Printf("error getting user from DB: %v", err)
 			w.WriteHeader(http.StatusInternalServerError)
@@ -74,7 +80,7 @@ func LoginUser(appDB *sqlite.DBModel) http.Handler {
 		}
 		fmt.Println(user.Password, body.Password)
 		if !helpers.CompareHashToPassword(user.Password, body.Password) { // check password
-			log.Println("Invalid creds: ", err) // has been reworked to bool instead of err
+			log.Println("Invalid creds: ", err.Error())
 			w.WriteHeader(http.StatusUnauthorized)
 			payload, _ := json.Marshal(models.ErrorMessage{
 				Errors: "Invalid credentials.",
@@ -102,7 +108,7 @@ func LoginUser(appDB *sqlite.DBModel) http.Handler {
 			UserID    string
 			Username  string
 			SessionID string
-		}{user.ID, body.Username, session.ID})
+		}{user.ID, body.UserName, session.ID})
 
 		http.SetCookie(w, &cookie) // TODO: get it working without sending cookie in payload
 		// not needed w.WriteHeader(http.StatusOK)

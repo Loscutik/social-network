@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
@@ -32,7 +33,7 @@ func (f *DBModel) GetFilteredUsers(userIDs models.IdChecker) ([]*models.User, er
 	var users []*models.User
 	for rows.Next() {
 		user := &models.User{}
-		err := rows.Scan(&user.ID, &user.Username, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName)
+		err := rows.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName)
 		if err != nil {
 			return nil, err
 		}
@@ -72,7 +73,7 @@ func (f *DBModel) GetFilteredUsersOrderedByMessagesToGivenUser(userIDs models.Id
 	for rows.Next() {
 		user := &models.User{}
 		var dateCreate sql.NullString
-		err := rows.Scan(&user.ID, &user.Username, &dateCreate)
+		err := rows.Scan(&user.ID, &user.UserName, &dateCreate)
 		if err != nil {
 			return nil, err
 		}
@@ -101,7 +102,7 @@ func (f *DBModel) getUsersByCondition(condition string) ([]*models.User, error) 
 	var users []*models.User
 	for rows.Next() {
 		user := &models.User{}
-		err := rows.Scan(&user.ID, &user.Username, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName)
+		err := rows.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName)
 		if err != nil {
 			return nil, err
 		}
@@ -126,10 +127,10 @@ func (f *DBModel) GetUserByID(id string) (*models.User, error) {
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, id)
-	err := row.Scan(&user.ID, &user.Username, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -151,10 +152,10 @@ func (f *DBModel) GetUserByName(userName string) (*models.User, error) {
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, userName)
-	err := row.Scan(&user.ID, &user.Username, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 
 		return nil, err
@@ -178,10 +179,10 @@ func (f *DBModel) GetUserByEmail(email string) (*models.User, error) {
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, email)
-	err := row.Scan(&user.ID, &user.Username, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -204,10 +205,10 @@ func (f *DBModel) GetUserByNameOrEmail(str string) (*models.User, error) {
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, str, str)
-	err := row.Scan(&user.ID, &user.Username, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -229,10 +230,10 @@ func (f *DBModel) GetUserBySession(uuid string) (*models.User, error) {
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
 	row := f.DB.QueryRow(q, uuid)
-	err := row.Scan(&user.ID, &user.Username, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &uuidInDB, &expirySessionInDB)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecord
+			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
@@ -247,16 +248,15 @@ func (f *DBModel) GetUserBySession(uuid string) (*models.User, error) {
 adds the user to DB
 */
 func (f *DBModel) AddUser(user *models.User) error {
-	bytes, err := user.Password.MarshalJSON()
-	fmt.Println("user: ", bytes)
+	fmt.Println("user: ", user.Password)
 	/* hashedPass, err := helpers.HashPassword(user.Password)
 	if err != nil {
 		log.Println(err)
 	}
 	user.Password = hashedPass */
-	err = f.InsertUser(user)
+	err := f.InsertUser(user)
 	if err != nil {
-		errUnique := f.CheckUserByName(user.Username)
+		errUnique := f.CheckUserByName(user.UserName)
 		if errUnique == nil {
 			return models.ErrUniqueUserName
 		}
@@ -280,7 +280,7 @@ func (f *DBModel) AddUserSession(userID string) (models.Session, error) {
 		return session, err
 	}
 
-	session.Expired = helpers.GetCurrentTime()
+	session.Expired = helpers.GetCurrentTime().Add(3600 * time.Second)
 
 	q := `INSERT INTO sessions (id, userID, expirySession,agent) VALUES (?,?,?,?)`
 	_, err = f.DB.Exec(q, session.ID, userID, session.Expired, "")
@@ -310,7 +310,7 @@ check if a user with the given name exists,  returns nil only if there is exactl
 func (f *DBModel) CheckUserByName(userName string) error {
 	err := f.checkExisting("users", "userName", userName)
 	if errors.Is(err, sql.ErrNoRows) {
-		return models.ErrNoRecord
+		return models.ErrNoRecords
 	}
 	return err
 }
@@ -321,7 +321,7 @@ check if a user with the given email exists, returns nil only if there is exactl
 func (f *DBModel) CheckUserByEmail(email string) error {
 	err := f.checkExisting("users", "email", email)
 	if errors.Is(err, sql.ErrNoRows) {
-		return models.ErrNoRecord
+		return models.ErrNoRecords
 	}
 	return err
 }
@@ -335,7 +335,7 @@ func (f *DBModel) InsertUser(user *models.User) error {
 		return err
 	}
 	q := `INSERT INTO users  (id, userName, email, password_hash, dateCreate, dateBirth, gender, firstName, lastName) VALUES (?, ?,?,?,?,?,?,?,?)`
-	_, err = f.DB.Exec(q, userID, user.Username, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName)
+	_, err = f.DB.Exec(q, userID, user.UserName, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName)
 	if err != nil {
 		return err
 	}
