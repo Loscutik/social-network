@@ -4,12 +4,15 @@ import LogoutButton from './LogoutButton.vue';
 
 <template>
     <header class="navbar">
-        <div class="navbar-items flex flex-wrap justify-between items-center mx-auto max-w-screen-xl p-4 top-0 rounded-xl bg-purple-800 text-white text-sm">
-            <a href="/profile">User Name (leads to profile)</a> 
-            <a href="/">Home</a> 
-            <h2>user settings</h2>
-            <h2>groups (dropdown list of current user groups)</h2>
-            <h2>Notifications</h2>
+        <div class="navbar-items flex justify-between items-center p-4 top-0 bg-purple-800 text-white text-sm ">
+            <router-link to="/"><img src="../../public/favicon.ico" alt="home" class="w-20"></router-link>
+            <router-link to="/profile">User Name (leads to profile)</router-link> 
+            <ul class="flex flex-row">groups (dropdown list of current user groups)
+                <li>group1</li>
+                <li>group2</li>
+                <li>group3</li>
+            </ul>
+            <ul>Notifications</ul>
             <LogoutButton></LogoutButton>
         </div>
         
@@ -17,11 +20,11 @@ import LogoutButton from './LogoutButton.vue';
 </template>
 
 <style scoped>
-    .navbar {
-        display: flex;
-        flex-direction: row;
+    li {
+        display: none;
     }
-    .navbar-items :hover{
-        background-color: rgb(230, 84, 16);
+    ul:hover li {
+        display: block;
     }
+    
 </style>

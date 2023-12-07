@@ -115,10 +115,10 @@ export async function getAllPosts() {
             method: "GET",
             credentials: 'include', // this will send the cookie in the request
         }
-        const resp = await fetch("http://localhost:8000/getAllPosts", init) // placeholder endpoint //https://jsonplaceholder.typicode.com/posts
+        const resp = await fetch("https://jsonplaceholder.typicode.com/posts", init) // placeholder endpoint //http://localhost:8000/getAllPosts
         if (resp.ok) {
             const parsed = await resp.json()
-            console.log(parsed)
+            //console.log(parsed)
             return parsed
         } else {
             throw new Error(resp.statusText)
