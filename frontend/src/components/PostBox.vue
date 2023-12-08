@@ -1,5 +1,6 @@
 <script setup>
 
+
     const props = defineProps({
         title: String,
         body: String,
@@ -19,19 +20,17 @@
 </script>
 
 <template>
-        <div class="flex-auto column bg-red-400 rounded m-20 p-5"> <!-- single postbox style -->
-        <button @click="deletePost">Delete post X</button>
-        <h1 class="font-bold m-5">{{ userName }}</h1>
-        <h1 class="font-bold m-5">{{ title }}</h1>
-        <p class="m-2">{{ body }}</p>
-        
-        <button>comments ({{ comments.length }}) </button>
-        
+        <div class="flex-auto column shadow-xl bg-gradient-to-r from-cyan-500 to-purple-500 rounded m-20 text-xl"> <!-- single postbox style -->
+            <div class="row m-20">
+                <button @click="deletePost" class="m-8 text-center p-3 text-lg shadow-xl w-1/6 mx-auto rounded">Delete post X</button>
+                <h1 class="font-bold m-5">{{ userName }}</h1>
+                <h1 class="font-bold m-8">{{ title }}</h1>
+                <p class="m-8">{{ body }}</p>
+                
+                <button class="m-5">comments ({{ comments.length }}) </button>
+            </div>
         </div>
 </template>
 
 <style scoped>
-h1, p {
-    margin: 5px;
-}
 </style>

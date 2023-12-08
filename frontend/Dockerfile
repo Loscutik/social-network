@@ -4,10 +4,10 @@ WORKDIR /frontend
 
 COPY . ./
 
-RUN npm install
-
 # exposing port 8080 for backend
 EXPOSE 8080
+
+RUN npm install
 
 RUN npm run build
 

@@ -2,35 +2,36 @@
     import {submitPost} from '../jsModules/requests.js'
     const props = defineProps(
         {
-            posts: Array
+            posts: Array,
+            newPostText: String,
         }
     )
     async function handleSubmitPost(e) {
         /* const resp = await submitPost(e) // TODO: make working post submitting
         console.log(resp) */
         // add the post to the posts array
+
+
+        // placeholder new post
         const postObj = {}
-        const formData = new FormData(e.target) // placeholder new post
+        const formData = new FormData(e.target) 
         formData.forEach((formEntry, key) => {
             postObj[key] = formEntry
         })
+        postObj["id"]= 90909
         console.log(postObj)
-        props.posts.unshift({
-            id:2,
-            title: postObj.title,
-            body: postObj.body
-        })
+        props.posts.unshift(postObj)
     }
-    
 </script>
 
 <template>
-    <div class="flex-auto column bg-red-400 rounded m-20 p-5">
-        <form id="submitPost" @submit.prevent="handleSubmitPost">
-        <input type="text" name="title" placeholder="Title">
-        <input type="textarea" name="body" placeholder="Body">
-        <input type="submit" value="Post">
-    </form>
+    <div class="bg-gradient-to-r from-cyan-500 to-purple-500 m-20 p-5 rounded">
+        <h1 class="font-bold text-4xl">{{ newPostText }}</h1>
+        <form id="submitPost" @submit.prevent="handleSubmitPost" class="">
+            <input type="text" name="title" placeholder="Title" class="m-5">
+            <input type="textarea" name="body" placeholder="Body" class="m-5">
+            <input type="submit" value="Post" class="m-5 cursor-pointer">
+        </form>
     </div>
 </template>
 

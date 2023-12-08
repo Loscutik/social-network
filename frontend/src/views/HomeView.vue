@@ -18,14 +18,15 @@
   const openChatWindow = () => { // Method to open the chat window
     isChatOpen.value = true;
   };
+  const newPostText="New Post"
 </script>
 
 <template>
   <Navbar></Navbar>
 
-  <div id="mainPage" class="content-center bg-purple-200 flex flex-col">
+  <div id="mainPage" class="content-center bg-blue-100 flex flex-col">
     
-    <CreatePostBox :posts="posts"/>
+    <CreatePostBox :posts="posts" :new-post-text="newPostText"/>
 
     <div class="posts items-center mr-3 text-sm text-gray-900 dark:text-white">
     <Post v-for="post in posts" :key="post.id" :title="post.title" :body="post.body" :userName="post.userName" :postID="post.id" :comments="[]" :posts="posts"/>
