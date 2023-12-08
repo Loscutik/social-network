@@ -11,10 +11,12 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 )
 
-func (f *DBModel) CreatePrivatChat(userID1, userID2 string) (string, error) {
+/*creates a new chat for the given users */
+func (f *DBModel) CreatePrivateChat(userID1, userID2 string) (models.Chat, error) {
+	var chat models.Chat
 	chatID, err := helpers.GenerateNewUUID()
 	if err != nil {
-		return "", err
+		return chat, err
 	}
 
 	q := `INSERT INTO chat_members (chatID, userID) VALUES (?,?);
@@ -23,7 +25,7 @@ func (f *DBModel) CreatePrivatChat(userID1, userID2 string) (string, error) {
 	// use a  transaction
 	tx, err := f.DB.Begin()
 	if err != nil {
-		return "", fmt.Errorf("AddUserSToChat failed: cant start transaction: %w", err)
+		return chat, fmt.Errorf("AddUserSToChat failed: cant start transaction: %w", err)
 	}
 
 	// try exec transaction
@@ -31,34 +33,36 @@ func (f *DBModel) CreatePrivatChat(userID1, userID2 string) (string, error) {
 	if err != nil {
 		errRoll := tx.Rollback()
 		if errRoll != nil {
-			return "", fmt.Errorf("AddUserSToChat failed: %w, unable to rollback: %w", err, errRoll)
+			return chat, fmt.Errorf("AddUserSToChat failed: %w, unable to rollback: %w", err, errRoll)
 		}
-		return "", fmt.Errorf("AddUserSToChat failed transaction: %w", err)
+		return chat, fmt.Errorf("AddUserSToChat failed transaction: %w", err)
 	}
 
 	// if the transaction was a success
 	err = tx.Commit()
 	if err != nil {
-		return "", fmt.Errorf("AddUserSToChat failed transaction commit: %w", err)
+		return chat, fmt.Errorf("AddUserSToChat failed transaction commit: %w", err)
 	}
 
-	return chatID, nil
+	chat.ID = chatID
+	chat.Type = 0
+	return chat, nil
 }
 
 /*
 inserts a new chat message into DB, returns an ID for the message
 */
-func (f *DBModel) AddChatMessage(chatID string, authorID string, content string, images []string, dateCreate time.Time) error {
+func (f *DBModel) AddPrivateChatMessage(chatID string, authorID string, content string, images []string, dateCreate time.Time) (string, error) {
 	var strOfImages sql.NullString
 
 	id, err := helpers.GenerateNewUUID()
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	chatMembersID, err := f.getChatMembersID(chatID, authorID)
+	chatMembersID, err := f.getPrivateChatMembersID(chatID, authorID)
 	if err != nil {
-		return fmt.Errorf("failed in getting a chatMembersID: %w", err)
+		return "", fmt.Errorf("failed in getting a chatMembersID: %w", err)
 	}
 	if len(images) != 0 {
 		strOfImages.String = strings.Join(images, ",")
@@ -68,13 +72,13 @@ func (f *DBModel) AddChatMessage(chatID string, authorID string, content string,
 	q := `INSERT INTO chat_messages (id, content, images, chat_membersID, dateCreate) VALUES (?,?,?,?)`
 	_, err = f.DB.Exec(q, id, content, strOfImages, chatMembersID, dateCreate)
 	if err != nil {
-		return err
+		return "", err
 	}
 
-	return nil
+	return id, nil
 }
 
-func (f *DBModel) DeleteChatMessage(id string) error {
+func (f *DBModel) DeletePrivateChatMessage(id string) error {
 	q := `DELETE FROM chat_messages WHERE id=?`
 	_, err := f.DB.Exec(q, id)
 	if err != nil {
@@ -102,8 +106,9 @@ func (f *DBModel) GetLastMessageDateFromUserToRecipient(userId string, recipient
 	return messageDateCreate.String, nil
 }
 
-func (f *DBModel) GetPrivateChatID(usrID1, usrID2 string) (string, error) {
-	chatID := ""
+func (f *DBModel) GetPrivateChat(usrID1, usrID2 string) (models.Chat, error) {
+	var chat models.Chat
+	chat.Type = 0
 
 	q := `SELECT chatID 
 			FROM chat_members mb
@@ -111,64 +116,45 @@ func (f *DBModel) GetPrivateChatID(usrID1, usrID2 string) (string, error) {
 			  AND chatID IN (SELECT chatID FROM chat_members cmb WHERE cmb.userID=?) 
 	`
 
-	rows, err := f.DB.Query(q, usrID1, usrID2)
+	row := f.DB.QueryRow(q, usrID1, usrID2)
+
+	err := row.Scan(&chat.ID)
 	if err != nil {
-		return "", err
-	}
-	defer rows.Close()
-
-	counter := 0
-	for rows.Next() {
-		if counter == 2 {
-			return "", errors.New("too many chat members, expected 2")
-		}
-		// SELECT  ch.id
-		err := rows.Scan(&chatID)
-		if err != nil {
-			return "", err
-		}
-
-		counter++
-	}
-
-	if err := rows.Err(); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return "", models.ErrNoRecords
+			return chat, models.ErrNoRecords
 		}
-		return "", err
+		return chat, err
 	}
 
-	if chatID == "" {
-		return "", models.ErrNoRecords
+	if chat.ID == "" {
+		return chat, models.ErrNoRecords
 	}
-	return chatID, nil
+
+	return chat, nil
 }
 
 /*
-returns 'messageNumbers' messages with ids less than 'beforeId' for the chat with the given 'id'.
-The messages are sorted by date of creation.
-If beforeId and/or messageNumbers is less or equal to 0 it will ignore the conditions.
+returns chat with 'limit' messages of the chat with the given 'chatID', skips 'offset' last messages
 */
-func (f *DBModel) GetPrivateChatMessagesByChatId(chatID string, limit, offset int) (models.Chat, error) {
+func (f *DBModel) GetPrivateChatMessagesByChatId(chatID string, limit, offset int) ([]*models.ChatMessage, error) {
 	condition, arguments := createConditionSelectMessagesByChatId(chatID, limit, offset)
-	query := createQuerySelectChatMessages(
+	query := createQuerySelectPrivateChatMessages(
 		" chat_messages.id, chat_messages.content, chat_messages.images, chat_messages.dateCreate, chat_members.userID, users.userName ",
 		condition,
 	)
-	chat, err := f.execQuerySelectMessages(query, arguments, scanRowToChatMessage)
+	chatMessages, err := f.execQuerySelectMessages(query, arguments, scanRowToChatMessage)
 	if err != nil {
-		return chat, err
+		return nil, err
 	}
-	chat.ID = chatID
-	chat.Type = 0
-	return chat, nil
+
+	return chatMessages, nil
 }
 
 /*
 returns id of the row in chat_members table for a given chat and user
 used in InsertChatMessage
 */
-func (f *DBModel) getChatMembersID(chatID string, authorID string) (string, error) {
+func (f *DBModel) getPrivateChatMembersID(chatID string, authorID string) (string, error) {
 	var id string
 	q := `SELECT id FROM chat_members WHERE chatID=? AND userID=? `
 	row := f.DB.QueryRow(q, chatID, authorID)
@@ -201,7 +187,7 @@ func createConditionSelectMessagesByChatId(chatID string, limit, offset int) (st
 creates the query to select chat messages.
 Used in the GetChatMessagesByChatId and GetChatMessagesByUsersId function.
 */
-func createQuerySelectChatMessages(fields, condition string) (query string) {
+func createQuerySelectPrivateChatMessages(fields, condition string) (query string) {
 	query = `
 		SELECT  ` + fields + ` 
 	    FROM chat_messages
@@ -218,38 +204,39 @@ func createQuerySelectChatMessages(fields, condition string) (query string) {
 executes a query to select chat messages.
 Used in the GetChatMessage function.
 */
-func (f *DBModel) execQuerySelectMessages(query string, arguments []any, scanRowToChat func(*sql.Rows, *[]*models.ChatMessage) error) (models.Chat, error) {
-	var chat models.Chat
+func (f *DBModel) execQuerySelectMessages(query string, arguments []any, scanRowToChat func(*sql.Rows) (*models.ChatMessage, error)) ([]*models.ChatMessage, error) {
+	var chatMessages []*models.ChatMessage
 
 	rows, err := f.DB.Query(query, arguments...)
 	if err != nil {
-		return chat, err
+		return nil, err
 	}
 	defer rows.Close()
 
 	for rows.Next() {
 		fmt.Println("in next")
-		err := scanRowToChat(rows, &chat.Messages)
+		message, err := scanRowToChat(rows)
 		if err != nil {
-			return chat, err
+			return nil, err
 		}
+		chatMessages = append(chatMessages, message)
 	}
 
 	if err = rows.Err(); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return chat, models.ErrNoRecords
+			return nil, models.ErrNoRecords
 		}
-		return chat, err
+		return nil, err
 	}
 
-	return chat, nil
+	return chatMessages, nil
 }
 
 /*
 scans a row from a query to the the item of models.Chat.
 Used in the execQuerySelectMessages function.
 */
-func scanRowToChatMessage(rows *sql.Rows, messages *[]*models.ChatMessage) error {
+func scanRowToChatMessage(rows *sql.Rows) (*models.ChatMessage, error) {
 	message := &models.ChatMessage{}
 	var images sql.NullString
 
@@ -257,6 +244,5 @@ func scanRowToChatMessage(rows *sql.Rows, messages *[]*models.ChatMessage) error
 	// SELECT  chat_messages.id, chat_messages.content, chat_messages.images, chat_messages.dateCreate, chat_members.userID, users.userName
 	err := rows.Scan(&message.ID, &message.Content, &images, &message.DateCreate, &message.UserID, &message.UserName)
 	message.Images = getImagesArray(images)
-	*messages = append(*messages, message)
-	return err
+	return message, err
 }

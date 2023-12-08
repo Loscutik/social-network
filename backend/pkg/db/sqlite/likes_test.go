@@ -19,7 +19,7 @@ func TestLikes(t *testing.T) {
 	f := DBModel{db}
 
 	fmt.Println("--insert 2,5 - true --")
-	id, err := f.InsertPostLike(2, 5, true)
+	id, err := f.InsertPostLike("2", "5", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,7 @@ func TestGetLikes(t *testing.T) {
 	fmt.Println("--get likes for post 3 userReaction for user 2--")
 	expResLD := []int{1, 1}
 	expReact := 0
-	likes, usReact, err := f.GetPostLikes(3, 2)
+	likes, usReact, err := f.GetPostLikes("3", "2")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,7 +75,7 @@ func TestGetLikes(t *testing.T) {
 
 	fmt.Println("--get likes for post 3 by user 2--")
 	expReactBool := false
-	id, like, err := f.GetUsersPostLike(2, 3)
+	id, like, err := f.GetUsersPostLike("2", "3")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +93,7 @@ func TestGetLikes(t *testing.T) {
 	*/
 
 	fmt.Println("--get likes for post 1 by user 3 (no)--")
-	id, like, err = f.GetUsersPostLike(3, 1)
+	id, like, err = f.GetUsersPostLike("3", "1")
 	fmt.Printf("err=%v, type err - %T\n", err, err)
 	if err != nil {
 		if errors.Is(err, models.ErrNoRecords) {

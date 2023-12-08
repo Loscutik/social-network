@@ -78,7 +78,7 @@ func (f *DBModel) AddGroupMessage(groupID string, authorID string, content strin
 		strOfImages.String = strings.Join(images, ",")
 		strOfImages.Valid = true
 	}
-	q := `INSERT INTO group_messages (id, content, images, group_membersID, dateCreate) VALUES (?,?,?,?)`
+	q := `INSERT INTO group_chat (id, content, images, group_membersID, dateCreate) VALUES (?,?,?,?)`
 	_, err = f.DB.Exec(q, id, content, strOfImages, groupMembersID, dateCreate)
 	if err != nil {
 		return err
@@ -88,7 +88,7 @@ func (f *DBModel) AddGroupMessage(groupID string, authorID string, content strin
 }
 
 func (f *DBModel) DeleteGroupMessage(id string) error {
-	q := `DELETE FROM group_messages WHERE id=?`
+	q := `DELETE FROM group_chat WHERE id=?`
 	_, err := f.DB.Exec(q, id)
 	if err != nil {
 		return err
@@ -97,7 +97,7 @@ func (f *DBModel) DeleteGroupMessage(id string) error {
 }
 
 func (f *DBModel) GetLastMessageDateInGroup(userId string, recipientID string) (string, error) {
-	q := `SELECT max(ms.dateCreate) FROM group_messages ms 
+	q := `SELECT max(ms.dateCreate) FROM group_chat ms 
 	WHERE ms.group_membersID IN (SELECT  mb.id as mbID FROM group_members mb
 		WHERE mb.userID=? AND mb.groupID IN (SELECT groupID FROM group_members WHERE userID=?)) 
 	GROUP BY ms.group_membersID `
@@ -159,24 +159,20 @@ func (f *DBModel) GetPrivateGroup(usrID1, usrID2 string) (string, string, error)
 	}
 	return groupID, groupName, nil
 }
-
 /*
-returns 'messageNumbers' messages with ids less than 'beforeId' for the group with the given 'id'.
-The messages are sorted by date of creation.
-If beforeId and/or messageNumbers is less or equal to 0 it will ignore the conditions.
+returns 'limit' messages of the group chat with the given 'id', skips 'offset' last messages
 */
-func (f *DBModel) GetPrivateGroupMessagesByGroupId(id string, limit, offset int) (*models.Group, error) {
+func (f *DBModel) GetPrivateGroupMessagesByGroupId(id string, limit, offset int) ([]*models.ChatMessage, error) {
 	condition, arguments := createConditionSelectMessagesByGroupId(id, limit, offset)
 	query := createQuerySelectMessages(
-		" group_messages.id, group_messages.content, group_messages.images, group_messages.dateCreate, group_members.userID, users.userName ",
+		" group_chat.id, group_chat.content, group_chat.images, group_chat.dateCreate, group_members.userID, users.userName ",
 		condition,
 	)
-	group, err := f.execQuerySelectMessagesGROUPE(query, arguments, scanRowToChatMessage)
+	groupChatMessages, err := f.execQuerySelectMessagesGroup(query, arguments, scanRowToChatMessage)
 	if err != nil {
 		return nil, err
 	}
-	group.ID = id
-	return group, nil
+	return groupChatMessages, nil
 }
 
 /*
@@ -199,12 +195,12 @@ Used in the GetGroupMessagesByGroupId and GetGroupMessagesByUsersId function.
 func createQuerySelectMessages(fields, condition string) (query string) {
 	query = `
 		SELECT  ` + fields + ` 
-	    FROM group_messages
-	    LEFT JOIN group_members ON group_messages.group_membersID=group_members.id  
+	    FROM group_chat
+	    LEFT JOIN group_members ON group_chat.group_membersID=group_members.id  
 		LEFT JOIN groups ON group_members.groupID=groups.id 
 		LEFT JOIN users ON group_members.userID=users.id 
 		` + condition + ` 
-		ORDER BY group_messages.dateCreate DESC
+		ORDER BY group_chat.dateCreate DESC
 		LIMIT ? OFFSET ?;
 		`
 	return
@@ -214,20 +210,21 @@ func createQuerySelectMessages(fields, condition string) (query string) {
 executes a query to select group messages.
 Used in the GetGroupMessage function.
 */
-func (f *DBModel) execQuerySelectMessagesGROUPE(query string, arguments []any, scanRowToGroup func(*sql.Rows, *[]*models.ChatMessage) error) (*models.Group, error) {
+func (f *DBModel) execQuerySelectMessagesGroup(query string, arguments []any, scanRowToGroup func(*sql.Rows) (*models.ChatMessage, error)) ([]*models.ChatMessage, error) {
+	var groupChatMessages []*models.ChatMessage
+
 	rows, err := f.DB.Query(query, arguments...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	group := &models.Group{}
-
 	for rows.Next() {
-		err := scanRowToGroup(rows, &group.Messages)
+		message, err := scanRowToGroup(rows)
 		if err != nil {
 			return nil, err
 		}
+		groupChatMessages = append(groupChatMessages, message)
 	}
 
 	if err = rows.Err(); err != nil {
@@ -237,7 +234,7 @@ func (f *DBModel) execQuerySelectMessagesGROUPE(query string, arguments []any, s
 		return nil, err
 	}
 
-	return group, nil
+	return groupChatMessages, nil
 }
 
 /*
@@ -250,7 +247,7 @@ Used in the execQuerySelectMessages function.
 // 	var images sql.NullString
 
 // 	// parse the row with fields:
-// 	// SELECT  group_messages.id, group_messages.content, group_messages.images, group_messages.dateCreate, group_members.userID, users.userName
+// 	// SELECT  group_chat.id, group_chat.content, group_chat.images, group_chat.dateCreate, group_members.userID, users.userName
 // 	err := rows.Scan(&message.ID, &message.Content, &images, &message.DateCreate, &author.ID, &author.UserName)
 // 	message.Images = getImagesArray(images)
 // 	message.Author = &author

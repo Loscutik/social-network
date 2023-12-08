@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"time"
 
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/routes"
 )
@@ -17,20 +18,26 @@ func main() {
 	log.SetFlags(log.LstdFlags | log.Lshortfile) // set flags in log package to print out file/line number on errors
 	var err error
 
+	// app keeps all dependences used by handlers
+	app, err := application.New()
+	if err != nil {
+		app.ErrLog.Fatalln(err)
+	}
+
 	testDB, err := parseArgs() // parse arguments,  default testDB is false
 	if err != nil {
-		log.Fatalln(err)
+		app.ErrLog.Fatalln(err)
 	}
 
-	appDB, err := sqlite.InitDB(testDB)
+	app.DBModel, err = sqlite.InitDB(testDB)
 	if err != nil {
-		log.Fatalf("Failed to initialize database: %v", err)
+		app.ErrLog.Fatalf("Failed to initialize database: %v", err)
 	}
 
-	defer appDB.DB.Close()
+	defer app.DBModel.DB.Close()
 
 	mux := http.NewServeMux()
-	mux = routes.CreateAPIroutes(mux, appDB)
+	mux = routes.CreateAPIroutes(mux, app)
 	addr := fmt.Sprintf(":%s", port)
 	server := &http.Server{
 		Addr:         addr,
@@ -38,10 +45,13 @@ func main() {
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
 		IdleTimeout:  15 * time.Second,
+		ErrorLog:     app.ErrLog,
 	}
+	app.Server = server
+
 	log.Println("main: running server on port", port)
 	if err := server.ListenAndServe(); err != nil {
-		log.Fatalf("main: couldn't start server: %v\n", err)
+		app.ErrLog.Fatalf("main: couldn't start server: %v\n", err)
 	}
 }
 
@@ -49,9 +59,9 @@ func main() {
 // Usage: go run . --testdb
 func parseArgs() (testDB bool, err error) {
 	usage := `wrong arguments
-     Usage: go run ./app [OPTIONS]
-     OPTIONS: 
-            --testdb drop the existing DB and start with the test DB`
+	Usage: go run ./app [OPTIONS]
+	OPTIONS: 
+			--testdb drop the existing DB and start with the test DB`
 	flag.BoolVar(&testDB, "testdb", false, "--testdb if you want drop the existing DB and start with the test DB")
 	flag.Parse()
 	if flag.NArg() > 0 {

@@ -116,12 +116,12 @@ func getImagesArray(imagesStr sql.NullString) []string {
 	}
 	return nil
 }
-
 /*
-returns 'postNumbers' posts with ids less than 'beforeId' and matching the filter.
-The posts are sorted by date of creation in descending order.
+returns 'limit' messages of the chat with the given 'id', skips 'offset' last messages
+*/
+/*
+returns 'limit' posts from DB, skipping 'offset' last posts, and matching the filter.
 The parametr userID is used to mark the user's reaction to a post.
-If beforeId and/or postNumbers is less or equal to 0 it will ignore the conditions.
 */
 func (f *DBModel) GetPosts(filter models.Filter, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
 	condition := ""

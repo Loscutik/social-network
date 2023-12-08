@@ -19,6 +19,11 @@ const (
 	LIKE
 )
 
+const (
+	PRIVATE_CHAT = iota
+	GROUP_CHAT
+)
+
 var (
 	ErrNoRecords       = errors.New("there is no record in the DB")
 	ErrTooManyRecords  = errors.New("there are more than one record")

@@ -3,7 +3,6 @@ package sqlite
 import (
 	"database/sql"
 	"errors"
-	"fmt"
 	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
@@ -248,12 +247,6 @@ func (f *DBModel) GetUserBySession(uuid string) (*models.User, error) {
 adds the user to DB
 */
 func (f *DBModel) AddUser(user *models.User) error {
-	fmt.Println("user: ", user.Password)
-	/* hashedPass, err := helpers.HashPassword(user.Password)
-	if err != nil {
-		log.Println(err)
-	}
-	user.Password = hashedPass */
 	err := f.InsertUser(user)
 	if err != nil {
 		errUnique := f.CheckUserByName(user.UserName)
@@ -265,30 +258,28 @@ func (f *DBModel) AddUser(user *models.User) error {
 			return models.ErrUniqueUserEmail
 		}
 	}
-	fmt.Println("success register")
+
 	return nil
 }
 
 /*
 adds a session uuid to the user with the given ID
 */
-func (f *DBModel) AddUserSession(userID string) (models.Session, error) {
-	var session models.Session
+func (f *DBModel) AddUserSession(userID string, expired time.Time) (string, error) {
 	var err error
-	session.ID, err = helpers.GenerateNewUUID()
-	if err != nil {
-		return session, err
-	}
 
-	session.Expired = helpers.GetCurrentTime().Add(3600 * time.Second)
+	sessionID, err := helpers.GenerateNewUUID()
+	if err != nil {
+		return "", err
+	}
 
 	q := `INSERT INTO sessions (id, userID, expirySession,agent) VALUES (?,?,?,?)`
-	_, err = f.DB.Exec(q, session.ID, userID, session.Expired, "")
+	_, err = f.DB.Exec(q, sessionID, userID, expired, "")
 	if err != nil {
-		return session, err
+		return "", err
 	}
 
-	return session, nil
+	return sessionID, nil
 }
 
 /*

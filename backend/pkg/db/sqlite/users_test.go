@@ -19,9 +19,9 @@ func TestAddUserSession(t *testing.T) {
 	f := DBModel{db}
 
 	fmt.Println("--- add a session to the user 1 ---")
-	fmt.Println(f.AddUserSession("1"))
+	fmt.Println(f.AddUserSession("1",time.Now().Add(60*time.Second)))
 	fmt.Println("--- add a session to the user 10(not existing) ---")
-	fmt.Println(f.AddUserSession("10"))
+	fmt.Println(f.AddUserSession("10",time.Now().Add(60*time.Second)))
 }
 
 func TestDeleteUsersSession(t *testing.T) {

@@ -1,0 +1,62 @@
+package controllers
+
+import (
+	"fmt"
+
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
+)
+
+// Proccess the post creation
+func replyNewPost(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
+	postData, err := parse.PayloadToPost(message.Payload)
+	if err != nil {
+		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
+	}
+
+	errmessage := postData.Validate()
+	if errmessage != "" {
+		return nil, badRequestHelper(app, currConnection, message, errmessage)
+	}
+
+	err = savePostToDB(app, currConnection, postData)
+	if err != nil {
+		return nil, err
+	}
+
+	posts, err := getPosts(app, currConnection, 0, POSTS_ON_POSTSVIEW)
+	if err != nil {
+		return nil, err
+	}
+
+	return posts, nil
+}
+
+func savePostToDB(app *application.Application, currConnection *usersConnection, postData webmodel.Post) error {
+	// dateCreate := postData.DateCreate //TODO get date from FrontEnd
+	post := createPostFromWebModelPost(postData)
+	post.Content.UserID = currConnection.session.User.ID
+	post.Content.UserName = currConnection.session.User.UserName
+
+	var err error
+	post, err = app.DBModel.AddPost(post)
+	if err != nil {
+		return errHelper(app, currConnection, "insert a new post to DB failed", err)
+	}
+
+	app.InfoLog.Printf("Post is added to DB. id: '%s' categories: '%v' ", post.ID, postData.Categories)
+	return nil
+}
+
+func createPostFromWebModelPost(postData webmodel.Post) *models.Post {
+	return &models.Post{
+		Theme:      postData.Theme,
+		Categories: postData.Categories,
+		Content: models.Content{
+			Text:   postData.Content,
+			Images: nil,
+		},
+	}
+}

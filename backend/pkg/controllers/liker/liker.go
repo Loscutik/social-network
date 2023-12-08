@@ -1,0 +1,147 @@
+package liker
+
+import (
+	"errors"
+	"fmt"
+
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+)
+
+type LikePost struct {
+	ID        int    `json:"id,omitempty"`
+	UserID    string `json:"userID"`
+	UserName  string `json:"userName,omitempty"`
+	MessageID string `json:"messageID"`
+	Reaction  bool   `json:"reaction"`
+}
+
+type LikeComment struct {
+	ID        int    `json:"id,omitempty"`
+	UserID    string `json:"userID"`
+	UserName  string `json:"userName,omitempty"`
+	MessageID string `json:"messageID"`
+	Reaction  bool   `json:"reaction"`
+}
+
+type Liker interface {
+	GetLike(*sqlite.DBModel) error
+	InsertLike(*sqlite.DBModel, bool) error
+	UpdateLike(*sqlite.DBModel, bool) error
+	DeleteLike(*sqlite.DBModel) error
+	CompareLike(bool) bool
+	GetLikesNumbers(*sqlite.DBModel) (LikesNumbers, error)
+}
+
+type LikesNumbers struct {
+	Likes            int    `json:"likes"`
+	Dislikes         int    `json:"dislikes"`
+	UserWithReaction string `json:"userWithReaction"`
+	UserReaction     int8   `json:"userReactions"`
+}
+
+func (pl *LikePost) GetLike(db *sqlite.DBModel) error {
+	var err error
+	pl.ID, pl.Reaction, err = db.GetUsersPostLike(pl.UserID, pl.MessageID)
+	return err
+}
+
+func (pl *LikePost) GetLikesNumbers(db *sqlite.DBModel) (LikesNumbers, error) {
+	var likesNum LikesNumbers
+	likes, userReaction, err := db.GetPostLikes(pl.MessageID, pl.UserID)
+	if err != nil {
+		return likesNum, err
+	}
+	likesNum.Dislikes = likes[models.DISLIKE]
+	likesNum.Likes = likes[models.LIKE]
+	likesNum.UserReaction = userReaction
+	likesNum.UserWithReaction = pl.UserID
+	return likesNum, nil
+}
+
+func (pl *LikePost) InsertLike(db *sqlite.DBModel, like bool) error {
+	var err error
+	pl.Reaction = like
+	pl.ID, err = db.InsertPostLike(pl.UserID, pl.MessageID, pl.Reaction)
+	return err
+}
+
+func (pl *LikePost) UpdateLike(db *sqlite.DBModel, like bool) error {
+	pl.Reaction = like
+	return db.UpdatePostLike(pl.ID, pl.Reaction)
+}
+
+func (pl *LikePost) DeleteLike(db *sqlite.DBModel) error {
+	return db.DeletePostLike(pl.ID)
+}
+
+func (pl *LikePost) CompareLike(like bool) bool {
+	return pl.Reaction == like
+}
+
+func (cl *LikeComment) GetLike(db *sqlite.DBModel) error {
+	var err error
+	cl.ID, cl.Reaction, err = db.GetUsersCommentLike(cl.UserID, cl.MessageID)
+	return err
+}
+
+func (cl *LikeComment) GetLikesNumbers(db *sqlite.DBModel) (LikesNumbers, error) {
+	var likesNum LikesNumbers
+	likes, userReaction, err := db.GetCommentLikes(cl.MessageID, cl.UserID)
+	if err != nil {
+		return likesNum, err
+	}
+	likesNum.Dislikes = likes[models.DISLIKE]
+	likesNum.Likes = likes[models.LIKE]
+	likesNum.UserReaction = userReaction
+	likesNum.UserWithReaction = cl.UserID
+	return likesNum, nil
+}
+
+func (cl *LikeComment) InsertLike(db *sqlite.DBModel, like bool) error {
+	var err error
+	cl.Reaction = like
+	cl.ID, err = db.InsertCommentLike(cl.UserID, cl.MessageID, cl.Reaction)
+	return err
+}
+
+func (cl *LikeComment) UpdateLike(db *sqlite.DBModel, like bool) error {
+	cl.Reaction = like
+	return db.UpdateCommentLike(cl.ID, cl.Reaction)
+}
+
+func (cl *LikeComment) DeleteLike(db *sqlite.DBModel) error {
+	return db.DeleteCommentLike(cl.ID)
+}
+
+func (cl *LikeComment) CompareLike(like bool) bool {
+	return cl.Reaction == like
+}
+
+func SetLike(db *sqlite.DBModel, liker Liker, newLike bool) error {
+	err := liker.GetLike(db)
+	if err != nil {
+		// if there is no like/dislike made by the user, add a new one
+		if errors.Is(err, models.ErrNoRecords) {
+			err := liker.InsertLike(db, newLike)
+			if err != nil {
+				return fmt.Errorf("insert data to DB failed: %s", err)
+			}
+		} else {
+			return fmt.Errorf("getting data from DB failed: %s", err)
+		}
+	} else {
+		if liker.CompareLike(newLike) { // if it is the same like, delete it
+			err := liker.DeleteLike(db)
+			if err != nil {
+				return fmt.Errorf("deleting data from DB failed: %s", err)
+			}
+		} else {
+			err := liker.UpdateLike(db, newLike)
+			if err != nil {
+				return fmt.Errorf("updating data in DB failed: %s", err)
+			}
+		}
+	}
+	return nil
+}

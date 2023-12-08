@@ -20,26 +20,29 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 
 	f := DBModel{db}
 	fmt.Println("--------------chat between 2 & 3 (no chat)------------------")
-	id, err := f.GetPrivateChatID("2", "3")
+	chat, err = f.GetPrivateChat("2", "3")
 	if err != models.ErrNoRecords {
 		t.Fatalf("expected %v, got %v", models.ErrNoRecords, err)
 	}
 
-	fmt.Println("id=", id)
+	fmt.Println("chat=", chat)
 
 	fmt.Println("---------chat between 1 & 2------------------")
-	id, err = f.GetPrivateChatID("1", "2")
+	chat, err = f.GetPrivateChat("1", "2")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	fmt.Println("id=", id)
-	expRes := "1"
-	if id != expRes {
-		t.Fatalf("expected %v, got %v", expRes, id)
+	fmt.Println("chat=", chat)
+	expRes := models.Chat{
+		ID: "1",
+		Type: 0,
+	}
+	if !reflect.DeepEqual(expRes, chat) {
+		t.Fatalf("expected %#v, got %#v", expRes.Messages, chat.Messages)
 	}
 
-	chat, err = f.GetPrivateChatMessagesByChatId(id, 3, 0)
+	chat.Messages, err = f.GetPrivateChatMessagesByChatId(chat.ID, 3, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +71,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	}
 
 	expChat := models.Chat{
-		ID:       id,
+		ID:       chat.ID,
 		Type:     0,
 		Messages: expmess,
 	}
@@ -80,7 +83,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 
 	offset := 4
 	fmt.Println("-----get 1 message offset -", offset)
-	chat, err = f.GetPrivateChatMessagesByChatId(id, 1, offset)
+	chat.Messages, err = f.GetPrivateChatMessagesByChatId(chat.ID, 1, offset)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +99,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	}
 
 	expChat = models.Chat{
-		ID:       id,
+		ID:       chat.ID,
 		Type:     0,
 		Messages: expmess,
 	}
@@ -107,32 +110,35 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 
 	offset = 7
 	fmt.Println("-----get 2 messages offset (0 messages) - ", offset)
-	chat, err = f.GetPrivateChatMessagesByChatId(id, 2, offset)
+	chat.Messages, err = f.GetPrivateChatMessagesByChatId(chat.ID, 2, offset)
 	if err != nil {
 		t.Fatal(err)
 	}
 	fmt.Printf("%v\n", chat)
 
 	fmt.Println("-----------------chat between 1 & 3 (no messages )----------------")
-	id, err = f.GetPrivateChatID("1", "3")
+	chat, err = f.GetPrivateChat("1", "3")
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	fmt.Println("id=", id)
-	expRes = "2"
-	if id != expRes {
-		t.Fatalf("expected %v, got %v", expRes, id)
+	fmt.Println("id=", chat)
+	expRes = models.Chat{
+		ID: "2",
+		Type: 0,
+	}
+	if !reflect.DeepEqual(expRes, chat) {
+		t.Fatalf("expected %v, got %v", expRes, chat)
 	}
 
 	fmt.Println("-----get last 3 messages")
-	chat, err = f.GetPrivateChatMessagesByChatId(id, 3, 0)
+	chat.Messages, err = f.GetPrivateChatMessagesByChatId(chat.ID, 3, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	expChat = models.Chat{
-		ID:       id,
+		ID:       chat.ID,
 		Type:     0,
 	}
 	if !reflect.DeepEqual(expChat, chat) {
