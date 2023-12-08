@@ -50,7 +50,7 @@ func TestCreateDB(t *testing.T) {
 		UserName:   "test11",
 		Email:      "test1@email",
 		DateCreate: time.Date(2023, time.March, 3, 12, 12, 21, 0, time.UTC),
-		DateBirth:  "2001-03-12",
+		DateBirth:  time.Date(2002, time.March, 3, 0, 0, 0, 0, time.UTC),
 		Gender:     "He",
 		FirstName:  "John",
 		LastName:   "Test",

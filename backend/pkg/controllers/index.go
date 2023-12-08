@@ -6,13 +6,10 @@ import (
 	"net/http"
 	"strconv"
 
-	"forum/application"
-	"forum/errorhandle"
-	"forum/model"
-	"forum/route/middleware/acl"
-	"forum/session"
-	"forum/webmodel"
-
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"github.com/gorilla/websocket"
 )
 
@@ -21,7 +18,7 @@ type viewVarsMap map[string]any
 // Home/Index page handler/controller
 func Index(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		// var categories []*model.Category
+		// var categories []*models.Category
 		viewVars := make(viewVarsMap, 5)
 
 		if r.URL.Path != "/" {
@@ -89,7 +86,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		// the connection will be closed in WritePump or ReadPump functions
 
 		// (online changes)currentConnection.Client = chat.NewClient(app.Hub, currentConnection.session.User, conn, nil, nil)
-		err=currentConnection.createNewClientAndSendUserOnline(app, conn, nil, nil)
+		err = currentConnection.createNewClientAndSendUserOnline(app, conn, nil, nil)
 		if err != nil && !errors.Is(err, webmodel.ErrWarning) {
 			logErrorAndCloseConn(app, conn, "send online users list failed", err)
 			return
@@ -127,7 +124,7 @@ func checkAuthenticated(r *http.Request, viewVars *viewVarsMap) (sess *session.S
 	return
 }
 
-func getCategories(app *application.Application, viewVars *viewVarsMap) (allCategories []*model.Category, err error) {
+func getCategories(app *application.Application, viewVars *viewVarsMap) (allCategories []*models.Category, err error) {
 	allCategories, err = app.DBModel.GetCategories()
 	if err != nil {
 		return nil, fmt.Errorf("getting data (set of categories) from DB failed: %w", err)
@@ -136,7 +133,7 @@ func getCategories(app *application.Application, viewVars *viewVarsMap) (allCate
 	return
 }
 
-func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.Category, user *model.User) (filter *model.Filter, err error) {
+func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*models.Category, user *models.User) (filter *models.Filter, err error) {
 	// get category filters
 	uQ := r.URL.Query()
 	var categoryID []int
@@ -150,7 +147,7 @@ func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*model.C
 		}
 	}
 
-	filter = &model.Filter{
+	filter = &models.Filter{
 		CategoryID: categoryID,
 	}
 

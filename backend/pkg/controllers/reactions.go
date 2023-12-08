@@ -8,6 +8,7 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/liker"
 )
 
 // type reactionData struct {
@@ -23,11 +24,6 @@ type Response struct {
 }
 
 func replyReaction(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
-	err := checkLoggedStatus(app, currConnection, message)
-	if err != nil {
-		return nil, err
-	}
-
 	reactionData, err := parse.PayloadToReaction(message.Payload)
 	if err != nil {
 		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid payload in reaction request: %s", message.Payload), err)

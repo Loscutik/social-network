@@ -11,7 +11,7 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
-func replyOpenChat(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
+func replyOpenPrivateChat(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
 	recepientID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
 		return nil, errHelper(app, currConnection, fmt.Sprintf("Can't open a chat: can't parse userID '%s'", message.Payload), err)
@@ -32,7 +32,7 @@ func replyOpenChat(app *application.Application, currConnection *usersConnection
 
 	app.InfoLog.Printf("Chat with '%s' is opened.", currConnection.Client.OpenedChatWith.UserClient.User.UserName)
 
-	return createPrivateChatForReply(chat, currConnection.Client.User, currConnection.Client.OpenedChatWith.UserClient.User), nil
+	return createPrivateChatForReply(chat, currConnection.Client.OpenedChatWith.UserClient.User), nil
 }
 
 func replyCloseChat(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
@@ -109,7 +109,7 @@ func replyChatPortion(app *application.Application, currConnection *usersConnect
 
 	app.InfoLog.Printf("Send the next portion of messages to chat '%s-%s'.", currConnection.Client.OpenedChatWith.UserClient.User.UserName, currConnection.Client.User.UserName)
 
-	return createPrivateChatForReply(chat, currConnection.Client.User, currConnection.Client.OpenedChatWith.UserClient.User), nil
+	return createPrivateChatForReply(chat, currConnection.Client.OpenedChatWith.UserClient.User), nil
 }
 
 /*
@@ -159,12 +159,10 @@ func sendMessageToRecipient(app *application.Application, currConnection *usersC
 	return sendSuccessMessage(app, recipientConnection, webmodel.InputChatMessage, chatMessage)
 }
 
-func createPrivateChatForReply(chat models.Chat, currentUser, recipientUser *models.User) webmodel.PrivatChat {
+func createPrivateChatForReply(chat models.Chat, recipientUser *models.User) webmodel.PrivatChat {
 	privateChat := webmodel.PrivatChat{
 		ID:                chat.ID,
 		Name:              chat.Name,
-		CurrentUserID:     currentUser.ID,
-		CurrentUserName:   currentUser.UserName,
 		RecipientUserID:   recipientUser.ID,
 		RecipientUserName: recipientUser.UserName,
 		Messages:          chat.Messages,

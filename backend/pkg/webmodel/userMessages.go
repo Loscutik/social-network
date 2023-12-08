@@ -7,10 +7,10 @@ import (
 )
 
 type Post struct {
-	Theme      string    `json:"theme"`
-	Content    string    `json:"content"`
+	Theme      string    `json:"title"`
+	Content    string    `json:"body"`
 	Categories []string  `json:"categories"`
-	DateCreate time.Time `json:"date"`
+	DateCreate time.Time `json:"date,omitempty"`
 }
 
 func (p *Post) Validate() string {
@@ -21,9 +21,9 @@ func (p *Post) Validate() string {
 		return "Post's text missing"
 	}
 
-	if p.DateCreate.Before(time.Date(2023, time.September, 1, 0, 0, 0, 0, time.UTC)) {
-		return "Date is too old"
-	}
+	// if p.DateCreate.Before(time.Date(2023, time.September, 1, 0, 0, 0, 0, time.UTC)) {
+	// 	return "Date is too old"
+	// }
 
 	return ""
 }
@@ -31,7 +31,7 @@ func (p *Post) Validate() string {
 type Comment struct {
 	PostID     string    `json:"post_id"`
 	Content    string    `json:"content"`
-	DateCreate time.Time `json:"date"`
+	DateCreate time.Time `json:"date,omitempty"`
 }
 
 func (c *Comment) Validate() string {
@@ -39,19 +39,19 @@ func (c *Comment) Validate() string {
 		return "Comment's text missing"
 	}
 
-	if c.DateCreate.Before(time.Date(2023, time.September, 1, 0, 0, 0, 0, time.UTC)) {
-		return "Date is too old"
-	}
+	// if c.DateCreate.Before(time.Date(2023, time.September, 1, 0, 0, 0, 0, time.UTC)) {
+	// 	return "Date is too old"
+	// }
 	return ""
 }
 
 type ChatMessage struct {
 	ID         string    `json:"id,omitempty"`
+	UserID     string    `json:"userID,omitempty"` // server uses current user to identify the message's author and chat which the user is writing to
+	UserName   string    `json:"userName,omitempty"`
 	Content    string    `json:"content"`
-	UserID     string    `json:"userID"`
-	UserName   string    `json:"userName"`
-	DateCreate time.Time `json:"dateCreate"`
-	Images     []string  `json:"-"`
+	DateCreate time.Time `json:"dateCreate,omitempty"`
+	Images     []string  `json:"images,omitempty"`
 }
 
 func (m *ChatMessage) Validate() string {
@@ -68,8 +68,6 @@ func (m *ChatMessage) Validate() string {
 type PrivatChat struct {
 	ID                string                `json:"id"`
 	Name              string                `json:"name"`
-	CurrentUserID     string                `json:"currentUserID"`
-	CurrentUserName   string                `json:"currentUserName"`
 	RecipientUserID   string                `json:"recipientUserID"`
 	RecipientUserName string                `json:"recipientUserName"`
 	Messages          []*models.ChatMessage `json:"message"` // used *models.ChatMessage to avoid copying arrays of messages

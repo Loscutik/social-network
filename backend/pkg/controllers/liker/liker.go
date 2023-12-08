@@ -6,6 +6,7 @@ import (
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
 type LikePost struct {
@@ -38,6 +39,24 @@ type LikesNumbers struct {
 	Dislikes         int    `json:"dislikes"`
 	UserWithReaction string `json:"userWithReaction"`
 	UserReaction     int8   `json:"userReactions"`
+}
+
+func NewLikeComment(user *models.User, reactData webmodel.Reaction) *LikeComment {
+	var lc LikeComment
+	lc.UserID = user.ID
+	lc.UserName = user.UserName
+	lc.MessageID = reactData.MessageID
+	lc.Reaction = reactData.Reaction
+	return &lc
+}
+
+func NewLikePost(user *models.User, reactData webmodel.Reaction) *LikePost {
+	var pc LikePost
+	pc.UserID = user.ID
+	pc.UserName = user.UserName
+	pc.MessageID = reactData.MessageID
+	pc.Reaction = reactData.Reaction
+	return &pc
 }
 
 func (pl *LikePost) GetLike(db *sqlite.DBModel) error {

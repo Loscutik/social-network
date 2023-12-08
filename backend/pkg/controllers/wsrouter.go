@@ -76,7 +76,7 @@ var repliers = map[string]replier{
 	webmodel.FullPostAndCommentsRequest:    sendReplyForLoggedUser(replyFullPostAndComments),
 	webmodel.NewPostRequest:                sendReplyForLoggedUser(replyNewPost),
 	webmodel.NewCommentRequest:             sendReplyForLoggedUser(replyNewComment),
-	webmodel.OpenChatRequest:               sendReplyForLoggedUser(replyOpenChat),
+	webmodel.OpenChatRequest:               sendReplyForLoggedUser(replyOpenPrivateChat),
 	webmodel.SendMessageToOpendChatRequest: sendReplyForLoggedUser(replySendMessageToOpenedChat),
 	webmodel.CloseChatRequest:              sendReplyForLoggedUser(replyCloseChat),
 	webmodel.ChatPortionRequest:            sendReplyForLoggedUser(replyChatPortion),

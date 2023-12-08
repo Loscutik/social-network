@@ -1,15 +1,16 @@
 package controllers
 
 import (
-	"forum/model"
-	"forum/webmodel"
 	"testing"
 	"time"
+
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
 func TestCreateUser(t *testing.T) {
-	userExpected := model.User{
-		Name:       "usserAdd",
+	userExpected := models.User{
+		UserName:       "usserAdd",
 		Email:      "emailtAdd@email",
 		DateCreate: time.Now(),
 		DateBirth:  time.Date(2002, time.March, 3, 0, 0, 0, 0, time.UTC),
@@ -30,7 +31,7 @@ func TestCreateUser(t *testing.T) {
 	if err != nil {
 		t.Fatalf("err is %s\n", err)
 	}
-	if userExpected.Name != user.Name || userExpected.Email != user.Email || userExpected.DateBirth != user.DateBirth || userExpected.Gender != user.Gender || userExpected.FirstName != user.FirstName || userExpected.LastName != user.LastName {
+	if userExpected.UserName != user.UserName || userExpected.Email != user.Email || userExpected.DateBirth != user.DateBirth || userExpected.Gender != user.Gender || userExpected.FirstName != user.FirstName || userExpected.LastName != user.LastName {
 		t.Fatalf("result is\n%s\n, but expected to be\n%s\n", user, &userExpected)
 	}
 }

@@ -42,7 +42,7 @@ type User struct {
 	Password        string    `json:"password"`
 	Email           string    `json:"email,omitempty"`
 	DateCreate      time.Time `json:"dateCreate,omitempty"`
-	DateBirth       string    `json:"dateOfBirth,omitempty"`
+	DateBirth       time.Time    `json:"dateOfBirth,omitempty"`
 	Gender          string    `json:"gender,omitempty"`
 	FirstName       string    `json:"firstName,omitempty"`
 	LastName        string    `json:"lastName,omitempty"`

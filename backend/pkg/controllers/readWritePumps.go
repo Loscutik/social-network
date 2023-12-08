@@ -64,14 +64,14 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 		}
 		if message.IsAuthentification() {
 			// (online changes) oldUser := uc.Client.User
-			err = replierAuthenticators[message.Type](app, w, uc, message)
-			if err != nil {
-				if errors.Is(err, webmodel.ErrWarning) {
-					continue
-				} else {
-					break
-				}
-			}
+			// err = replierAuthenticators[message.Type](app, w, uc, message)
+			// if err != nil {
+			// 	if errors.Is(err, webmodel.ErrWarning) {
+			// 		continue
+			// 	} else {
+			// 		break
+			// 	}
+			// }
 
 		} else {
 			replier, ok := repliers[message.Type]
