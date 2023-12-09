@@ -2,32 +2,34 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
-const CTX_USER = "userID"
-
+const CTX_USER = "userSession"
 
 // page functions
-func GetAllPosts(appDB *sqlite.DBModel) http.Handler {
+func GetAllPosts(app *application.Application) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// get user ID from r.context for getting all posts from people who he/she follows
-		userID, ok := r.Context().Value(CTX_USER).(string)
-		if !ok {
-			log.Println("error getting user id from request context")
-			w.WriteHeader(http.StatusInternalServerError)
+
+		userID, err := getUserIDFromRequest(r)
+		if err != nil {
+			errorhandle.ServerError(app, w, r, "GetAllPosts: getting userID from context failed", err)
 			return
 		}
 
-		posts, err := appDB.GetPosts(models.Filter{}, string(userID), 20, 0)
+		posts, err := app.DBModel.GetPosts(models.Filter{}, userID, 20, 0)
 		if err != nil {
-			log.Println("error getting posts from db: ", err)
-			w.WriteHeader(http.StatusInternalServerError)
+			errorhandle.ServerError(app, w, r, "error getting posts from db", err)
 			return
 		}
 
@@ -37,31 +39,44 @@ func GetAllPosts(appDB *sqlite.DBModel) http.Handler {
 	})
 }
 
-func SubmitPost(appDB *sqlite.DBModel) http.Handler {
+func SubmitPost(app *application.Application) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		post:= &models.Post{}
-		json.NewDecoder(r.Body).Decode(post)
-		userID, ok := r.Context().Value(CTX_USER).(string) // ok -> boolean true if userID string was found in the context
-		if !ok {
-			log.Println("error getting user id from request context")
-			w.WriteHeader(http.StatusInternalServerError)
+		postData := &webmodel.Post{}
+		json.NewDecoder(r.Body).Decode(postData)
+
+		userID, err := getUserIDFromRequest(r)
+		if err != nil {
+			errorhandle.ServerError(app, w, r, "SubmitPost: getting userID from context failed", err)
 			return
 		}
 
-		post.Content.UserID = userID
-		post, err := appDB.AddPost(post) // the response post with timestamp, postID etc
+		post := &models.Post{
+			Theme:      postData.Theme,
+			Categories: postData.Categories,
+			Content: models.Content{
+				Text:       postData.Content,
+				DateCreate: postData.DateCreate,
+				UserID:     userID,
+			},
+		}
+
+		post, err = app.DBModel.AddPost(post) // the response post with timestamp, postID etc
 		if err != nil {
-			log.Println("error adding post to db: ", err)
-			w.WriteHeader(http.StatusInternalServerError)
+			errorhandle.ServerError(app, w, r, "SubmitPost: error adding post to db:", err)
 			return
 		}
-		payload, _ := json.Marshal(post)
-		//not needed w.WriteHeader(http.StatusOK)
+
+		payload, err := json.Marshal(post)
+		if err != nil {
+			errorhandle.ServerError(app, w, r, "GetUserPosts: marshaling posts failed", err)
+			return
+		}
+		// not needed w.WriteHeader(http.StatusOK)
 		w.Write(payload)
 	})
 }
 
-func SubmitComment(appDB *sqlite.DBModel) http.Handler { // TODO
+func SubmitComment(app *application.Application) http.Handler { // TODO
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		userID, ok := r.Context().Value(CTX_USER).(string) // ok -> boolean true if userID string was found in the context
 		if !ok {
@@ -77,14 +92,13 @@ func SubmitComment(appDB *sqlite.DBModel) http.Handler { // TODO
 	})
 }
 
-func GetUserPosts(appDB *sqlite.DBModel) http.Handler {
+func GetUserPosts(app *application.Application) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		fmt.Println("get user posts")
 
-		userID, ok := r.Context().Value(CTX_USER).(string) // ok -> boolean true if userID string was found in the context
-		if !ok {
-			log.Println("error getting user id from request context")
-			w.WriteHeader(http.StatusInternalServerError)
+		userID, err := getUserIDFromRequest(r)
+		if err != nil {
+			errorhandle.ServerError(app, w, r, "GetUserPosts: getting userID from context failed", err)
 			return
 		}
 
@@ -92,19 +106,31 @@ func GetUserPosts(appDB *sqlite.DBModel) http.Handler {
 			AuthorID: userID,
 		}
 
-		posts, err := appDB.GetPosts(filter, userID, 10, 0)
+		posts, err := app.DBModel.GetPosts(filter, userID, 10, 0)
 		if err != nil {
-			w.WriteHeader(http.StatusInternalServerError)
+			errorhandle.ServerError(app, w, r, "GetUserPosts: getting posts from db failed", err)
 			return
 		}
 
 		payload, err := json.Marshal(posts)
 		if err != nil {
-			w.WriteHeader(http.StatusInternalServerError)
+			errorhandle.ServerError(app, w, r, "GetUserPosts: marshaling posts failed", err)
 			return
 		}
 
-		//not needed w.WriteHeader(http.StatusOK)
+		// not needed w.WriteHeader(http.StatusOK)
 		w.Write(payload)
 	})
+}
+
+func getUserIDFromRequest(r *http.Request) (string, error) {
+	sess, ok := r.Context().Value(CTX_USER).(*session.Session)
+	if !ok {
+		return "", errors.New("error getting session from request context")
+	}
+
+	if !sess.IsLoggedin() {
+		return "", errors.New("unauthorized session in request context")
+	}
+	return sess.User.ID, nil
 }

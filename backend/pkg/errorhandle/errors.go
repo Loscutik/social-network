@@ -11,16 +11,10 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
-// Opens a beautiful HTML 404 web page instead of the status 404 "Page not found"
-// func NotFound(app *application.Application, w http.ResponseWriter, r *http.Request) {
-// 	app.ErrLog.Output(2, fmt.Sprintf("wrong path: %s", r.URL.Path))
-
-// 	w.WriteHeader(http.StatusNotFound) // Sets status code at 404
-// 	if err := view.ExecuteError(w, r, http.StatusNotFound); err != nil {
-// 		app.ErrLog.Output(2, fmt.Sprintf("Execute NotFound page failed: %v", err))
-// 		http.NotFound(w, r)
-// 	}
-// }
+func NotFound(app *application.Application, w http.ResponseWriter, r *http.Request) {
+	app.ErrLog.Output(2, fmt.Sprintf("wrong path: %s", r.URL.Path))
+	http.NotFound(w, r)
+}
 
 func ServerError(app *application.Application, w http.ResponseWriter, r *http.Request, message string, err error) {
 	app.ErrLog.Output(2, fmt.Sprintf("fail handling the page %s: %s. ERR: %v\nDebug Stack:  %s", r.URL.Path, message, err, debug.Stack()))
@@ -45,15 +39,12 @@ func MethodNotAllowed(app *application.Application, w http.ResponseWriter, r *ht
 	ClientError(app, w, r, http.StatusMethodNotAllowed, fmt.Sprintf("using the method %s to go to a page %s", r.Method, r.URL))
 }
 
-// func Forbidden(app *application.Application, w http.ResponseWriter, r *http.Request) {
-// 	app.ErrLog.Output(2, fmt.Sprintf("access was forbidden: %s", r.URL.Path))
+func Forbidden(app *application.Application, w http.ResponseWriter, r *http.Request) {
+	app.ErrLog.Output(2, fmt.Sprintf("access was forbidden: %s", r.URL.Path))
 
-// 	w.WriteHeader(http.StatusForbidden) // Sets status code at 403
-// 	if err := view.ExecuteError(w, r, http.StatusForbidden); err != nil {
-// 		app.ErrLog.Output(2, fmt.Sprintf("Execute Forbidden page failed: %v", err))
-// 		http.Error(w, fmt.Sprintf("ERROR: %s. ", http.StatusText(http.StatusForbidden)), http.StatusForbidden)
-// 	}
-// }
+	w.WriteHeader(http.StatusForbidden) // Sets status code at 403
+	w.Write([]byte("Forbiddent: Access denied"))
+}
 
 // WebSocketError sends to the front-end side websocket connection `conn` a message of  type 'ERROR'  with the Payload= `errmessage`. It also logs the `errmessage` and `err` to the app.ErrLog logger.
 func WebSocketError(app *application.Application, client *chat.Client, errmessage string, err error) {

@@ -4,9 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
-	"strconv"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
@@ -15,6 +15,7 @@ import (
 
 type viewVarsMap map[string]any
 
+/*
 // Home/Index page handler/controller
 func Index(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -41,7 +42,7 @@ func Index(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		posts, err := app.DBModel.GetPosts(0, 0, filter, userID)
+		posts, err := app.DBModel.GetPosts(filter, userID,0, 0)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "getting data from DB failed", err)
 			return
@@ -59,22 +60,29 @@ func Index(app *application.Application) http.HandlerFunc {
 		}
 	}
 }
+*/
 
 // IndexWs handles websocket requests from the main page. URL: /ws
 func IndexWs(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
 		currentConnection := &usersConnection{}
+		// var cookie *http.Cookie
 
-		currentConnection.session, err = session.Get(app, w, r)
+		currentConnection.session, _, err = session.Get(app, r)
 		if err != nil {
-			errorhandle.ServerError(app, w, r, "getting a session failed", err)
+			errorhandle.ServerError(app, w, r, "IndexWs: getting a session failed", err)
+			return
+		}
+
+		if !currentConnection.session.IsLoggedin() {
+			errorhandle.ServerError(app, w, r, "IndexWs: unexpected error", errors.New("unauthorized session in request context"))
 			return
 		}
 
 		app.Upgrader.CheckOrigin = func(r *http.Request) bool {
 			origin := r.Header.Get("Origin")
-			return origin == "http://www."+app.Server.Addr || origin == "http://"+app.Server.Addr || origin == "http://localhost:3000"
+			return origin == "http://localhost:8080"
 		}
 
 		conn, err := app.Upgrader.Upgrade(w, r, nil)
@@ -114,16 +122,6 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 	}
 }
 
-func checkAuthenticated(r *http.Request, viewVars *viewVarsMap) (sess *session.Session, userID int) {
-	userID = 0
-	sess = r.Context().Value(acl.SessionKey).(*session.Session)
-	(*viewVars)["Session"] = sess
-	if sess.IsLoggedin() {
-		userID = sess.User.ID
-	}
-	return
-}
-
 func getCategories(app *application.Application, viewVars *viewVarsMap) (allCategories []*models.Category, err error) {
 	allCategories, err = app.DBModel.GetCategories()
 	if err != nil {
@@ -133,23 +131,9 @@ func getCategories(app *application.Application, viewVars *viewVarsMap) (allCate
 	return
 }
 
-func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*models.Category, user *models.User) (filter *models.Filter, err error) {
+func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*models.Category, user *models.User) (filter models.Filter, err error) {
 	// get category filters
 	uQ := r.URL.Query()
-	var categoryID []int
-	if len(uQ[F_CATEGORIESID]) > 0 {
-		for _, c := range uQ[F_CATEGORIESID] {
-			id, err := strconv.Atoi(c)
-			if err != nil || id <= 0 {
-				return nil, fmt.Errorf("wrong category id in the filter request: '%s', err: %s", c, err)
-			}
-			categoryID = append(categoryID, id)
-		}
-	}
-
-	filter = &models.Filter{
-		CategoryID: categoryID,
-	}
 
 	// get author's filters
 	if user != nil {
