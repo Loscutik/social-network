@@ -6,6 +6,7 @@ import (
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/liker"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
@@ -23,35 +24,35 @@ type Response struct {
 	AmountOfReactions int `json:"reactionAmount"` // Likes or dislikes, corresponding on request
 }
 
-func replyReaction(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
+func replyReaction(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	reactionData, err := parse.PayloadToReaction(message.Payload)
 	if err != nil {
-		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid payload in reaction request: %s", message.Payload), err)
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload in reaction request: %s", message.Payload), err)
 	}
 
 	errmessage := reactionData.Validate()
 	if errmessage != "" {
-		return nil, badRequestHelper(app, currConnection, message, errmessage)
+		return nil, currConnection.BadRequestHelper(app, message, errmessage)
 	}
 
 	var react liker.Liker
 	switch reactionData.MessageType {
 	case models.POST:
-		react = liker.NewLikePost(currConnection.session.User, reactionData)
+		react = liker.NewLikePost(currConnection.Session.User, reactionData)
 	case models.COMMENT:
-		react = liker.NewLikePost(currConnection.session.User, reactionData)
+		react = liker.NewLikePost(currConnection.Session.User, reactionData)
 	default:
-		return nil, errHelper(app, currConnection, fmt.Sprintf("unexpected message type in reaction request %s", reactionData.MessageType), errors.New("unexpected message type"))
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("unexpected message type in reaction request %s", reactionData.MessageType), errors.New("unexpected message type"))
 	}
 
 	if err = liker.SetLike(app.DBModel, react, reactionData.Reaction); err != nil {
-		return nil, errHelper(app, currConnection, "DB error during reaction handling", err)
+		return nil, currConnection.ErrHelper(app, "DB error during reaction handling", err)
 	}
 
 	// get the new number of likes/dislikes
 	newReactions, err := react.GetLikesNumbers(app.DBModel)
 	if err != nil {
-		return nil, errHelper(app, currConnection, "get new reactions failed", err)
+		return nil, currConnection.ErrHelper(app, "get new reactions failed", err)
 	}
 
 	return newReactions, nil

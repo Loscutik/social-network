@@ -16,24 +16,24 @@ import (
 )
 
 // Process the register form
-func replyRegister(app *application.Application, w http.ResponseWriter, currConnection *usersConnection, message webmodel.WSMessage) error {
-	sessionStatus, err := currConnection.session.Tidy(app)
+func replyRegister(app *application.Application, w http.ResponseWriter, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) error {
+	sessionStatus, err := currConnection.Session.Tidy(app)
 	if err != nil {
-		return errHelper(app, currConnection, "invalid session status", err)
+		return currConnection.ErrHelper(app,  "invalid session status", err)
 	}
 	if sessionStatus == session.Loggedin {
-		// return badRequestHelper(app, currConnection, message, "register is forbidden: a user has already logged in")
-		return errHelper(app, currConnection, "register is forbidden", errors.New("a user has already logged in"))
+		// return currConnection.BadRequestHelper(app,  message, "register is forbidden: a user has already logged in")
+		return currConnection.ErrHelper(app,  "register is forbidden", errors.New("a user has already logged in"))
 	}
 
 	userCredentials, err := parse.PayloadToUserCredential(message.Payload)
 	if err != nil {
-		return errHelper(app, currConnection, fmt.Sprintf("Invalid payload for user credential '%s'", message.Payload), err)
+		return currConnection.ErrHelper(app,  fmt.Sprintf("Invalid payload for user credential '%s'", message.Payload), err)
 	}
 
 	errmessage := userCredentials.Validate()
 	if errmessage != "" {
-		return badRequestHelper(app, currConnection, message, errmessage)
+		return currConnection.BadRequestHelper(app,  message, errmessage)
 	}
 
 	user, err := saveUserToDB(app, currConnection, userCredentials, message)
@@ -43,7 +43,7 @@ func replyRegister(app *application.Application, w http.ResponseWriter, currConn
 
 	newSess, err := session.New(app, w, user)
 	if err != nil {
-		return errHelper(app, currConnection, "session creation failed", err)
+		return currConnection.ErrHelper(app,  "session creation failed", err)
 	}
 
 	err = sendReply(app, currConnection, message, newSess)
@@ -53,40 +53,18 @@ func replyRegister(app *application.Application, w http.ResponseWriter, currConn
 
 	app.InfoLog.Printf("User '%s'--'%s' signed up and logged in", user.Name, user.Email)
 
-	currConnection.session = newSess
+	currConnection.Session = newSess
 	return currConnection.renewClientForUser(app, newSess)
 
 }
 
-func CreateUser(u webmodel.UserCredentials) (*model.User, error) {
-	user := model.User{
-		Name:       u.Username,
-		Email:      u.Email,
-		DateCreate: time.Now(),
-		Gender:     u.Gender,
-		FirstName:  u.FirstName,
-		LastName:   u.LastName,
-	}
-	var err error
 
-	user.Password, err = bcrypt.GenerateFromPassword([]byte(u.Password), bcrypt.DefaultCost) // hash the password
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate crypto password: %w", err)
-	}
 
-	user.DateBirth, err = time.Parse(time.DateOnly, u.DateBirth) // date must by in the format  "2006-01-02"
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse the date of birth: %w", err)
-	}
-
-	return &user, nil
-}
-
-func saveUserToDB(app *application.Application, currConnection *usersConnection, userCredentials webmodel.UserCredentials, message webmodel.WSMessage) (*model.User, error) {
+func saveUserToDB(app *application.Application, currConnection *wsconnection.UsersConnection, userCredentials webmodel.UserCredentials, message webmodel.WSMessage) (*model.User, error) {
 	user, err := CreateUser(userCredentials)
 	if err != nil {
 		errmessage := fmt.Sprintf("failed to create a user: %v", err)
-		return nil, badRequestHelper(app, currConnection, message, errmessage)
+		return nil, currConnection.BadRequestHelper(app,  message, errmessage)
 	}
 
 	id, err := app.DBModel.AddUser(user)
@@ -94,12 +72,12 @@ func saveUserToDB(app *application.Application, currConnection *usersConnection,
 		switch err {
 		case model.ErrUniqueUserName:
 			errmessage := fmt.Sprintf("Username '%s' is already taken", user.Name)
-			return nil, badRequestHelper(app, currConnection, message, errmessage)
+			return nil, currConnection.BadRequestHelper(app,  message, errmessage)
 		case model.ErrUniqueUserEmail:
 			errmessage := fmt.Sprintf("Account with email' %s' already exists", user.Email)
-			return nil, badRequestHelper(app, currConnection, message, errmessage)
+			return nil, currConnection.BadRequestHelper(app,  message, errmessage)
 		default:
-			return nil, errHelper(app, currConnection, fmt.Sprintf("add a new user '%s' to DB failed", userCredentials.Username), err)
+			return nil, currConnection.ErrHelper(app,  fmt.Sprintf("add a new user '%s' to DB failed", userCredentials.Username), err)
 		}
 	}
 

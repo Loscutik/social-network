@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
@@ -23,10 +24,10 @@ func createPostsPreview(posts []*models.Post) {
 	}
 }
 
-func replyFullPostAndComments(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
+func ReplyFullPostAndComments(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	postId, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
 	}
 
 	post, err := getPost(app, currConnection, postId, message)

@@ -4,21 +4,22 @@ import (
 	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
 // Proccess the post creation
-func replyNewPost(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
+func ReplyNewPost(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	postData, err := parse.PayloadToPost(message.Payload)
 	if err != nil {
-		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
 	}
 
 	errmessage := postData.Validate()
 	if errmessage != "" {
-		return nil, badRequestHelper(app, currConnection, message, errmessage)
+		return nil, currConnection.BadRequestHelper(app, message, errmessage)
 	}
 
 	err = savePostToDB(app, currConnection, postData)
@@ -34,16 +35,16 @@ func replyNewPost(app *application.Application, currConnection *usersConnection,
 	return posts, nil
 }
 
-func savePostToDB(app *application.Application, currConnection *usersConnection, postData webmodel.Post) error {
+func savePostToDB(app *application.Application, currConnection *wsconnection.UsersConnection, postData webmodel.Post) error {
 	// dateCreate := postData.DateCreate //TODO get date from FrontEnd
 	post := createPostFromWebModelPost(postData)
-	post.Content.UserID = currConnection.session.User.ID
-	post.Content.UserName = currConnection.session.User.UserName
+	post.Content.UserID = currConnection.Session.User.ID
+	post.Content.UserName = currConnection.Session.User.UserName
 
 	var err error
 	post, err = app.DBModel.AddPost(post)
 	if err != nil {
-		return errHelper(app, currConnection, "insert a new post to DB failed", err)
+		return currConnection.ErrHelper(app, "insert a new post to DB failed", err)
 	}
 
 	app.InfoLog.Printf("Post is added to DB. id: '%s' categories: '%v' ", post.ID, postData.Categories)

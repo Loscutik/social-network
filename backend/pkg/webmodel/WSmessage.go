@@ -8,34 +8,23 @@ import (
 )
 
 const (
-	CurrentSession                = "currentSession"
-	ERROR                         = "ERROR"
-	RegisterRequest               = "registerRequest"
-	RegisterReply                 = "registerReply"
-	LoginRequest                  = "loginRequest"
-	LoginReply                    = "loginReply"
-	LogoutRequest                 = "logoutRequest"
-	LogoutReply                   = "logoutReply"
-	PostsPortionRequest           = "postsPortionRequest"
-	PostsPortionReply             = "postsPortionReply"
-	FullPostAndCommentsRequest    = "fullPostAndCommentsRequest"
-	FullPostAndCommentsReply      = "fullPostAndCommentsReply"
-	NewPostRequest                = "newPostRequest"
-	NewPostReply                  = "newPostReply"
-	NewCommentRequest             = "newCommentRequest"
-	NewCommentReply               = "newCommentReply"
-	OnlineUsers                   = "onlineUsers"
-	OpenChatRequest               = "openChatRequest"
-	OpenChatReply                 = "openChatReply"
-	SendMessageToOpendChatRequest = "sendMessageToOpendChatRequest"
-	SendMessageToOpendChatReply   = "sendMessageToOpendChatReply"
-	InputChatMessage              = "inputChatMessage"
-	CloseChatRequest              = "closeChatRequest"
-	CloseChatReply                = "closeChatReply"
-	ChatPortionRequest            = "chatPortionRequest"
-	ChatPortionReply              = "chatPortionReply"
-	NewOnlineUser                 = "newOnlineUser"
-	OfflineUser                   = "offlineUser"
+	CurrentSession         = "currentSession"
+	ERROR                  = "ERROR"
+	Register               = "register"
+	Login                  = "login"
+	Logout                 = "logout"
+	PostsPortion           = "postsPortion"
+	FullPostAndComments    = "fullPostAndComments"
+	NewPost                = "newPost"
+	NewComment             = "newComment"
+	OnlineUsers            = "onlineUsers"
+	OpenChat               = "openChat"
+	SendMessageToOpendChat = "sendMessageToOpendChat"
+	InputChatMessage       = "inputChatMessage"
+	CloseChat              = "closeChat"
+	ChatPortion            = "chatPortion"
+	NewOnlineUser          = "newOnlineUser"
+	OfflineUser            = "offlineUser"
 )
 
 var ErrWarning = errors.New("Warning")
@@ -57,13 +46,7 @@ func (m *WSMessage) IsAuthentification() bool {
 }
 
 func (m *WSMessage) CreateReplyToRequestMessage(result string, data any) (WSMessage, error) {
-	messageType, ok := strings.CutSuffix(m.Type, "Request")
-	if !ok {
-		return WSMessage{}, fmt.Errorf("bad request message type: %s", m.Type)
-	}
-	messageType += "Reply"
-
-	return CreateMessage(messageType, result, data)
+	return CreateMessage(m.Type, result, data)
 }
 
 func CreateMessage(messageType string, result string, data any) (WSMessage, error) {

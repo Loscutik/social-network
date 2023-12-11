@@ -1,4 +1,4 @@
-package controllers
+package wsrouter
 
 import (
 	"errors"
@@ -7,7 +7,10 @@ import (
 	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"github.com/gorilla/websocket"
 )
@@ -33,10 +36,10 @@ var NewLine = []byte("\n")
 // The application runs readPump in a per-connection goroutine. The application
 // ensures that there is at most one reader on a connection by executing all
 // reads from this goroutine.
-func (uc *usersConnection) ReadPump(app *application.Application, w http.ResponseWriter) {
+func ReadPump(app *application.Application, uc *wsconnection.UsersConnection, w http.ResponseWriter) {
 	defer func() {
 		// (online changes)app.Hub.UnRegisterFromHub(uc.Client)
-		err := uc.deleteClientAndSendUserOffline(app, uc.Client)
+		err := controllers.DeleteClientAndSendUserOffline(app, uc, uc.Client)
 		if err != nil {
 			app.ErrLog.Printf("ReadPump: error client delete: %v", err)
 		}
@@ -72,7 +75,6 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 			// 		break
 			// 	}
 			// }
-
 		} else {
 			replier, ok := repliers[message.Type]
 			if !ok {
@@ -94,7 +96,7 @@ func (uc *usersConnection) ReadPump(app *application.Application, w http.Respons
 // A goroutine running writePump is started for each connection. The
 // application ensures that there is at most one writer to a connection by
 // executing all writes from this goroutine.
-func (uc *usersConnection) WritePump(app *application.Application) {
+func WritePump(app *application.Application, uc *wsconnection.UsersConnection) {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
@@ -151,7 +153,7 @@ func writeMessage(app *application.Application, w io.WriteCloser, message []byte
 	if err != nil {
 		return err
 	}
-	app.InfoLog.Printf("Websocket: send message: '%s' to client %s", shortMessage(message), currentClient)
+	app.InfoLog.Printf("Websocket: send message: '%s' to client %s", helpers.ShortMessage(message), currentClient)
 	_, err = w.Write(NewLine)
 	if err != nil {
 		return err

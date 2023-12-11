@@ -6,21 +6,22 @@ import (
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
-func replyOpenPrivateChat(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
+func ReplyOpenPrivateChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	recepientID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, errHelper(app, currConnection, fmt.Sprintf("Can't open a chat: can't parse userID '%s'", message.Payload), err)
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Can't open a chat: can't parse userID '%s'", message.Payload), err)
 	}
 
 	// check if the user is still online
 	recepientClient, ok := app.Hub.GetUsersClient(recepientID)
 	if !ok {
-		return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("user with id %s is offline", recepientID))
+		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("user with id %s is offline", recepientID))
 	}
 
 	chat, err := getPrivateChat(app, currConnection, recepientClient.User.ID, message)
@@ -35,33 +36,28 @@ func replyOpenPrivateChat(app *application.Application, currConnection *usersCon
 	return createPrivateChatForReply(chat, currConnection.Client.OpenedChatWith.UserClient.User), nil
 }
 
-func replyCloseChat(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
-	err := checkLoggedStatus(app, currConnection, message)
-	if err != nil {
-		return nil, err
-	}
-
+func ReplyCloseChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	app.InfoLog.Printf("Chat with '%s' is closed.", currConnection.Client.OpenedChatWith.UserClient.User.UserName)
 	setClientOpenedChatWith(currConnection, "", "", nil)
 
 	return nil, nil
 }
 
-func setClientOpenedChatWith(currConnection *usersConnection, chatID, chatName string, recepientClient *chat.Client) {
+func setClientOpenedChatWith(currConnection *wsconnection.UsersConnection, chatID, chatName string, recepientClient *chat.Client) {
 	currConnection.Client.OpenedChatWith.ChatID = chatID
 	currConnection.Client.OpenedChatWith.ChatName = chatName
 	currConnection.Client.OpenedChatWith.UserClient = recepientClient
 }
 
-func replySendMessageToOpenedChat(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
+func ReplySendMessageToOpenedChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	chatMessage, err := parse.PayloadToChatMessage(message.Payload)
 	if err != nil {
-		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid payload for a chat message: '%s'", message.Payload), err)
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for a chat message: '%s'", message.Payload), err)
 	}
 
 	errmessage := chatMessage.Validate()
 	if errmessage != "" {
-		return nil, badRequestHelper(app, currConnection, message, errmessage)
+		return nil, currConnection.BadRequestHelper(app, message, errmessage)
 	}
 
 	// check if the user is still online, if the user is still online but reconnected, get his new client connection
@@ -69,13 +65,13 @@ func replySendMessageToOpenedChat(app *application.Application, currConnection *
 		var ok bool
 		currConnection.Client.OpenedChatWith.UserClient, ok = app.Hub.GetUsersClient(currConnection.Client.OpenedChatWith.UserClient.User.ID)
 		if !ok {
-			return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("user with id %s is offline", currConnection.Client.OpenedChatWith.UserClient.User.ID))
+			return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("user with id %s is offline", currConnection.Client.OpenedChatWith.UserClient.User.ID))
 		}
 	}
 
-	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.OpenedChatWith.ChatID, currConnection.session.User.ID, chatMessage.Content, nil, chatMessage.DateCreate)
+	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.OpenedChatWith.ChatID, currConnection.Session.User.ID, chatMessage.Content, nil, chatMessage.DateCreate)
 	if err != nil {
-		return nil, errHelper(app, currConnection, fmt.Sprintf("save chat message in DB failed: '%s'", chatMessage.Content), err)
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("save chat message in DB failed: '%s'", chatMessage.Content), err)
 	}
 
 	err = sendMessageToRecipient(app, currConnection, chatMessage)
@@ -90,10 +86,10 @@ func replySendMessageToOpenedChat(app *application.Application, currConnection *
 	return "delivered", nil
 }
 
-func replyChatPortion(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
+func ReplyChatPortion(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	offset, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
-		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
 	chat := models.Chat{
@@ -104,7 +100,7 @@ func replyChatPortion(app *application.Application, currConnection *usersConnect
 
 	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(currConnection.Client.OpenedChatWith.ChatID, CHAT_MESSAGES_PORTION, offset)
 	if err != nil {
-		return nil, errHelper(app, currConnection, "get the next portion of chat messages from DB failed", err)
+		return nil, currConnection.ErrHelper(app, "get the next portion of chat messages from DB failed", err)
 	}
 
 	app.InfoLog.Printf("Send the next portion of messages to chat '%s-%s'.", currConnection.Client.OpenedChatWith.UserClient.User.UserName, currConnection.Client.User.UserName)
@@ -117,18 +113,18 @@ search for chat between 2 users in DB. If the chat is not found, creates and sav
 Returns the chat with maximum CHAT_MESSAGES_PORTION (10) last messages from DB.
 Used in replyOpenChat function
 */
-func getPrivateChat(app *application.Application, currConnection *usersConnection, userIDChatWith string, message webmodel.WSMessage) (models.Chat, error) {
+func getPrivateChat(app *application.Application, currConnection *wsconnection.UsersConnection, userIDChatWith string, message webmodel.WSMessage) (models.Chat, error) {
 	chat, err := app.DBModel.GetPrivateChat(currConnection.Client.User.ID, userIDChatWith)
 	if errors.Is(err, models.ErrNoRecords) {
 		return createChat(app, currConnection, userIDChatWith)
 	}
 	if err != nil {
-		return models.Chat{}, errHelper(app, currConnection, "get the chat id from DB failed", err)
+		return models.Chat{}, currConnection.ErrHelper(app, "get the chat id from DB failed", err)
 	}
 
 	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(chat.ID, CHAT_MESSAGES_PORTION, 0)
 	if err != nil {
-		return chat, errHelper(app, currConnection, "get the chat messages from DB failed", err)
+		return chat, currConnection.ErrHelper(app, "get the chat messages from DB failed", err)
 	}
 
 	return chat, nil
@@ -138,10 +134,10 @@ func getPrivateChat(app *application.Application, currConnection *usersConnectio
 creates and saves in DB a new chat.
 Used in getPrivateChat function
 */
-func createChat(app *application.Application, currConnection *usersConnection, userIDChatWith string) (models.Chat, error) {
+func createChat(app *application.Application, currConnection *wsconnection.UsersConnection, userIDChatWith string) (models.Chat, error) {
 	chat, err := app.DBModel.CreatePrivateChat(currConnection.Client.User.ID, userIDChatWith)
 	if err != nil {
-		return chat, errHelper(app, currConnection, "creating a chat failed", err)
+		return chat, currConnection.ErrHelper(app, "creating a chat failed", err)
 	}
 
 	app.InfoLog.Printf("chat created with id %s", chat.ID)
@@ -152,11 +148,11 @@ func createChat(app *application.Application, currConnection *usersConnection, u
 sends a chat message to the user stored in OpenedChatWith
 used in replySendMessageToOpendChat
 */
-func sendMessageToRecipient(app *application.Application, currConnection *usersConnection, chatMessage webmodel.ChatMessage) error {
-	recipientConnection := &usersConnection{Client: currConnection.Client.OpenedChatWith.UserClient}
+func sendMessageToRecipient(app *application.Application, currConnection *wsconnection.UsersConnection, chatMessage webmodel.ChatMessage) error {
+	recipientConnection := &wsconnection.UsersConnection{Client: currConnection.Client.OpenedChatWith.UserClient}
 	chatMessage.UserID = currConnection.Client.User.ID
 	chatMessage.UserName = currConnection.Client.User.UserName
-	return sendSuccessMessage(app, recipientConnection, webmodel.InputChatMessage, chatMessage)
+	return recipientConnection.SendSuccessMessage(app, webmodel.InputChatMessage, chatMessage)
 }
 
 func createPrivateChatForReply(chat models.Chat, recipientUser *models.User) webmodel.PrivatChat {

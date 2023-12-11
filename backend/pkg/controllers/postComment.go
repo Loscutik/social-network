@@ -4,23 +4,24 @@ import (
 	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
 // proccess the comment creation: adds the commnet to DB and replyes with the full post
-func replyNewComment(app *application.Application, currConnection *usersConnection, message webmodel.WSMessage) (any, error) {
+func ReplyNewComment(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	comment, err := parse.PayloadToComment(message.Payload)
 	if err != nil {
-		return nil, errHelper(app, currConnection, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
 	}
 
 	errmessage := comment.Validate()
 	if errmessage != "" {
-		return nil, badRequestHelper(app, currConnection, message, errmessage)
+		return nil, currConnection.BadRequestHelper(app, message, errmessage)
 	}
 
-	err = saveCommentToDB(app, currConnection, comment, currConnection.session.User.ID)
+	err = saveCommentToDB(app, currConnection, comment, currConnection.Session.User.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -33,12 +34,12 @@ func replyNewComment(app *application.Application, currConnection *usersConnecti
 	return post, nil
 }
 
-func saveCommentToDB(app *application.Application, currConnection *usersConnection, comment webmodel.Comment, authorID string) error {
-	//dateCreate := comment.DateCreate //TODO get date from frontEnd
+func saveCommentToDB(app *application.Application, currConnection *wsconnection.UsersConnection, comment webmodel.Comment, authorID string) error {
+	// dateCreate := comment.DateCreate //TODO get date from frontEnd
 
 	id, err := app.DBModel.AddComment(comment.PostID, comment.Content, nil, authorID)
 	if err != nil {
-		return errHelper(app, currConnection, "insert a new comment to DB failed", err)
+		return currConnection.ErrHelper(app, "insert a new comment to DB failed", err)
 	}
 
 	app.InfoLog.Printf("A comment is added to DB. id: '%s'", id)
