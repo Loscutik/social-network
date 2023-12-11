@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )

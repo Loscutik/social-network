@@ -4,13 +4,11 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 
 	"github.com/gorilla/websocket"
@@ -90,13 +88,13 @@ gets a post from DB by its ID
 func getPost(app *application.Application, currConnection *usersConnection, postId string, message webmodel.WSMessage) (*models.Post, error) {
 	post, err := app.DBModel.GetPostByID(postId, currConnection.session.User.ID)
 	if errors.Is(err, models.ErrNoRecords) {
-		return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("cannot find a post with id '%d'", postId))
+		return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("cannot find a post with id '%s'", postId))
 	}
 	if err != nil {
 		return nil, errHelper(app, currConnection, "get post from DB failed", err)
 	}
 	if post == nil {
-		return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("cannot find a post with id '%d'", postId))
+		return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("cannot find a post with id '%s'", postId))
 	}
 
 	return post, nil
@@ -141,28 +139,4 @@ func shortMessage(message []byte) []byte {
 		return append(shortMessage, []byte("...")...)
 	}
 	return message
-}
-
-func createUser(u webmodel.UserCredentials) (*models.User, error) {
-	user := models.User{
-		UserName:   u.Username,
-		Email:      u.Email,
-		DateCreate: time.Now(),
-		Gender:     u.Gender,
-		FirstName:  u.FirstName,
-		LastName:   u.LastName,
-	}
-	var err error
-
-	user.Password, err = helpers.HashPassword(u.Password) // hash the password
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate crypto password: %w", err)
-	}
-
-	user.DateBirth, err = time.Parse(time.DateOnly, u.DateBirth) // date must by in the format  "2006-01-02"
-	if err != nil {
-		return nil, fmt.Errorf("failed to parse the date of birth: %w", err)
-	}
-
-	return &user, nil
 }

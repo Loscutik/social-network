@@ -4,13 +4,13 @@ import (
 	"testing"
 	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
 func TestCreateUser(t *testing.T) {
 	userExpected := models.User{
-		UserName:       "usserAdd",
+		UserName:   "usserAdd",
 		Email:      "emailtAdd@email",
 		DateCreate: time.Now(),
 		DateBirth:  time.Date(2002, time.March, 3, 0, 0, 0, 0, time.UTC),
@@ -20,14 +20,14 @@ func TestCreateUser(t *testing.T) {
 	}
 
 	uc := webmodel.UserCredentials{
-		Username:  "usserAdd",
-		Email:     "emailtAdd@email",
-		DateBirth: "2002-03-03",
-		Gender:    "He",
-		FirstName: "John",
-		LastName:  "second",
+		UserName:    "usserAdd",
+		Email:       "emailtAdd@email",
+		DateOfBirth: "2002-03-03",
+		Gender:      "He",
+		FirstName:   "John",
+		LastName:    "second",
 	}
-	user, err := createUser(uc)
+	user, err := CreateUser(uc)
 	if err != nil {
 		t.Fatalf("err is %s\n", err)
 	}

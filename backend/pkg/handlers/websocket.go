@@ -8,7 +8,7 @@ import (
 
 	"github.com/gorilla/websocket"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
 var upgrader = websocket.Upgrader{
@@ -16,12 +16,12 @@ var upgrader = websocket.Upgrader{
 	WriteBufferSize: 1024,
 }
 
-var connectedClients = make(map[string]*websocket.Conn) //list of active clients
+var connectedClients = make(map[string]*websocket.Conn) // list of active clients
 
 func WebsocketConnectionHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Retrieve user information (userID) from the request context (this is given to the req context in the middleware)
-		userID, ok := r.Context().Value("userID").(string) //ok -> boolean true if userID string was found in the context
+		userID, ok := r.Context().Value("userID").(string) // ok -> boolean true if userID string was found in the context
 		if !ok {
 			log.Println("Error getting userID from context (check middleware)")
 			w.Header().Add("Access-Control-Allow-Origin", "*")
@@ -29,7 +29,7 @@ func WebsocketConnectionHandler() http.Handler {
 			return
 		}
 
-		//upgrade web connection to use websocket
+		// upgrade web connection to use websocket
 		connection, err := upgrader.Upgrade(w, r, nil)
 		if err != nil {
 			log.Println(err)
@@ -41,7 +41,7 @@ func WebsocketConnectionHandler() http.Handler {
 		connectedClients[userID] = connection
 
 		for {
-			messageType, payload, err := connection.ReadMessage() //read message
+			messageType, payload, err := connection.ReadMessage() // read message
 			if err != nil {
 				log.Println(err)
 				delete(connectedClients, userID)
@@ -90,9 +90,9 @@ func handleChatMessage(conn *websocket.Conn, msg models.Message) {
 }
 
 func handleLoginAction(conn *websocket.Conn, msg models.Message) {
-	//once user has logged in, add user to connectedClients map
+	// once user has logged in, add user to connectedClients map
 }
 
 func handleLogoutAction(conn *websocket.Conn, msg models.Message) {
-	//remove user from connectedClients map when they clicked log out
+	// remove user from connectedClients map when they clicked log out
 }

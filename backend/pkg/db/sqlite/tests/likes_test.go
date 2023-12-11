@@ -1,4 +1,4 @@
-package sqlite
+package tests
 
 import (
 	"errors"
@@ -6,24 +6,26 @@ import (
 	"reflect"
 	"testing"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
 )
 
 func TestLikes(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
 
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("--insert 2,5 - true --")
 	id, err := f.InsertPostLike("2", "5", true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = f.printLikes("posts_likes")
+	err = printLikes(f,"posts_likes")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,7 +35,7 @@ func TestLikes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = f.printLikes("posts_likes")
+	err = printLikes(f,"posts_likes")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,20 +45,20 @@ func TestLikes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = f.printLikes("posts_likes")
+	err = printLikes(f,"posts_likes")
 	if err != nil {
 		t.Fatal(err)
 	}
 }
 
 func TestGetLikes(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
 
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("--get likes for post 3 userReaction for user 2--")
 	expResLD := []int{1, 1}
@@ -107,7 +109,7 @@ func TestGetLikes(t *testing.T) {
 	fmt.Printf("id= %d, like=%v\n", id, like)
 }
 
-func (f *DBModel) printLikes(table string) error {
+func printLikes(f queries.DBModel, table string) error {
 	q := `SELECT * FROM ` + table
 
 	rows, err := f.DB.Query(q, table)

@@ -1,4 +1,4 @@
-package sqlite
+package tests
 
 import (
 	"errors"
@@ -10,13 +10,14 @@ import (
 	"github.com/mattn/go-sqlite3"
 	"golang.org/x/crypto/bcrypt"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
 const (
-	T_DBPath          = "../testDB.db"
-	T_MigratePathTest = "../migrations/sqlite"
-	T_MigrateTestDB   = "../migrations/testDB"
+	T_DBPath          = "../../testDB.db"
+	T_MigratePathTest = "../../migrations/sqlite"
+	T_MigrateTestDB   = "../../migrations/testDB"
 )
 
 func TestCreateDB(t *testing.T) {
@@ -25,7 +26,7 @@ func TestCreateDB(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	db, err := CreateDB(T_DBPath, T_MigratePathTest, T_MigrateTestDB, 1000)
+	db, err := sqlite.CreateDB(T_DBPath, T_MigratePathTest, T_MigrateTestDB, 1000)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +78,7 @@ func TestCreateDB(t *testing.T) {
 }
 
 func TestAuthenDB(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}

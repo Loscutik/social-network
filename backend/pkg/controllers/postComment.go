@@ -41,7 +41,7 @@ func saveCommentToDB(app *application.Application, currConnection *usersConnecti
 		return errHelper(app, currConnection, "insert a new comment to DB failed", err)
 	}
 
-	app.InfoLog.Printf("A comment is added to DB. id: '%d'", id)
+	app.InfoLog.Printf("A comment is added to DB. id: '%s'", id)
 	return nil
 }
 

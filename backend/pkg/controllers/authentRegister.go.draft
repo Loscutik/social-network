@@ -58,7 +58,7 @@ func replyRegister(app *application.Application, w http.ResponseWriter, currConn
 
 }
 
-func createUser(u webmodel.UserCredentials) (*model.User, error) {
+func CreateUser(u webmodel.UserCredentials) (*model.User, error) {
 	user := model.User{
 		Name:       u.Username,
 		Email:      u.Email,
@@ -83,7 +83,7 @@ func createUser(u webmodel.UserCredentials) (*model.User, error) {
 }
 
 func saveUserToDB(app *application.Application, currConnection *usersConnection, userCredentials webmodel.UserCredentials, message webmodel.WSMessage) (*model.User, error) {
-	user, err := createUser(userCredentials)
+	user, err := CreateUser(userCredentials)
 	if err != nil {
 		errmessage := fmt.Sprintf("failed to create a user: %v", err)
 		return nil, badRequestHelper(app, currConnection, message, errmessage)

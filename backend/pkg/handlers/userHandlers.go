@@ -7,9 +7,10 @@ import (
 	"net/http"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
@@ -19,19 +20,18 @@ func RegisterUser(app *application.Application) http.Handler {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
-		body := models.User{}
+		body := webmodel.UserCredentials{}
 		err := json.NewDecoder(r.Body).Decode(&body)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "RegisterUser: unmarshalling failed", err)
 			return
 		}
-		body.Password, err = helpers.HashPassword(body.Password)
+		user, err := controllers.CreateUser(body)
 		if err != nil {
-			errorhandle.ServerError(app, w, r, "RegisterUser: hashing password failed", err)
+			errorhandle.ServerError(app, w, r, "RegisterUser: creating user failed", err)
 			return
 		}
-
-		if err = app.DBModel.AddUser(&body); err != nil {
+		if err = app.DBModel.AddUser(user); err != nil {
 			if errors.Is(err, models.ErrUniqueUserName) {
 				app.InfoLog.Println("cannot add user to DB: UserName already exists.")
 
@@ -76,10 +76,10 @@ func LoginUser(app *application.Application) http.Handler {
 			return
 		}
 
-		user, err := app.DBModel.GetUserByNameOrEmail(body.Username)
+		user, err := app.DBModel.GetUserByNameOrEmail(body.UserName)
 		if err != nil {
 			if err == models.ErrNoRecords {
-				app.InfoLog.Printf("Login attemt failed: User '%s' doesn't exist in DB", body.Username)
+				app.InfoLog.Printf("Login attemt failed: User '%s' doesn't exist in DB", body.UserName)
 
 				w.WriteHeader(http.StatusUnauthorized)
 				payload, _ := json.Marshal(models.ErrorMessage{
@@ -127,7 +127,7 @@ func LogoutUser(app *application.Application) http.Handler {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
-//TODO what about ws connection, will it be closed when the logout button is clicked?
+		// TODO what about ws connection, will it be closed when the logout button is clicked?
 		cookie, err := r.Cookie("userLoggedIn")
 
 		if err == nil && cookie.Value != "" {

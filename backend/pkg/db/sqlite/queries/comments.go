@@ -1,13 +1,14 @@
-package sqlite
+package queries
 
 import (
 	"database/sql"
 	"errors"
 	"fmt"
 	"strings"
+	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/helpers"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
 const (
@@ -160,7 +161,7 @@ func (f *DBModel) AddComment(postID string, text string, images []string, author
 	}
 
 	// TODO may be get date from frontend - it could be more precise
-	dateCreate := helpers.GetCurrentTime()
+	dateCreate := time.Now()
 
 	q := `INSERT INTO comments (id, content, images, userID, dateCreate, postID) VALUES (?,?,?,?,?,?)`
 	_, err = f.DB.Exec(q, commentID, text, strOfImages, authorID, dateCreate, postID)

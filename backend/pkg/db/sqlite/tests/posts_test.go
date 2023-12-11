@@ -1,21 +1,23 @@
-package sqlite
+package tests
 
 import (
 	"errors"
 	"fmt"
 	"testing"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
 )
 
 func TestInsertAndDeletePost(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
 
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 	content := models.Content{
 		UserID: "1",
 		Text:   "it's content1",
@@ -81,17 +83,16 @@ func TestInsertAndDeletePost(t *testing.T) {
 		t.Fatalf("the post was not deleted successfully. Got the post from DB %v", p)
 	}
 }
-
 func TestGetPostsByCondition(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("------------check reaction of user id 3 --------------------")
-	posts, err := f.getPostsByCondition("", nil, "3", 30, 0)
+	posts, err := f.GetPostsByCondition("", nil, "3", 30, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +106,7 @@ func TestGetPostsByCondition(t *testing.T) {
 	}
 
 	fmt.Println("------------check reaction of user id 2 --------------------")
-	posts, err = f.getPostsByCondition("", nil, "2", 20, 0)
+	posts, err = f.GetPostsByCondition("", nil, "2", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -126,14 +127,14 @@ func TestGetPostsByCondition(t *testing.T) {
 }
 
 func BenchmarkGetPostsByCondition(b *testing.B) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		b.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
-	posts, err := f.getPostsByCondition("", nil, "3", 20, 0)
+	posts, err := f.GetPostsByCondition("", nil, "3", 20, 0)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -144,7 +145,7 @@ func BenchmarkGetPostsByCondition(b *testing.B) {
 		}
 	}
 
-	posts, err = f.getPostsByCondition("", nil, "2", 20, 0)
+	posts, err = f.GetPostsByCondition("", nil, "2", 20, 0)
 	if err != nil {
 		b.Fatal(err)
 	}
@@ -163,12 +164,12 @@ func BenchmarkGetPostsByCondition(b *testing.B) {
 }
 
 func TestGetPostsFilters(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("--get posts--")
 
@@ -243,12 +244,12 @@ func TestGetPostsFilters(t *testing.T) {
 }
 
 func TestGetPostsNumberPosts(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	filter := models.Filter{
 		AuthorID:      "",
@@ -310,12 +311,12 @@ func TestGetPostsNumberPosts(t *testing.T) {
 }
 
 func TestGetPostsLikedByUser(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("--get liked by user 1 --")
 	expRes := []string{"3", "2", "1"}
@@ -358,12 +359,12 @@ func TestGetPostsLikedByUser(t *testing.T) {
 }
 
 func TestGetPostByDI(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("--get post 1--")
 	expRes := "1"

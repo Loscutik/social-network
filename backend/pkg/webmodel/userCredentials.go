@@ -3,19 +3,20 @@ package webmodel
 import (
 	"net/mail"
 )
+
 // TODO: add unmarshalling (move them from datamethods.go)
 type UserCredentials struct {
-	Username  string `json:"username"`
-	Email     string `json:"email,omitempty"`
-	Password  string `json:"password,omitempty"`
-	DateBirth string `json:"dateBirth,omitempty"`
-	Gender    string `json:"gender,omitempty"`
-	FirstName string `json:"firstName,omitempty"`
-	LastName  string `json:"lastName,omitempty"`
+	UserName    string `json:"userName"`
+	Email       string `json:"email,omitempty"`
+	Password    string `json:"password,omitempty"`
+	DateOfBirth string `json:"dateOfBirth,omitempty"`
+	Gender      string `json:"gender,omitempty"`
+	FirstName   string `json:"firstName,omitempty"`
+	LastName    string `json:"lastName,omitempty"`
 }
 
 func (u *UserCredentials) Validate() string {
-	if isEmpty(u.Username) {
+	if isEmpty(u.UserName) {
 		return "username missing"
 	}
 	if isEmpty(u.Email) {
@@ -37,7 +38,7 @@ func (u *UserCredentials) Validate() string {
 	if isEmpty(u.Password) {
 		return "password missing"
 	}
-	if isEmpty(u.DateBirth) {
+	if isEmpty(u.DateOfBirth) {
 		return "dateBirth missing"
 	}
 	if isEmpty(u.Gender) {
@@ -54,7 +55,7 @@ func (u *UserCredentials) Validate() string {
 }
 
 type UserOnline struct {
-	ID              string    `json:"id"`
+	ID              string `json:"id"`
 	Name            string `json:"name"`
 	LastMessageDate string `json:"lastMessageDate"`
 }

@@ -3,7 +3,7 @@ package chat
 import (
 	"fmt"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"github.com/gorilla/websocket"
 )
 

@@ -6,7 +6,7 @@ import (
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
@@ -20,7 +20,7 @@ func replyOpenPrivateChat(app *application.Application, currConnection *usersCon
 	// check if the user is still online
 	recepientClient, ok := app.Hub.GetUsersClient(recepientID)
 	if !ok {
-		return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("user with id %d is offline", recepientID))
+		return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("user with id %s is offline", recepientID))
 	}
 
 	chat, err := getPrivateChat(app, currConnection, recepientClient.User.ID, message)
@@ -69,7 +69,7 @@ func replySendMessageToOpenedChat(app *application.Application, currConnection *
 		var ok bool
 		currConnection.Client.OpenedChatWith.UserClient, ok = app.Hub.GetUsersClient(currConnection.Client.OpenedChatWith.UserClient.User.ID)
 		if !ok {
-			return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("user with id %d is offline", currConnection.Client.OpenedChatWith.UserClient.User.ID))
+			return nil, badRequestHelper(app, currConnection, message, fmt.Sprintf("user with id %s is offline", currConnection.Client.OpenedChatWith.UserClient.User.ID))
 		}
 	}
 

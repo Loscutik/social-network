@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
 type LoginStatus byte
@@ -101,14 +101,14 @@ returns session which contains status of login and uses's data if it's logged in
 If it is left lrss than 30 sec to expiried time, it will refresh the session
 If an error occurs it will response to the client with error status and return the error
 */
-func Get(app *application.Application, r *http.Request) (*Session,  *http.Cookie, error) { 
+func Get(app *application.Application, r *http.Request) (*Session, *http.Cookie, error) {
 	session := &Session{Notloggedin, nil}
 	cookie, err := r.Cookie(SESSION_TOKEN)
 	if err != nil && err != http.ErrNoCookie {
-		return nil,nil, fmt.Errorf("getting cookie failed: '%s', url: '%s'", err, r.URL)
+		return nil, nil, fmt.Errorf("getting cookie failed: '%s', url: '%s'", err, r.URL)
 	}
 	if err == http.ErrNoCookie || cookie.Value == "" {
-		return session,createCookie("", time.Now()), nil // session status = notloggedin
+		return session, createCookie("", time.Now()), nil // session status = notloggedin
 	}
 
 	// there is a sessionToken
@@ -137,7 +137,7 @@ func Get(app *application.Application, r *http.Request) (*Session,  *http.Cookie
 
 	if session.timeToExpired() < TIME_BEFORE_AFTER_REFRESH {
 		// refresh the session
-		session, cookie, err = New(app,user)
+		session, cookie, err = New(app, user)
 		if err != nil {
 			return nil, nil, fmt.Errorf("session creating failed: %w", err)
 		}
@@ -159,14 +159,14 @@ func New(app *application.Application, user *models.User) (*Session, *http.Cooki
 	}
 
 	app.InfoLog.Printf("session tocken '%s' is added for the user ID '%s'", sessionID, user.ID)
-		
+
 	user.SessionUuid = sessionID
 	user.ExpirySession = expiresAt
 
-	return &Session{loginStatus: Loggedin, User: user},createCookie(sessionID, expiresAt), nil
+	return &Session{loginStatus: Loggedin, User: user}, createCookie(sessionID, expiresAt), nil
 }
 
-func createCookie (value string, expiresAt time.Time) *http.Cookie{
+func createCookie(value string, expiresAt time.Time) *http.Cookie {
 	return &http.Cookie{
 		Name:     "userLoggedIn",
 		Value:    value,

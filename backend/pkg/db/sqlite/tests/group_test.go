@@ -1,8 +1,8 @@
-package sqlite
+package tests
 
 /*
 func TestGetGroupMessagesByUsersIds(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10,7 +10,7 @@ func TestGetGroupMessagesByUsersIds(t *testing.T) {
 
 	var group *models.Group
 
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("------------get group 3 members--------------------")
 	groupChat, name, err := f.GetPrivateGroup("2", "3")
@@ -74,12 +74,12 @@ func TestGetGroupMessagesByUsersIds(t *testing.T) {
 }
 
 func TestGetLastMessageDateFromUserToRecipientt(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	date, err := f.GetLastMessageDateFromUserToRecipient("4", "8")
 	if err != nil {

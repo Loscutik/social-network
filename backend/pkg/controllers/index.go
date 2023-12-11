@@ -2,20 +2,19 @@ package controllers
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"github.com/gorilla/websocket"
 )
 
+/*
 type viewVarsMap map[string]any
 
-/*
 // Home/Index page handler/controller
 func Index(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -122,16 +121,17 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 	}
 }
 
-func getCategories(app *application.Application, viewVars *viewVarsMap) (allCategories []*models.Category, err error) {
-	allCategories, err = app.DBModel.GetCategories()
-	if err != nil {
-		return nil, fmt.Errorf("getting data (set of categories) from DB failed: %w", err)
+/*
+	func getCategories(app *application.Application, viewVars *viewVarsMap) (allCategories []*models.Category, err error) {
+		allCategories, err = app.DBModel.GetCategories()
+		if err != nil {
+			return nil, fmt.Errorf("getting data (set of categories) from DB failed: %w", err)
+		}
+		(*viewVars)["AllCategories"] = allCategories
+		return
 	}
-	(*viewVars)["AllCategories"] = allCategories
-	return
-}
-
-func getFilters(r *http.Request, viewVars *viewVarsMap, allCategories []*models.Category, user *models.User) (filter models.Filter, err error) {
+*/
+func getFilters(r *http.Request, user *models.User) (filter models.Filter, err error) {
 	// get category filters
 	uQ := r.URL.Query()
 

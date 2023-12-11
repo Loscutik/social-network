@@ -1,12 +1,12 @@
-package sqlite
+package queries
 
 import (
 	"database/sql"
 	"errors"
 	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/helpers"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
 const ConstFields = ` u.id, u.userName, u.email, u.dateCreate, u.dateBirth, u.gender, u.firstName, u.lastName `

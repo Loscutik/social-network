@@ -1,4 +1,4 @@
-package sqlite
+package tests
 
 import (
 	"fmt"
@@ -6,31 +6,33 @@ import (
 	"testing"
 	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
 	"golang.org/x/crypto/bcrypt"
 )
 
 func TestAddUserSession(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("--- add a session to the user 1 ---")
-	fmt.Println(f.AddUserSession("1",time.Now().Add(60*time.Second)))
+	fmt.Println(f.AddUserSession("1", time.Now().Add(60*time.Second)))
 	fmt.Println("--- add a session to the user 10(not existing) ---")
-	fmt.Println(f.AddUserSession("10",time.Now().Add(60*time.Second)))
+	fmt.Println(f.AddUserSession("10", time.Now().Add(60*time.Second)))
 }
 
 func TestDeleteUsersSession(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("--- delete the session ses1 ---")
 	fmt.Println("err: ", f.DeleteUsersSession("ses1"))
@@ -39,12 +41,12 @@ func TestDeleteUsersSession(t *testing.T) {
 }
 
 func TestInsertUser(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("--- insert a user -ussertest1-  ---")
 	user := models.User{
@@ -79,12 +81,12 @@ func TestInsertUser(t *testing.T) {
 }
 
 func TestGetUserByUUID(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("---GetUserBySession(2472691e-d35d-47e4-8ed5-48c46345be6d)---")
 	u, err := f.GetUserBySession("2472691e-d35d-47e4-8ed5-48c46345be6d")
@@ -96,12 +98,12 @@ func TestGetUserByUUID(t *testing.T) {
 }
 
 func TestGetUserByID(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("---id 2---")
 	u, err := f.GetUserByID("2")
@@ -113,12 +115,12 @@ func TestGetUserByID(t *testing.T) {
 }
 
 func TestGetUserByName(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("---name test1---")
 	u, err := f.GetUserByName("test1")
@@ -130,12 +132,12 @@ func TestGetUserByName(t *testing.T) {
 }
 
 func TestGetUserByEmail(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("---Email test1---")
 	u, err := f.GetUserByEmail("test1@forum")
@@ -147,12 +149,12 @@ func TestGetUserByEmail(t *testing.T) {
 }
 
 func TestGetUserByNameOrEmail(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("---Email test1---")
 	u, err := f.GetUserByNameOrEmail("test1@forum")
@@ -168,12 +170,12 @@ func TestGetUserByNameOrEmail(t *testing.T) {
 }
 
 // func TestGetFilteredUsersOrderedByMessageDate(t *testing.T) {
-// 	db, err := openDatabase(DBPath)
+// 	db, err := sqlite.OpenDatabase(DBPath)
 // 	if err != nil {
 // 		t.Fatal(err)
 // 	}
 // 	defer db.Close()
-// 	f := DBModel{db}
+// 	f := queries.DBModel{DB: db}
 
 // 	users := chat.MapID{1: nil, 2: nil, 3: nil, 4: nil, 5: nil, 6: nil, 7: nil, 8: nil, 9: nil, 10: nil}
 // 	// users :=  make(chat.MapID)

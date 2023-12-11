@@ -1,0 +1,25 @@
+INFO - App:  2023/12/10 17:13:02.234132 The chat Hub is created
+INFO - App:  2023/12/10 17:13:22.060830 The chat Hub is created
+INFO - App:  2023/12/11 14:11:27.630521 The chat Hub is created
+INFO - App:  2023/12/11 14:11:43.462760 GET /checkAuth
+INFO - App:  2023/12/11 14:11:43.462981 User is not logged in
+INFO - App:  2023/12/11 14:11:43.463004 session for user 'nil' is added to the context
+INFO - App:  2023/12/11 14:19:14.243111 The chat Hub is created
+INFO - App:  2023/12/11 14:20:33.178513 The chat Hub is created
+INFO - App:  2023/12/11 14:21:35.067040 The chat Hub is created
+INFO - App:  2023/12/11 14:26:02.596815 The chat Hub is created
+INFO - App:  2023/12/11 14:30:41.826301 The chat Hub is created
+INFO - App:  2023/12/11 14:31:38.625474 The chat Hub is created
+INFO - App:  2023/12/11 14:37:45.341192 The chat Hub is created
+INFO - App:  2023/12/11 14:38:34.982621 The chat Hub is created
+INFO - App:  2023/12/11 14:38:38.121565 session tocken 'c2202233-7043-4b61-9426-f750056d2087' is added for the user ID '64d5d128-02b8-4d73-9e3b-2cf417ea443b'
+INFO - App:  2023/12/11 14:38:38.766836 GET /checkAuth
+INFO - App:  2023/12/11 14:38:38.767275 session for user 'name: alena (id: 64d5d128-02b8-4d73-9e3b-2cf417ea443b)' is added to the context
+INFO - App:  2023/12/11 14:39:28.093915 GET /checkAuth
+INFO - App:  2023/12/11 14:39:28.095751 session for user 'name: alena (id: 64d5d128-02b8-4d73-9e3b-2cf417ea443b)' is added to the context
+INFO - App:  2023/12/11 14:39:42.689757 session tocken '08f3fa67-eaf4-4de9-9faf-5d55f3ab9b91' is added for the user ID '64d5d128-02b8-4d73-9e3b-2cf417ea443b'
+INFO - App:  2023/12/11 14:39:43.340905 GET /checkAuth
+INFO - App:  2023/12/11 14:39:43.341241 session for user 'name: alena (id: 64d5d128-02b8-4d73-9e3b-2cf417ea443b)' is added to the context
+INFO - App:  2023/12/11 14:39:58.652109 The chat Hub is created
+INFO - App:  2023/12/11 14:40:12.197732 POST /submitPost
+INFO - App:  2023/12/11 14:40:12.198271 session for user 'name: alena (id: 64d5d128-02b8-4d73-9e3b-2cf417ea443b)' is added to the context

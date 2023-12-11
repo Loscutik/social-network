@@ -1,4 +1,4 @@
-package sqlite
+package queries
 
 import (
 	"database/sql"
@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/helpers"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
 func (f *DBModel) CreatePrivatGroup(userID1, userID2 string) (*models.Group, error) {
@@ -159,6 +159,7 @@ func (f *DBModel) GetPrivateGroup(usrID1, usrID2 string) (string, string, error)
 	}
 	return groupID, groupName, nil
 }
+
 /*
 returns 'limit' messages of the group chat with the given 'id', skips 'offset' last messages
 */

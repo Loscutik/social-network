@@ -1,4 +1,4 @@
-package sqlite
+package tests
 
 import (
 	"fmt"
@@ -6,11 +6,13 @@ import (
 	"testing"
 	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
 )
 
 func TestGetChatMessagesByUsersIds(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,7 +20,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 
 	var chat models.Chat
 
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 	fmt.Println("--------------chat between 2 & 3 (no chat)------------------")
 	chat, err = f.GetPrivateChat("2", "3")
 	if err != models.ErrNoRecords {
@@ -35,7 +37,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 
 	fmt.Println("chat=", chat)
 	expRes := models.Chat{
-		ID: "1",
+		ID:   "1",
 		Type: 0,
 	}
 	if !reflect.DeepEqual(expRes, chat) {
@@ -124,7 +126,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 
 	fmt.Println("id=", chat)
 	expRes = models.Chat{
-		ID: "2",
+		ID:   "2",
 		Type: 0,
 	}
 	if !reflect.DeepEqual(expRes, chat) {
@@ -138,8 +140,8 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	}
 
 	expChat = models.Chat{
-		ID:       chat.ID,
-		Type:     0,
+		ID:   chat.ID,
+		Type: 0,
 	}
 	if !reflect.DeepEqual(expChat, chat) {
 		t.Fatalf("Expected %v, got %v", expChat, chat)
@@ -148,12 +150,12 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 }
 
 func TestGetLastMessageDateFromUserToRecipient(t *testing.T) {
-	db, err := openDatabase(T_DBPath)
+	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer db.Close()
-	f := DBModel{db}
+	f := queries.DBModel{DB: db}
 
 	fmt.Println("-------get last date of message from user 1 to user 2 -----------")
 	date, err := f.GetLastMessageDateFromUserToRecipient("1", "2")

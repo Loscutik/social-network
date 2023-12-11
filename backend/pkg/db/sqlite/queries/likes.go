@@ -1,10 +1,10 @@
-package sqlite
+package queries
 
 import (
 	"database/sql"
 	"errors"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
 const (

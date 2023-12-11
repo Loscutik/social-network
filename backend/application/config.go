@@ -6,7 +6,7 @@ import (
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/logger"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
 
 	"github.com/gorilla/websocket"
 )
@@ -16,7 +16,7 @@ type Application struct {
 	InfoLog *log.Logger
 	// View      *view.View
 	Hub      *chat.Hub
-	DBModel  *sqlite.DBModel
+	DBModel  *queries.DBModel
 	Upgrader websocket.Upgrader
 	Server   *http.Server
 }

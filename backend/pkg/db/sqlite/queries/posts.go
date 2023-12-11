@@ -1,4 +1,4 @@
-package sqlite
+package queries
 
 import (
 	"database/sql"
@@ -6,9 +6,10 @@ import (
 	"fmt"
 	"reflect"
 	"strings"
+	"time"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/helpers"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
 const (
@@ -51,7 +52,7 @@ func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 		return nil, err
 	}
 	// TODO may be get date from frontend - it could be more precise
-	dateCreate := helpers.GetCurrentTime()
+	dateCreate := time.Now()
 
 	q := `INSERT INTO posts (id, theme, content, images, category, userID, dateCreate, commentsQuantity) VALUES (?,?,?,?,?,?,?,?)`
 	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, joinedCats, post.Content.UserID, dateCreate, 0)
@@ -116,6 +117,7 @@ func getImagesArray(imagesStr sql.NullString) []string {
 	}
 	return nil
 }
+
 /*
 returns 'limit' messages of the chat with the given 'id', skips 'offset' last messages
 */
@@ -152,7 +154,7 @@ func (f *DBModel) GetPosts(filter models.Filter, userIDForReaction string, limit
 		}
 	}
 
-	return f.getPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
+	return f.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
 }
 
 /*
@@ -162,13 +164,13 @@ func (f *DBModel) GetPostsLikedByUser(userID string, limit, offset int) ([]*mode
 	condition := ` WHERE p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true) `
 	arguments := []any{userID}
 
-	return f.getPostsByCondition(condition, arguments, userID, limit, offset)
+	return f.GetPostsByCondition(condition, arguments, userID, limit, offset)
 }
 
 /*
 addes the condition to a query and run it. Returnes found posts
 */
-func (f *DBModel) getPostsByCondition(condition string, argumentsForCondition []any, userID string, limit, offset int) ([]*models.Post, error) {
+func (f *DBModel) GetPostsByCondition(condition string, argumentsForCondition []any, userID string, limit, offset int) ([]*models.Post, error) {
 	query := SelectPostsByConditionQuery + condition +
 		` GROUP BY p.id 
 		ORDER BY p.dateCreate DESC, p.id

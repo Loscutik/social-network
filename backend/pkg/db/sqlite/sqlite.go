@@ -2,11 +2,9 @@ package sqlite
 
 import (
 	"database/sql"
-	"errors"
 	"fmt"
-	"log"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database"
 	"github.com/golang-migrate/migrate/v4/database/sqlite3"
@@ -21,24 +19,19 @@ const (
 	MigrateTestDB = "pkg/db/migrations/testDB"
 )
 
-var DB *sql.DB // TODO move to DBModel
-type DBModel struct {
-	DB *sql.DB
-}
-
-func InitDB(test bool) (*DBModel, error) { // have go-migrate run all the up migrations
+func InitDB(test bool) (*queries.DBModel, error) { // have go-migrate run all the up migrations
 	var err error
 	if test {
 		return CreateTestDB()
 	}
 
-	DB, err := openDatabase(DBFileName)
+	DB, err := OpenDatabase(DBFileName)
 	if err != nil {
 		return nil, err
 	}
 
-	dbModel := &DBModel{DB: DB}
-	if err := dbModel.applyUpMigrations(MigratePath); err != nil { // this migrates all the way to the latest version
+	dbModel := &queries.DBModel{DB: DB}
+	if err := applyUpMigrations(dbModel.DB, MigratePath); err != nil { // this migrates all the way to the latest version
 		return nil, err
 	}
 	/* if err := applySpecificMigrations(0); err != nil && err != migrate.ErrNoChange { // this migrates either up or down from the current ver based on the number argument, <0 migrates down versions, >0 migrates up.
@@ -47,7 +40,7 @@ func InitDB(test bool) (*DBModel, error) { // have go-migrate run all the up mig
 	return dbModel, nil
 }
 
-func openDatabase(fileName string) (*sql.DB, error) {
+func OpenDatabase(fileName string) (*sql.DB, error) {
 	// init pull (not connection)
 	db, err := sql.Open("sqlite3", fmt.Sprintf("file:%s?_foreign_keys=on", fileName))
 	if err != nil {
@@ -63,16 +56,16 @@ func openDatabase(fileName string) (*sql.DB, error) {
 	return db, nil
 }
 
-func (db *DBModel) deleteTestDataFromDB() error {
-	return db.applyDownMigrations(MigrateTestDB)
+func deleteTestDataFromDB(db *sql.DB) error {
+	return applyDownMigrations(db, MigrateTestDB)
 }
 
-func (db *DBModel) dropDB() error {
-	return db.applyDownMigrations(MigratePath)
+func dropDB(db *sql.DB) error {
+	return applyDownMigrations(db, MigratePath)
 }
 
-func (db *DBModel) applyUpMigrations(path string) error {
-	driver, err := sqlite3.WithInstance(db.DB, &sqlite3.Config{})
+func applyUpMigrations(db *sql.DB, path string) error {
+	driver, err := sqlite3.WithInstance(db, &sqlite3.Config{})
 	if err != nil {
 		return fmt.Errorf("error opening driver: %v", err)
 	}
@@ -91,8 +84,8 @@ func (db *DBModel) applyUpMigrations(path string) error {
 }
 
 // TODO test it - possible file 1000_migrat is needed in migrations/sqlite
-func (db *DBModel) applyDownMigrations(path string) error {
-	driver, err := sqlite3.WithInstance(db.DB, &sqlite3.Config{})
+func applyDownMigrations(db *sql.DB, path string) error {
+	driver, err := sqlite3.WithInstance(db, &sqlite3.Config{})
 	if err != nil {
 		return fmt.Errorf("error opening driver: %v", err)
 	}
@@ -110,8 +103,8 @@ func (db *DBModel) applyDownMigrations(path string) error {
 	return nil
 }
 
-func (db *DBModel) applySpecificMigrations(amount int) error {
-	driver, err := sqlite3.WithInstance(db.DB, &sqlite3.Config{})
+func applySpecificMigrations(db *sql.DB, amount int) error {
+	driver, err := sqlite3.WithInstance(db, &sqlite3.Config{})
 	if err != nil {
 		return fmt.Errorf("error opening driver: %v", err)
 	}
@@ -141,7 +134,7 @@ func handleErrAndCloseDB(db *sql.DB, operation string, err error) error {
 /*
 fills in the DB with data from the given file
 */
-func (db *DBModel) FillInTestDB(path string, version int) error {
+func FillInTestDB(db *queries.DBModel, path string, version int) error {
 	driver, err := sqlite3.WithInstance(db.DB, &sqlite3.Config{})
 	if err != nil {
 		return fmt.Errorf("filling DB: error opening driver: %v", err)
@@ -165,105 +158,42 @@ func (db *DBModel) FillInTestDB(path string, version int) error {
 	return nil
 }
 
-func CreateDB(fileDB, createMigrationPath, dataMigrationPath string, dataVersion int) (*DBModel, error) {
+func CreateDB(fileDB, createMigrationPath, dataMigrationPath string, dataVersion int) (*queries.DBModel, error) {
 	var err error
-	DB, err := openDatabase(fileDB)
+	DB, err := OpenDatabase(fileDB)
 	if err != nil {
 		return nil, fmt.Errorf("open database %s failed: %v", fileDB, err)
 	}
 
-	dbModel := &DBModel{DB: DB}
-	if err := dbModel.applyUpMigrations(createMigrationPath); err != nil { // this migrates all the way to the latest version
+	dbModel := &queries.DBModel{DB: DB}
+	if err := applyUpMigrations(dbModel.DB, createMigrationPath); err != nil { // this migrates all the way to the latest version
 		return nil, fmt.Errorf("apply up migration from %v failed: %v", createMigrationPath, err)
 	}
 
-	err = dbModel.FillInTestDB(dataMigrationPath, dataVersion)
+	err = FillInTestDB(dbModel, dataMigrationPath, dataVersion)
 	return dbModel, err
 }
 
-func CreateTestDB() (*DBModel, error) {
-	DB, err := openDatabase(TestDB)
+func CreateTestDB() (*queries.DBModel, error) {
+	DB, err := OpenDatabase(TestDB)
 	if err != nil {
 		return nil, err
 	}
 
-	dbModel := &DBModel{DB: DB}
+	dbModel := &queries.DBModel{DB: DB}
 
-	ok := dbModel.checkExistingTable("schema_migrations")
+	ok := dbModel.CheckExistingTable("schema_migrations")
 	if ok {
-		migr, err := dbModel.getMigrationVersion()
+		migr, err := dbModel.GetMigrationVersion()
 		if err == nil && migr.Version > 1000 {
 			return dbModel, nil
 		}
 	}
 
-	if err := dbModel.applyUpMigrations(MigratePath); err != nil { // this migrates all the way to the latest version
+	if err := applyUpMigrations(dbModel.DB, MigratePath); err != nil { // this migrates all the way to the latest version
 		return nil, fmt.Errorf("apply up migration from %v failed: %v", MigratePath, err)
 	}
 
-	err = dbModel.FillInTestDB(MigrateTestDB, 1000)
+	err = FillInTestDB(dbModel, MigrateTestDB, 1000)
 	return dbModel, err
-}
-
-/*
-checks if the table exists in DB
-*/
-func (db *DBModel) checkExistingTable(tableName string) bool {
-	row := db.DB.QueryRow(`SELECT  name FROM sqlite_master WHERE type='table' AND name = ?`, tableName)
-
-	var tmp string
-	err := row.Scan(&tmp)
-
-	if err == sql.ErrNoRows {
-		return false
-	}
-	if err != nil {
-		log.Fatalf("sqlite failed to scan: %v", err)
-	}
-	return true
-}
-
-func (db *DBModel) getMigrationVersion() (models.Migration, error) {
-	row := db.DB.QueryRow(`SELECT * FROM schema_migrations`)
-
-	var migr models.Migration
-
-	err := row.Scan(&migr.Version, &migr.Dirty)
-	if err != nil {
-		log.Printf("sqlite failed to scan: %v", err)
-		return migr, err
-	}
-
-	return migr, nil
-}
-
-/*
-checks if the value exists in the table's field and returns the number of rows where the value was found
-*/
-func (db *DBModel) checkExisting(table, field, value string) error {
-	q := `SELECT ` + field + ` FROM ` + table + ` WHERE ` + field + ` = ?`
-	row := db.DB.QueryRow(q, value)
-	var tmp string
-	return row.Scan(&tmp)
-}
-
-/*
-checks the res and returns error=nil if only 1 row had been affected,
-in the other cases returns  ErrNoRecord (for 0 rows), or ErrTooManyRecords (for more than 1)
-*/
-func (db *DBModel) checkUnique(res sql.Result) error {
-	n, err := res.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if n == 1 {
-		return nil
-	}
-	if n == 0 {
-		return models.ErrNoRecords
-	}
-	if n > 1 {
-		return models.ErrTooManyRecords
-	}
-	return errors.New("negative number of rows")
 }
