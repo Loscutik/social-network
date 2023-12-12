@@ -1,5 +1,5 @@
 <template>
-    <button @click="openChat">Open Chat</button>
+    <button @click="openChat" class="fixed right-10 bottom-10">Open Chat</button>
   </template>
   
   <script>

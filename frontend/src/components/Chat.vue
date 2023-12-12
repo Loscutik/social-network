@@ -1,5 +1,5 @@
 <template>
-    <div>
+    <div class="fixed right-10 bottom-20">
       <!-- Your chat UI goes here -->
       <!-- Example: Input field and button for sending a chat message -->
       <input v-model="messageBody" placeholder="Type your message..." />

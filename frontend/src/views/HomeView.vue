@@ -6,8 +6,8 @@
   import { ref } from 'vue';
   import CreatePostBox from '../components/CreatePostBox.vue';
   import { getAllPosts } from '../jsModules/requests.js';
+  import LeftInfoBar from '../components/LeftInfoBar.vue';
   
-
   const posts = ref([])
   getAllPosts().then(result => {
     posts.value = result
@@ -20,11 +20,12 @@
   };
   const newPostText="New Post"
 </script>
-
 <template>
-  <Navbar></Navbar>
+  <div class="main flex flex-col">
+    <Navbar></Navbar>
 
-  <div id="mainPage" class="content-center bg-blue-100 flex flex-col">
+    <LeftInfoBar></LeftInfoBar>
+    <div id="homePage" class="content-center bg-blue-100 flex flex-col">
     
     <CreatePostBox :posts="posts" :new-post-text="newPostText"/>
 
@@ -34,7 +35,9 @@
     
     <ChatButton @open-chat="openChatWindow"/>
     <Chat v-if="isChatOpen"/>
+    </div>
   </div>
+  
 </template>
 
 <style scoped>

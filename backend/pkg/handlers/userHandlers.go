@@ -4,130 +4,135 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"log"
 	"net/http"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
-func RegisterUser(appDB *sqlite.DBModel) http.Handler {
+func RegisterUser(app *application.Application) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
-		body := models.User{}
+		body := webmodel.UserCredentials{}
 		err := json.NewDecoder(r.Body).Decode(&body)
-		fmt.Println(body)
 		if err != nil {
-			log.Println("error unmarshalling: ", err.Error())
-			w.WriteHeader(http.StatusInternalServerError)
+			errorhandle.ServerError(app, w, r, "RegisterUser: unmarshalling failed", err)
 			return
 		}
-		body.Password, err = helpers.HashPassword(body.Password)
+		user, err := controllers.CreateUser(body)
 		if err != nil {
-			log.Println("error hashing password: ", err.Error())
-			w.WriteHeader(http.StatusInternalServerError)
+			errorhandle.ServerError(app, w, r, "RegisterUser: creating user failed", err)
 			return
 		}
-
-		if err = appDB.AddUser(&body); err != nil {
-			log.Println("error adding user to database: ", err.Error())
+		if err = app.DBModel.AddUser(user); err != nil {
 			if errors.Is(err, models.ErrUniqueUserName) {
+				app.InfoLog.Println("cannot add user to DB: UserName already exists.")
+
 				payload, _ := json.Marshal(models.ErrorMessage{
 					Errors: "User already exists.",
 				})
+
 				w.WriteHeader(http.StatusBadRequest)
 				w.Write(payload)
 				return
 			}
 
 			if errors.Is(err, models.ErrUniqueUserEmail) {
+				app.InfoLog.Println("cannot add user to DB: Email already exists.")
+
 				payload, _ := json.Marshal(models.ErrorMessage{
-					Errors: "User with this already exists.",
+					Errors: "User with this email already exists.",
 				})
+
 				w.WriteHeader(http.StatusBadRequest)
 				w.Write(payload)
 				return
 			}
-			w.WriteHeader(http.StatusInternalServerError)
-			w.Write([]byte(err.Error()))
+
+			errorhandle.ServerError(app, w, r, "RegisterUser: adding user to DB failed", err)
 			return
 		}
+
 		w.WriteHeader(http.StatusOK) // if register was a success, then we send 200OK resp
 	})
 }
 
-func LoginUser(appDB *sqlite.DBModel) http.Handler {
+func LoginUser(app *application.Application) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
 
-		body := models.User{}
+		body := webmodel.UserCredentials{}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
-			log.Println("error unmarshalling: ", err.Error())
-			w.WriteHeader(http.StatusInternalServerError)
+			errorhandle.ServerError(app, w, r, "LoginUser: unmarshalling failed", err)
 			return
 		}
 
-		user, err := appDB.GetUserByNameOrEmail(body.UserName)
+		user, err := app.DBModel.GetUserByNameOrEmail(body.UserName)
 		if err != nil {
-			log.Printf("error getting user from DB: %v", err)
-			w.WriteHeader(http.StatusInternalServerError)
+			if err == models.ErrNoRecords {
+				app.InfoLog.Printf("Login attemt failed: User '%s' doesn't exist in DB", body.UserName)
+
+				w.WriteHeader(http.StatusUnauthorized)
+				payload, _ := json.Marshal(models.ErrorMessage{
+					Errors: "Invalid login",
+				})
+				w.Write(payload)
+				return
+			}
+			errorhandle.ServerError(app, w, r, "LoginUser: getting user from DB failed", err)
 			return
 		}
+
 		fmt.Println(user.Password, body.Password)
 		if !helpers.CompareHashToPassword(user.Password, body.Password) { // check password
-			log.Println("Invalid creds: ", err.Error())
+			app.InfoLog.Println("LoginUser: Invalid password")
+
 			w.WriteHeader(http.StatusUnauthorized)
 			payload, _ := json.Marshal(models.ErrorMessage{
-				Errors: "Invalid credentials.",
+				Errors: "Invalid password",
 			})
 			w.Write(payload)
 			return
 		}
 
-		session, err := appDB.AddUserSession(user.ID)
+		sess, cookie, err := session.New(app, user)
 		if err != nil {
-			log.Println("error adding session to db: ", err.Error())
-			w.WriteHeader(http.StatusInternalServerError)
+			errorhandle.ServerError(app, w, r, "LoginUser: session creation failed", err)
 			return
 		}
-		cookie := http.Cookie{
-			Name:     "userLoggedIn",
-			Value:    session.ID,
-			MaxAge:   3600,
-			Expires:  session.Expired,
-			Path:     "http://localhost:8080", // TODO: path of the frontend?
-			SameSite: http.SameSiteNoneMode,
-			Secure:   true,
-		}
+
 		payload, _ := json.Marshal(struct {
 			UserID    string
 			Username  string
 			SessionID string
-		}{user.ID, body.UserName, session.ID})
+		}{sess.User.ID, sess.User.UserName, sess.User.SessionUuid})
 
-		http.SetCookie(w, &cookie) // TODO: get it working without sending cookie in payload
+		http.SetCookie(w, cookie) // TODO: get it working without sending cookie in payload
 		// not needed w.WriteHeader(http.StatusOK)
 		w.Write(payload)
 	})
 }
 
-func LogoutUser(appDB *sqlite.DBModel) http.Handler {
+func LogoutUser(app *application.Application) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
-
+		// TODO what about ws connection, will it be closed when the logout button is clicked?
 		cookie, err := r.Cookie("userLoggedIn")
 
-		if err == nil {
-			if err := appDB.DeleteUsersSession(cookie.Value); err != nil {
-				log.Printf("Error deleting session: %v", err)
-				w.WriteHeader(http.StatusInternalServerError)
+		if err == nil && cookie.Value != "" {
+			if err := app.DBModel.DeleteUsersSession(cookie.Value); err != nil {
+				errorhandle.ServerError(app, w, r, "LogoutUser: deleting session failed", err)
 				return
 			}
 		}

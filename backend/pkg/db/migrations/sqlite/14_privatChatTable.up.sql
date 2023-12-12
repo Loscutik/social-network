@@ -3,7 +3,7 @@ CREATE TABLE  'chat_members' (
 	chatID TEXT NOT NULL,
 	userID TEXT NOT NULL,
 	UNIQUE (chatID, userID),
-	FOREIGN KEY (userID) REFERENCES users(id) 
+	FOREIGN KEY (userID) REFERENCES 'users'(id) 
 		ON DELETE CASCADE
 		ON UPDATE CASCADE
 );
@@ -13,7 +13,7 @@ CREATE TABLE  'chat_messages' (
 	images TEXT, 
 	chat_membersID INTEGER NOT NULL,
 	dateCreate TIMESTAMP NOT NULL,
-	FOREIGN KEY (chat_membersID) REFERENCES chat_members(id) 
+	FOREIGN KEY (chat_membersID) REFERENCES 'chat_members'(id) 
 		ON DELETE CASCADE
 		ON UPDATE CASCADE
 );

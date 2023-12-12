@@ -2,13 +2,22 @@ package handlers
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
 
 	"github.com/gorilla/websocket"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/routes/wsrouter"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
 var upgrader = websocket.Upgrader{
@@ -16,12 +25,12 @@ var upgrader = websocket.Upgrader{
 	WriteBufferSize: 1024,
 }
 
-var connectedClients = make(map[string]*websocket.Conn) //list of active clients
+var connectedClients = make(map[string]*websocket.Conn) // list of active clients
 
 func WebsocketConnectionHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Retrieve user information (userID) from the request context (this is given to the req context in the middleware)
-		userID, ok := r.Context().Value("userID").(string) //ok -> boolean true if userID string was found in the context
+		userID, ok := r.Context().Value("userID").(string) // ok -> boolean true if userID string was found in the context
 		if !ok {
 			log.Println("Error getting userID from context (check middleware)")
 			w.Header().Add("Access-Control-Allow-Origin", "*")
@@ -29,7 +38,7 @@ func WebsocketConnectionHandler() http.Handler {
 			return
 		}
 
-		//upgrade web connection to use websocket
+		// upgrade web connection to use websocket
 		connection, err := upgrader.Upgrade(w, r, nil)
 		if err != nil {
 			log.Println(err)
@@ -41,7 +50,7 @@ func WebsocketConnectionHandler() http.Handler {
 		connectedClients[userID] = connection
 
 		for {
-			messageType, payload, err := connection.ReadMessage() //read message
+			messageType, payload, err := connection.ReadMessage() // read message
 			if err != nil {
 				log.Println(err)
 				delete(connectedClients, userID)
@@ -90,9 +99,84 @@ func handleChatMessage(conn *websocket.Conn, msg models.Message) {
 }
 
 func handleLoginAction(conn *websocket.Conn, msg models.Message) {
-	//once user has logged in, add user to connectedClients map
+	// once user has logged in, add user to connectedClients map
 }
 
 func handleLogoutAction(conn *websocket.Conn, msg models.Message) {
-	//remove user from connectedClients map when they clicked log out
+	// remove user from connectedClients map when they clicked log out
+}
+
+// IndexWs handles websocket requests from the main page. URL: /ws
+func IndexWs(app *application.Application) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var err error
+		currentConnection := &wsconnection.UsersConnection{}
+		// var cookie *http.Cookie
+
+		currentConnection.Session, _, err = session.Get(app, r)
+		if err != nil {
+			errorhandle.ServerError(app, w, r, "IndexWs: getting a session failed", err)
+			return
+		}
+
+		if !currentConnection.Session.IsLoggedin() {
+			errorhandle.ServerError(app, w, r, "IndexWs: unexpected error", errors.New("unauthorized session in request context"))
+			return
+		}
+
+		app.Upgrader.CheckOrigin = func(r *http.Request) bool {
+			origin := r.Header.Get("Origin")
+			return origin == "http://localhost:8080"
+		}
+
+		conn, err := app.Upgrader.Upgrade(w, r, nil)
+		if err != nil {
+			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
+			return
+		}
+		app.InfoLog.Printf("connection %p to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
+		// the connection will be closed in WritePump or ReadPump functions
+
+		currentConnection.Client = chat.NewClient(app.Hub, currentConnection.Session.User, conn, nil, nil)
+		if currentConnection.Session.IsLoggedin() {
+			err = controllers.SendOnlineUsers(app, currentConnection)
+			if err != nil && !errors.Is(err, webmodel.ErrWarning) {
+				logErrorAndCloseConn(app, conn, "send online users list failed", err)
+				return
+			}
+		}
+		app.InfoLog.Printf("registered new client: %s", currentConnection.Client)
+
+		go wsrouter.WritePump(app, currentConnection)
+
+		err = sendSession(app, currentConnection)
+		if err != nil && !errors.Is(err, webmodel.ErrWarning) {
+			logErrorAndCloseConn(app, conn, "send session failed", err)
+			return
+		}
+
+		//(online changes)
+		if currentConnection.Session.IsLoggedin() {
+			err = controllers.SendOnlineUsers(app, currentConnection)
+			if err != nil && !errors.Is(err, webmodel.ErrWarning) {
+				logErrorAndCloseConn(app, conn, "send online users list failed", err)
+				return
+			}
+		}
+
+		go wsrouter.ReadPump(app, currentConnection, w)
+	}
+}
+
+func sendSession(app *application.Application, currConn *wsconnection.UsersConnection) error {
+	return currConn.SendSuccessMessage(app, webmodel.CurrentSession, currConn.Session)
+}
+
+func logErrorAndCloseConn(app *application.Application, conn *websocket.Conn, errMessage string, err error) {
+	app.ErrLog.Printf("%s: %v", errMessage, err)
+
+	err = conn.Close()
+	if err != nil {
+		app.ErrLog.Printf("error closing connection: %v", err)
+	}
 }

@@ -1,21 +1,8 @@
 package helpers
 
 import (
-	"log"
-	"time"
-
-	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 )
-
-func GenerateNewUUID() (string, error) {
-	uuid, err := uuid.NewRandom()
-	if err != nil {
-		log.Fatalf("failed to generate UUID for new user: %v", err)
-		return "", err
-	}
-	return uuid.String(), nil //convert 16 byte uuid into string
-}
 
 func HashPassword(password string) (string, error) {
 	bytes, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
@@ -27,8 +14,14 @@ func CompareHashToPassword(hashedPassword, password string) bool {
 	return err == nil
 }
 
-func GetCurrentTime() time.Time {
-	currentTime := time.Now()
-	//timeStr := currentTime.Format("02.01.2006") + " " + currentTime.Format("15:04:05")
-	return currentTime
+func ShortMessage(message []byte) []byte {
+	if len(message) > 100 {
+		shortMessage := make([]byte, 100)
+		copy(shortMessage, message[:97])
+		shortMessage[97] = '.'
+		shortMessage[98] = '.'
+		shortMessage[99] = '.'
+		return append(shortMessage, []byte("...")...)
+	}
+	return message
 }

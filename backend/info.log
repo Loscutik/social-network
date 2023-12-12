@@ -1,0 +1,122 @@
+INFO - App:  2023/12/10 17:13:02.234132 The chat Hub is created
+INFO - App:  2023/12/10 17:13:22.060830 The chat Hub is created
+INFO - App:  2023/12/11 14:11:27.630521 The chat Hub is created
+INFO - App:  2023/12/11 14:11:43.462760 GET /checkAuth
+INFO - App:  2023/12/11 14:11:43.462981 User is not logged in
+INFO - App:  2023/12/11 14:11:43.463004 session for user 'nil' is added to the context
+INFO - App:  2023/12/11 14:19:14.243111 The chat Hub is created
+INFO - App:  2023/12/11 14:20:33.178513 The chat Hub is created
+INFO - App:  2023/12/11 14:21:35.067040 The chat Hub is created
+INFO - App:  2023/12/11 14:26:02.596815 The chat Hub is created
+INFO - App:  2023/12/11 14:30:41.826301 The chat Hub is created
+INFO - App:  2023/12/11 14:31:38.625474 The chat Hub is created
+INFO - App:  2023/12/11 14:37:45.341192 The chat Hub is created
+INFO - App:  2023/12/11 14:38:34.982621 The chat Hub is created
+INFO - App:  2023/12/11 14:38:38.121565 session tocken 'c2202233-7043-4b61-9426-f750056d2087' is added for the user ID '64d5d128-02b8-4d73-9e3b-2cf417ea443b'
+INFO - App:  2023/12/11 14:38:38.766836 GET /checkAuth
+INFO - App:  2023/12/11 14:38:38.767275 session for user 'name: alena (id: 64d5d128-02b8-4d73-9e3b-2cf417ea443b)' is added to the context
+INFO - App:  2023/12/11 14:39:28.093915 GET /checkAuth
+INFO - App:  2023/12/11 14:39:28.095751 session for user 'name: alena (id: 64d5d128-02b8-4d73-9e3b-2cf417ea443b)' is added to the context
+INFO - App:  2023/12/11 14:39:42.689757 session tocken '08f3fa67-eaf4-4de9-9faf-5d55f3ab9b91' is added for the user ID '64d5d128-02b8-4d73-9e3b-2cf417ea443b'
+INFO - App:  2023/12/11 14:39:43.340905 GET /checkAuth
+INFO - App:  2023/12/11 14:39:43.341241 session for user 'name: alena (id: 64d5d128-02b8-4d73-9e3b-2cf417ea443b)' is added to the context
+INFO - App:  2023/12/11 14:39:58.652109 The chat Hub is created
+INFO - App:  2023/12/11 14:40:12.197732 POST /submitPost
+INFO - App:  2023/12/11 14:40:12.198271 session for user 'name: alena (id: 64d5d128-02b8-4d73-9e3b-2cf417ea443b)' is added to the context
+INFO - App:  2023/12/12 17:02:50.776991 The chat Hub is created
+INFO - App:  2023/12/12 17:04:09.878815 session tocken '3ea00c61-237f-45a2-9a15-067f85ec807f' is added for the user ID '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5'
+INFO - App:  2023/12/12 17:04:12.209708 GET /checkAuth
+INFO - App:  2023/12/12 17:04:12.210029 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:04:35.140934 GET /checkAuth
+INFO - App:  2023/12/12 17:04:35.141150 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:04:36.323392 GET /checkAuth
+INFO - App:  2023/12/12 17:04:36.323591 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:04:37.638774 GET /checkAuth
+INFO - App:  2023/12/12 17:04:37.638975 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:04:38.523726 GET /checkAuth
+INFO - App:  2023/12/12 17:04:38.523916 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:08:14.695084 GET /checkAuth
+INFO - App:  2023/12/12 17:08:14.695320 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:08:17.030857 GET /checkAuth
+INFO - App:  2023/12/12 17:08:17.031158 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:08:17.890488 GET /checkAuth
+INFO - App:  2023/12/12 17:08:17.890674 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:08:42.491241 GET /checkAuth
+INFO - App:  2023/12/12 17:08:42.491494 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:41:58.957291 GET /checkAuth
+INFO - App:  2023/12/12 17:41:58.957874 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:41:59.898769 GET /checkAuth
+INFO - App:  2023/12/12 17:41:59.898979 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:42:43.640991 GET /checkAuth
+INFO - App:  2023/12/12 17:42:43.641255 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:43:45.552198 GET /checkAuth
+INFO - App:  2023/12/12 17:43:45.552540 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:46:52.395639 GET /checkAuth
+INFO - App:  2023/12/12 17:46:52.395893 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:48:06.190712 GET /checkAuth
+INFO - App:  2023/12/12 17:48:06.190932 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:48:07.710900 GET /checkAuth
+INFO - App:  2023/12/12 17:48:07.711083 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:48:08.942394 GET /checkAuth
+INFO - App:  2023/12/12 17:48:08.942572 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:48:12.819290 GET /checkAuth
+INFO - App:  2023/12/12 17:48:12.819472 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:48:13.907286 GET /checkAuth
+INFO - App:  2023/12/12 17:48:13.907511 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:48:14.801815 GET /checkAuth
+INFO - App:  2023/12/12 17:48:14.802001 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:48:15.447294 GET /checkAuth
+INFO - App:  2023/12/12 17:48:15.447491 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:48:22.093800 GET /checkAuth
+INFO - App:  2023/12/12 17:48:22.094346 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:48:22.832124 GET /checkAuth
+INFO - App:  2023/12/12 17:48:22.832466 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:49:01.728351 GET /checkAuth
+INFO - App:  2023/12/12 17:49:01.730097 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:49:02.917989 GET /checkAuth
+INFO - App:  2023/12/12 17:49:02.918189 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 17:49:03.625430 GET /checkAuth
+INFO - App:  2023/12/12 17:49:03.625712 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 18:29:20.544614 GET /checkAuth
+INFO - App:  2023/12/12 18:29:20.547133 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 18:30:19.739830 GET /checkAuth
+INFO - App:  2023/12/12 18:30:19.740447 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 18:30:41.040572 GET /checkAuth
+INFO - App:  2023/12/12 18:30:41.041383 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 18:52:35.293181 GET /checkAuth
+INFO - App:  2023/12/12 18:52:35.296295 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 18:52:37.095285 GET /checkAuth
+INFO - App:  2023/12/12 18:52:37.095718 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 18:52:40.507668 GET /checkAuth
+INFO - App:  2023/12/12 18:52:40.508182 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 18:58:25.845191 GET /checkAuth
+INFO - App:  2023/12/12 18:58:25.846699 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 18:59:06.915349 GET /checkAuth
+INFO - App:  2023/12/12 18:59:06.915694 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:00:52.932317 GET /checkAuth
+INFO - App:  2023/12/12 19:00:52.932969 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:02:04.773827 GET /checkAuth
+INFO - App:  2023/12/12 19:02:04.774465 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:02:14.845529 GET /checkAuth
+INFO - App:  2023/12/12 19:02:14.845845 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:02:17.449356 GET /checkAuth
+INFO - App:  2023/12/12 19:02:17.449795 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:02:18.463260 GET /checkAuth
+INFO - App:  2023/12/12 19:02:18.463533 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:02:21.505711 GET /checkAuth
+INFO - App:  2023/12/12 19:02:21.506012 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:02:22.495427 GET /checkAuth
+INFO - App:  2023/12/12 19:02:22.495637 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:02:26.392672 GET /checkAuth
+INFO - App:  2023/12/12 19:02:26.392927 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:02:40.649484 GET /checkAuth
+INFO - App:  2023/12/12 19:02:40.649751 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:02:44.773069 GET /checkAuth
+INFO - App:  2023/12/12 19:02:44.773360 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:02:48.928692 session tocken '91cb9fa7-7a46-4bfd-a020-4df588ebacfb' is added for the user ID '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5'
+INFO - App:  2023/12/12 19:02:49.064991 GET /checkAuth
+INFO - App:  2023/12/12 19:02:49.065335 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:07:10.588168 GET /checkAuth
+INFO - App:  2023/12/12 19:07:10.588922 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/12 19:07:36.487473 GET /checkAuth
+INFO - App:  2023/12/12 19:07:36.487846 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context

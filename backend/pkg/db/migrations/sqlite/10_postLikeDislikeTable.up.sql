@@ -1,7 +1,7 @@
 CREATE TABLE 'posts_likes' (
 	id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-	userID INT NOT NULL,
-	messageID INT NOT NULL,
+	userID TEXT NOT NULL,
+	messageID TEXT NOT NULL,
 	like BOOL NOT NULL,
 	UNIQUE (userID, messageID),
 	FOREIGN KEY (userID) REFERENCES users(id) 
