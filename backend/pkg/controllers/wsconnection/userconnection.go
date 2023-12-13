@@ -62,5 +62,17 @@ func (uc *UsersConnection) SendSuccessMessage(app *application.Application, mess
 	return nil
 }
 
+func (uc *UsersConnection) SendMessageToOtherClient(app *application.Application, recipient *chat.Client, messageType string, data any) error {
+	message, err := webmodel.CreateMessage(messageType, "success", data)
+	if err != nil {
+		return uc.ErrCreateMessage(app, err)
+	}
 
+	wsMessage, err := json.Marshal(message)
+	if err != nil {
+		return uc.ErrMarshalJSON(app, err)
+	}
 
+	recipient.WriteMessage(wsMessage)
+	return nil
+}

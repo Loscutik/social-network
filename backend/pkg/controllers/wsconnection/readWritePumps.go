@@ -1,7 +1,6 @@
 package wsconnection
 
 import (
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -217,4 +216,3 @@ func SendOfflineUserToUsers(app *application.Application, currConnection *UsersC
 
 	return nil
 }
-
