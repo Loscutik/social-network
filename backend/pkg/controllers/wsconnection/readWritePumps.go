@@ -10,31 +10,33 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
-	
+
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"github.com/gorilla/websocket"
 )
-type replyDataCreator func(*application.Application, *UsersConnection, webmodel.WSMessage) (any, error)
+
+type Replier interface {
+	SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error
+}
 
 type (
-	replierAuthenticator func(*application.Application, http.ResponseWriter, *UsersConnection, webmodel.WSMessage) error
-	Replier              func(*application.Application, *UsersConnection, webmodel.WSMessage) error
+	FuncReplyCreator func(*application.Application, *UsersConnection, webmodel.WSMessage) (any, error)
+	FuncReplier      func(*application.Application, *UsersConnection, webmodel.WSMessage) error
 )
-var Repliers  map[string]Replier
-func SendReply(createReplyData replyDataCreator) Replier {
-	return func(app *application.Application, currConnection *UsersConnection, message webmodel.WSMessage) error {
-		err := currConnection.CheckLoggedStatus(app, message)
-		if err != nil {
-			return err
-		}
 
-		replyData, err := createReplyData(app, currConnection, message)
-		if err != nil {
-			return err
-		}
+var Repliers map[string]Replier
 
-		return currConnection.SendReply(app, message, replyData)
+func (fRC FuncReplyCreator) SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error {
+	replyData, err := fRC(app, currConnection, wsMessage)
+	if err != nil {
+		return err
 	}
+
+	return currConnection.SendReply(app, wsMessage, replyData)
+}
+
+func (fR FuncReplier) SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error {
+	return fR(app, currConnection, wsMessage)
 }
 
 const (
@@ -104,7 +106,7 @@ func (uc *UsersConnection) ReadPump(app *application.Application, w http.Respons
 				continue
 			}
 
-			err := replier(app, uc, message)
+			err := replier.SendReply(app, uc, message)
 			if err != nil && !errors.Is(err, webmodel.ErrWarning) {
 				break
 			}
