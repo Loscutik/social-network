@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -10,7 +9,6 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
-	
 )
 
 /*
@@ -42,7 +40,7 @@ func sendNewOnlineUserToClient(app *application.Application, currConnection *wsc
 		user.LastMessageDate = ""
 	}
 
-	err = SendMessageToOtherClient(app, currConnection, recipient, webmodel.NewOnlineUser, user)
+	err = currConnection.SendMessageToOtherClient(app, recipient, webmodel.NewOnlineUser, user)
 	if err != nil {
 		return err
 	}
@@ -79,4 +77,3 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 
 	return nil
 }
-

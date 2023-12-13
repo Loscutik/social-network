@@ -20,7 +20,6 @@ type Application struct {
 	DBModel  *queries.DBModel
 	Upgrader websocket.Upgrader
 	Server   *http.Server
-	WsRepliers map[string]replier
 }
 
 func New(dbModel *queries.DBModel, serverAddress string) *Application {

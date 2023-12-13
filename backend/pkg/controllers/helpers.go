@@ -57,7 +57,7 @@ func renewClientForUser(app *application.Application, uc *wsconnection.UsersConn
 	}
 	app.InfoLog.Printf("registered new client: %s", uc.Client)
 
-	err = DeleteClientAndSendUserOffline(app, uc, oldClient)
+	err = wsconnection.DeleteClientAndSendUserOffline(app, uc, oldClient) //TODO this func shouldn't be in wsconnection, but wsconnection uses it. consider this logic after creating broadcast in the hub after 
 	if err != nil {
 		return err
 	}

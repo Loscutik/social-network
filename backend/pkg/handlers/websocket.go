@@ -15,7 +15,6 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/routes/wsrouter"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
@@ -147,7 +146,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		}
 		app.InfoLog.Printf("registered new client: %s", currentConnection.Client)
 
-		go wsrouter.WritePump(app, currentConnection)
+		go currentConnection.WritePump(app)
 
 		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, webmodel.ErrWarning) {
@@ -164,7 +163,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			}
 		}
 
-		go wsrouter.ReadPump(app, currentConnection, w)
+		go currentConnection.ReadPump(app, w)
 	}
 }
 
