@@ -29,11 +29,11 @@ sends current user to the given client's user
 with the date of the last message sent from the current user to the client's user
 */
 func sendNewOnlineUserToClient(app *application.Application, currConnection *wsconnection.UsersConnection, recipient *chat.Client) error {
-	user := webmodel.UserOnline{ID: currConnection.Session.User.ID, Name: currConnection.Session.User.UserName}
+	user := webmodel.UserOnline{ID: currConnection.Session.User.ID, UserName: currConnection.Session.User.UserName}
 
-	date, err := app.DBModel.GetLastMessageDateFromUserToRecipient(currConnection.Session.User.ID, recipient.User.ID)
+	date, err := app.DBModel.GetLastMessageDateFromUserToRecipient(currConnection.Session.User.ID, recipient.UserID)
 	if err != nil && !errors.Is(err, models.ErrNoRecords) {
-		return currConnection.ErrHelper(app, fmt.Sprintf("failed get from DB the date of the last message from '%s' to '%s'", currConnection.Session.User, recipient.User), err)
+		return currConnection.ErrHelper(app, fmt.Sprintf("failed get from DB the date of the last message from '%s' to '%s'", currConnection.Session.User.UserName, recipient.UserName), err)
 	}
 	if err == nil {
 		user.LastMessageDate = date
@@ -82,10 +82,15 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 /*
 sends online status of the user (userOff) to the all online users.
 */
-func SendOfflineUserToUsers(app *application.Application, currConnection *wsconnection.UsersConnection, userOff *models.User) error {
+func SendOfflineUserToUsers(app *application.Application, currConnection *wsconnection.UsersConnection, userOffID, userOffUserName string) error {
 	onlineUsers := app.Hub.GetOnlineUsers()
 
 	var errs error
+	userOff := webmodel.UserRes{
+		ID:       userOffID,
+		UserName: userOffUserName,
+	}
+
 	for _, client := range onlineUsers {
 		err := sendMessageToOtherClient(app, currConnection, client, webmodel.OfflineUser, userOff)
 		if err != nil {

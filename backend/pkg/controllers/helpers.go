@@ -49,8 +49,8 @@ func getPosts(app *application.Application, currConnection *wsconnection.UsersCo
 
 func DeleteClientAndSendUserOffline(app *application.Application, uc *wsconnection.UsersConnection, client *chat.Client) error {
 	app.Hub.UnRegisterFromHub(client)
-	if client.User != nil {
-		return SendOfflineUserToUsers(app, uc, client.User)
+	if client.UserID != "" {
+		return SendOfflineUserToUsers(app, uc, client.UserID, client.UserName)
 	}
 	return nil
 }

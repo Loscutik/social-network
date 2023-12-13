@@ -9,7 +9,8 @@ import (
 
 // Client is a middleman between the websocket connection and the hub.
 type Client struct {
-	User *models.User
+	UserID string
+	UserName string
 
 	// The websocket connection.
 	Conn *websocket.Conn
@@ -27,12 +28,15 @@ type Client struct {
 }
 
 func NewClient(hub *Hub, user *models.User, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{}) *Client {
-	var shortUser *models.User
-	if user != nil {
-		shortUser = &models.User{ID: user.ID, UserName: user.UserName}
+	var userID, userName string
+	if user != nil {	
+		userID= user.ID;
+		userName = user.UserName
 	}
+
 	client := &Client{
-		User: shortUser,
+		UserID: userID, 
+		UserName: userName,
 		Conn: conn,
 		// OnlineUsers:      make(chan  MapID),
 	}
@@ -60,5 +64,5 @@ func (c *Client) WriteMessage(message []byte) {
 }
 
 func (c *Client) String() string {
-	return fmt.Sprintf("addr: %p || User: '%s' || connection: %p || channels: clientRegistered %p  |  ReceivedMessages %p", c, c.User, c.Conn, c.ClientRegistered, c.ReceivedMessages)
+	return fmt.Sprintf("addr: %p || User: '%s' (ID:'%s') || connection: %p || channels: clientRegistered %p  |  ReceivedMessages %p", c, c.UserID, c.UserName, c.Conn, c.ClientRegistered, c.ReceivedMessages)
 }

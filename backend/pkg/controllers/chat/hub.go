@@ -120,8 +120,8 @@ func (h *Hub) GetOnlineUsers() MapID {
 	h.Clients.RLock()
 	defer h.Clients.RUnlock()
 	for client := range h.Clients.items {
-		if client.User != nil {
-			usersID[client.User.ID] = client
+		if client.UserID != "" {
+			usersID[client.UserID] = client
 		}
 	}
 	return usersID
@@ -131,7 +131,7 @@ func (h *Hub) GetUsersClient(userID string) (*Client, bool) {
 	h.Clients.RLock()
 	defer h.Clients.RUnlock()
 	for client := range h.Clients.items {
-		if client.User != nil && client.User.ID == userID {
+		if client.UserID != "" && client.UserID == userID {
 			return client, true
 		}
 	}
