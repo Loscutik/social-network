@@ -47,13 +47,7 @@ func getPosts(app *application.Application, currConnection *wsconnection.UsersCo
 	return posts, nil
 }
 
-func DeleteClientAndSendUserOffline(app *application.Application, uc *wsconnection.UsersConnection, client *chat.Client) error {
-	app.Hub.UnRegisterFromHub(client)
-	if client.UserID != "" {
-		return SendOfflineUserToUsers(app, uc, client.UserID, client.UserName)
-	}
-	return nil
-}
+
 
 func renewClientForUser(app *application.Application, uc *wsconnection.UsersConnection, session *session.Session) error {
 	oldClient := uc.Client
