@@ -56,6 +56,11 @@ func (u *UserCredentials) Validate() string {
 
 type UserOnline struct {
 	ID              string `json:"id"`
-	Name            string `json:"name"`
+	UserName        string `json:"userName"`
 	LastMessageDate string `json:"lastMessageDate"`
+}
+
+type UserRes struct {
+	ID              string `json:"id"`
+	UserName        string `json:"userName"`	
 }

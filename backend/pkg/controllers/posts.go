@@ -10,12 +10,12 @@ import (
 )
 
 func ReplyPosts(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	beforeID, err := parse.PayloadToInt(message.Payload)
+	offset, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
-	posts, err := getPosts(app, currConnection, beforeID, POSTS_ON_POSTSVIEW)
+	posts, err := getPosts(app, currConnection, POSTS_ON_POSTSVIEW, offset)
 	if err != nil {
 		return nil, err
 	}
