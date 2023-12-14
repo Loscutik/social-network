@@ -15,7 +15,6 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/routes/wsrouter"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
@@ -111,16 +110,19 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
 		currentConnection := &wsconnection.UsersConnection{}
-		// var cookie *http.Cookie
 
-		currentConnection.Session, _, err = session.Get(app, r)
-		if err != nil {
-			errorhandle.ServerError(app, w, r, "IndexWs: getting a session failed", err)
+		sess, ok := r.Context().Value(CTX_USER).(*session.Session)
+		if !ok {
+			app.ErrLog.Println("error getting session from request context")
+			w.Header().Add("Access-Control-Allow-Origin", "*")
+			errorhandle.Forbidden(app,w,r)
 			return
 		}
-
-		if !currentConnection.Session.IsLoggedin() {
-			errorhandle.ServerError(app, w, r, "IndexWs: unexpected error", errors.New("unauthorized session in request context"))
+	
+		if !sess.IsLoggedin() {
+			app.ErrLog.Println("unauthorized session in request context")
+			w.Header().Add("Access-Control-Allow-Origin", "*")
+			errorhandle.Forbidden(app,w,r)
 			return
 		}
 
@@ -147,7 +149,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		}
 		app.InfoLog.Printf("registered new client: %s", currentConnection.Client)
 
-		go wsrouter.WritePump(app, currentConnection)
+		go currentConnection.WritePump(app)
 
 		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, webmodel.ErrWarning) {
@@ -164,7 +166,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			}
 		}
 
-		go wsrouter.ReadPump(app, currentConnection, w)
+		go currentConnection.ReadPump(app, w)
 	}
 }
 

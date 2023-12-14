@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -41,7 +40,7 @@ func sendNewOnlineUserToClient(app *application.Application, currConnection *wsc
 		user.LastMessageDate = ""
 	}
 
-	err = sendMessageToOtherClient(app, currConnection, recipient, webmodel.NewOnlineUser, user)
+	err = currConnection.SendMessageToOtherClient(app, recipient, webmodel.NewOnlineUser, user)
 	if err != nil {
 		return err
 	}
@@ -76,45 +75,5 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 		return errors.Join(webmodel.ErrWarning, errs)
 	}
 
-	return nil
-}
-
-/*
-sends online status of the user (userOff) to the all online users.
-*/
-func SendOfflineUserToUsers(app *application.Application, currConnection *wsconnection.UsersConnection, userOffID, userOffUserName string) error {
-	onlineUsers := app.Hub.GetOnlineUsers()
-
-	var errs error
-	userOff := webmodel.UserRes{
-		ID:       userOffID,
-		UserName: userOffUserName,
-	}
-
-	for _, client := range onlineUsers {
-		err := sendMessageToOtherClient(app, currConnection, client, webmodel.OfflineUser, userOff)
-		if err != nil {
-			errs = errors.Join(errs, currConnection.ErrMarshalJSON(app, err))
-		}
-	}
-	if errs != nil {
-		return errors.Join(webmodel.ErrWarning, errs)
-	}
-
-	return nil
-}
-
-func sendMessageToOtherClient(app *application.Application, currConnection *wsconnection.UsersConnection, recipient *chat.Client, messageType string, data any) error {
-	message, err := webmodel.CreateMessage(messageType, "success", data)
-	if err != nil {
-		return currConnection.ErrCreateMessage(app, err)
-	}
-
-	wsMessage, err := json.Marshal(message)
-	if err != nil {
-		return currConnection.ErrMarshalJSON(app, err)
-	}
-
-	recipient.WriteMessage(wsMessage)
 	return nil
 }

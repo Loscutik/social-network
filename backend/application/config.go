@@ -3,6 +3,7 @@ package application
 import (
 	"log"
 	"net/http"
+	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/logger"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
@@ -21,25 +22,33 @@ type Application struct {
 	Server   *http.Server
 }
 
-func New() (*Application, error) {
-	var application Application
-	var err error
+func New(dbModel *queries.DBModel, serverAddress string) *Application {
+	application := &Application{}
+
 	application.ErrLog, application.InfoLog = logger.CreateLoggers()
 
 	// application.View, err = view.New("index.html")
-	if err != nil {
-		return &application, err
-	}
+	// if err != nil {
+	// 	return &application, err
+	// }
 
 	application.Hub = chat.NewHub()
-	go application.Hub.Run()
 
-	application.InfoLog.Println("The chat Hub is created")
+	application.DBModel = dbModel
 
 	application.Upgrader = websocket.Upgrader{
 		ReadBufferSize:  1024,
 		WriteBufferSize: 1024,
+		// TODO setorigin
 	}
 
-	return &application, nil
+	application.Server = &http.Server{
+		Addr:         serverAddress,
+		ReadTimeout:  15 * time.Second,
+		WriteTimeout: 15 * time.Second,
+		IdleTimeout:  15 * time.Second,
+		ErrorLog:     application.ErrLog,
+	}
+
+	return application
 }
