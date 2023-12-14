@@ -109,7 +109,6 @@ func handleLogoutAction(conn *websocket.Conn, msg models.Message) {
 func IndexWs(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
-		currentConnection := &wsconnection.UsersConnection{}
 
 		sess, ok := r.Context().Value(CTX_USER).(*session.Session)
 		if !ok {
@@ -126,11 +125,6 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		app.Upgrader.CheckOrigin = func(r *http.Request) bool {
-			origin := r.Header.Get("Origin")
-			return origin == "http://localhost:8080"
-		}
-
 		conn, err := app.Upgrader.Upgrade(w, r, nil)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
@@ -139,7 +133,11 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		app.InfoLog.Printf("connection %p to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
 		// the connection will be closed in WritePump or ReadPump functions
 
-		currentConnection.Client = chat.NewClient(app.Hub, currentConnection.Session.User, conn, nil, nil)
+		currentConnection := &wsconnection.UsersConnection{
+			Session: sess,
+			Client:  chat.NewClient(app.Hub, sess.User, conn, nil, nil),
+		}
+
 		if currentConnection.Session.IsLoggedin() {
 			err = controllers.SendOnlineUsers(app, currentConnection)
 			if err != nil && !errors.Is(err, webmodel.ErrWarning) {

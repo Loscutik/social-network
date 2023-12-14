@@ -338,3 +338,319 @@ INFO - App:  2023/12/14 21:58:05.680964 session for user 'name: no (id: 5bbb8cb5
 INFO - App:  2023/12/14 21:58:05.691735 GET /websocket
 INFO - App:  2023/12/14 21:58:05.692113 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
 INFO - App:  2023/12/14 21:58:05.692395 connection 0xc0000ec160 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:01:09.999859 The chat Hub is running...
+INFO - App:  2023/12/14 22:02:26.930378 session tocken 'd6caa8e2-62a8-49f2-bbe6-4341df7ece97' is added for the user ID '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5'
+INFO - App:  2023/12/14 22:02:29.409850 GET /checkAuth
+INFO - App:  2023/12/14 22:02:29.410180 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:02:29.419799 GET /websocket
+INFO - App:  2023/12/14 22:02:29.420055 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:02:29.420205 connection 0xc000238160 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:02:29.420494 registered new client: addr: 0xc00021a180 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238160 || channels: clientRegistered 0xc00022e0c0  |  ReceivedMessages 0xc00021a1e0
+INFO - App:  2023/12/14 22:02:29.420737 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00021a180 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238160 || channels: clientRegistered 0xc00022e0c0  |  ReceivedMessages 0xc00021a1e0
+INFO - App:  2023/12/14 22:02:29.420821 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00021a180 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238160 || channels: clientRegistered 0xc00022e0c0  |  ReceivedMessages 0xc00021a1e0
+INFO - App:  2023/12/14 22:02:29.420831 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00021a180 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238160 || channels: clientRegistered 0xc00022e0c0  |  ReceivedMessages 0xc00021a1e0
+INFO - App:  2023/12/14 22:03:05.908029 ReadPump is closing connection 0xc000238160  of client  'addr: 0xc00021a180 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238160 || channels: clientRegistered 0xc00022e0c0  |  ReceivedMessages 0xc00021a1e0' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:03:05.908523 ReadPump closed connection 0xc000238160
+INFO - App:  2023/12/14 22:06:55.194287 GET /checkAuth
+INFO - App:  2023/12/14 22:06:55.194599 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:06:55.219319 GET /websocket
+INFO - App:  2023/12/14 22:06:55.219696 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:06:55.219969 connection 0xc000238840 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:06:55.220363 registered new client: addr: 0xc00021a480 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238840 || channels: clientRegistered 0xc00022e240  |  ReceivedMessages 0xc00021a4e0
+INFO - App:  2023/12/14 22:06:55.220712 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00021a480 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238840 || channels: clientRegistered 0xc00022e240  |  ReceivedMessages 0xc00021a4e0
+INFO - App:  2023/12/14 22:06:55.220821 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00021a480 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238840 || channels: clientRegistered 0xc00022e240  |  ReceivedMessages 0xc00021a4e0
+INFO - App:  2023/12/14 22:06:55.221004 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00021a480 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238840 || channels: clientRegistered 0xc00022e240  |  ReceivedMessages 0xc00021a4e0
+INFO - App:  2023/12/14 22:07:18.566962 ReadPump is closing connection 0xc000238840  of client  'addr: 0xc00021a480 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238840 || channels: clientRegistered 0xc00022e240  |  ReceivedMessages 0xc00021a4e0' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:07:18.567255 ReadPump closed connection 0xc000238840
+INFO - App:  2023/12/14 22:07:18.823788 GET /checkAuth
+INFO - App:  2023/12/14 22:07:18.824043 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:07:18.851602 GET /websocket
+INFO - App:  2023/12/14 22:07:18.851927 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:07:18.852163 connection 0xc0000fe9a0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:07:18.852560 registered new client: addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe9a0 || channels: clientRegistered 0xc00002c8a0  |  ReceivedMessages 0xc00008a900
+INFO - App:  2023/12/14 22:07:18.852921 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe9a0 || channels: clientRegistered 0xc00002c8a0  |  ReceivedMessages 0xc00008a900
+INFO - App:  2023/12/14 22:07:18.853191 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe9a0 || channels: clientRegistered 0xc00002c8a0  |  ReceivedMessages 0xc00008a900
+INFO - App:  2023/12/14 22:07:18.853205 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe9a0 || channels: clientRegistered 0xc00002c8a0  |  ReceivedMessages 0xc00008a900
+INFO - App:  2023/12/14 22:07:34.832132 ReadPump is closing connection 0xc0000fe9a0  of client  'addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe9a0 || channels: clientRegistered 0xc00002c8a0  |  ReceivedMessages 0xc00008a900' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:07:34.832456 ReadPump closed connection 0xc0000fe9a0
+INFO - App:  2023/12/14 22:07:35.091204 GET /checkAuth
+INFO - App:  2023/12/14 22:07:35.091590 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:07:35.115723 GET /websocket
+INFO - App:  2023/12/14 22:07:35.116065 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:07:35.116305 connection 0xc000238dc0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:07:35.116702 registered new client: addr: 0xc00021a7e0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238dc0 || channels: clientRegistered 0xc00022e3c0  |  ReceivedMessages 0xc00021a840
+INFO - App:  2023/12/14 22:07:35.117056 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00021a7e0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238dc0 || channels: clientRegistered 0xc00022e3c0  |  ReceivedMessages 0xc00021a840
+INFO - App:  2023/12/14 22:07:35.117166 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00021a7e0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238dc0 || channels: clientRegistered 0xc00022e3c0  |  ReceivedMessages 0xc00021a840
+INFO - App:  2023/12/14 22:07:35.117179 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00021a7e0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238dc0 || channels: clientRegistered 0xc00022e3c0  |  ReceivedMessages 0xc00021a840
+INFO - App:  2023/12/14 22:07:51.444682 ReadPump is closing connection 0xc000238dc0  of client  'addr: 0xc00021a7e0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000238dc0 || channels: clientRegistered 0xc00022e3c0  |  ReceivedMessages 0xc00021a840' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:07:51.445063 ReadPump closed connection 0xc000238dc0
+INFO - App:  2023/12/14 22:07:51.682752 GET /checkAuth
+INFO - App:  2023/12/14 22:07:51.683074 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:07:51.710274 GET /websocket
+INFO - App:  2023/12/14 22:07:51.710787 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:07:51.711096 connection 0xc000239080 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:07:51.711615 registered new client: addr: 0xc00021aa20 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000239080 || channels: clientRegistered 0xc00022e4e0  |  ReceivedMessages 0xc00021aa80
+INFO - App:  2023/12/14 22:07:51.712024 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00021aa20 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000239080 || channels: clientRegistered 0xc00022e4e0  |  ReceivedMessages 0xc00021aa80
+INFO - App:  2023/12/14 22:07:51.712145 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00021aa20 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000239080 || channels: clientRegistered 0xc00022e4e0  |  ReceivedMessages 0xc00021aa80
+INFO - App:  2023/12/14 22:07:51.712158 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00021aa20 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000239080 || channels: clientRegistered 0xc00022e4e0  |  ReceivedMessages 0xc00021aa80
+INFO - App:  2023/12/14 22:08:10.026619 ReadPump is closing connection 0xc000239080  of client  'addr: 0xc00021aa20 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000239080 || channels: clientRegistered 0xc00022e4e0  |  ReceivedMessages 0xc00021aa80' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:08:10.026986 ReadPump closed connection 0xc000239080
+INFO - App:  2023/12/14 22:08:10.323761 GET /checkAuth
+INFO - App:  2023/12/14 22:08:10.324142 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:08:10.381971 GET /websocket
+INFO - App:  2023/12/14 22:08:10.382279 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:08:10.382445 connection 0xc000136580 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:08:10.382726 registered new client: addr: 0xc000110900 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000136580 || channels: clientRegistered 0xc00010e240  |  ReceivedMessages 0xc000110960
+INFO - App:  2023/12/14 22:08:10.382914 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000110900 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000136580 || channels: clientRegistered 0xc00010e240  |  ReceivedMessages 0xc000110960
+INFO - App:  2023/12/14 22:08:10.383015 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc000110900 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000136580 || channels: clientRegistered 0xc00010e240  |  ReceivedMessages 0xc000110960
+INFO - App:  2023/12/14 22:08:10.383029 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000110900 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000136580 || channels: clientRegistered 0xc00010e240  |  ReceivedMessages 0xc000110960
+INFO - App:  2023/12/14 22:08:37.807047 ReadPump is closing connection 0xc000136580  of client  'addr: 0xc000110900 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000136580 || channels: clientRegistered 0xc00010e240  |  ReceivedMessages 0xc000110960' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:08:37.807455 ReadPump closed connection 0xc000136580
+INFO - App:  2023/12/14 22:08:38.128286 GET /checkAuth
+INFO - App:  2023/12/14 22:08:38.128638 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:08:38.158975 GET /websocket
+INFO - App:  2023/12/14 22:08:38.159370 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:08:38.159591 connection 0xc000136b00 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:08:38.160143 registered new client: addr: 0xc000110c00 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000136b00 || channels: clientRegistered 0xc00010e3c0  |  ReceivedMessages 0xc000110c60
+INFO - App:  2023/12/14 22:08:38.160520 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000110c00 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000136b00 || channels: clientRegistered 0xc00010e3c0  |  ReceivedMessages 0xc000110c60
+INFO - App:  2023/12/14 22:08:38.160611 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc000110c00 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000136b00 || channels: clientRegistered 0xc00010e3c0  |  ReceivedMessages 0xc000110c60
+INFO - App:  2023/12/14 22:08:38.160620 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000110c00 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000136b00 || channels: clientRegistered 0xc00010e3c0  |  ReceivedMessages 0xc000110c60
+INFO - App:  2023/12/14 22:09:18.135534 ReadPump is closing connection 0xc000136b00  of client  'addr: 0xc000110c00 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000136b00 || channels: clientRegistered 0xc00010e3c0  |  ReceivedMessages 0xc000110c60' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:09:18.135884 ReadPump closed connection 0xc000136b00
+INFO - App:  2023/12/14 22:09:18.473807 GET /checkAuth
+INFO - App:  2023/12/14 22:09:18.474068 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:09:18.502332 GET /websocket
+INFO - App:  2023/12/14 22:09:18.502689 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:09:18.502875 connection 0xc00034c420 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:09:18.503205 registered new client: addr: 0xc00031a480 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034c420 || channels: clientRegistered 0xc00032a2a0  |  ReceivedMessages 0xc00031a4e0
+INFO - App:  2023/12/14 22:09:18.503485 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031a480 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034c420 || channels: clientRegistered 0xc00032a2a0  |  ReceivedMessages 0xc00031a4e0
+INFO - App:  2023/12/14 22:09:18.503562 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00031a480 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034c420 || channels: clientRegistered 0xc00032a2a0  |  ReceivedMessages 0xc00031a4e0
+INFO - App:  2023/12/14 22:09:18.503573 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031a480 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034c420 || channels: clientRegistered 0xc00032a2a0  |  ReceivedMessages 0xc00031a4e0
+INFO - App:  2023/12/14 22:11:13.348542 ReadPump is closing connection 0xc00034c420  of client  'addr: 0xc00031a480 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034c420 || channels: clientRegistered 0xc00032a2a0  |  ReceivedMessages 0xc00031a4e0' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:11:13.348902 ReadPump closed connection 0xc00034c420
+INFO - App:  2023/12/14 22:11:13.643730 GET /checkAuth
+INFO - App:  2023/12/14 22:11:13.644047 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:11:13.705557 GET /websocket
+INFO - App:  2023/12/14 22:11:13.706162 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:11:13.706418 connection 0xc000239600 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:11:13.706810 registered new client: addr: 0xc00021aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000239600 || channels: clientRegistered 0xc00022e780  |  ReceivedMessages 0xc00021af00
+INFO - App:  2023/12/14 22:11:13.707031 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00021aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000239600 || channels: clientRegistered 0xc00022e780  |  ReceivedMessages 0xc00021af00
+INFO - App:  2023/12/14 22:11:13.707117 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00021aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000239600 || channels: clientRegistered 0xc00022e780  |  ReceivedMessages 0xc00021af00
+INFO - App:  2023/12/14 22:11:13.707244 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00021aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000239600 || channels: clientRegistered 0xc00022e780  |  ReceivedMessages 0xc00021af00
+INFO - App:  2023/12/14 22:11:32.148008 ReadPump is closing connection 0xc000239600  of client  'addr: 0xc00021aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000239600 || channels: clientRegistered 0xc00022e780  |  ReceivedMessages 0xc00021af00' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:11:32.148395 ReadPump closed connection 0xc000239600
+INFO - App:  2023/12/14 22:11:32.429232 GET /checkAuth
+INFO - App:  2023/12/14 22:11:32.429503 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:11:32.471054 GET /websocket
+INFO - App:  2023/12/14 22:11:32.472023 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:11:32.472394 connection 0xc0000fec60 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:11:32.472934 registered new client: addr: 0xc00008aae0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fec60 || channels: clientRegistered 0xc00002c9c0  |  ReceivedMessages 0xc00008ab40
+INFO - App:  2023/12/14 22:11:32.473322 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008aae0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fec60 || channels: clientRegistered 0xc00002c9c0  |  ReceivedMessages 0xc00008ab40
+INFO - App:  2023/12/14 22:11:32.473458 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00008aae0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fec60 || channels: clientRegistered 0xc00002c9c0  |  ReceivedMessages 0xc00008ab40
+INFO - App:  2023/12/14 22:11:32.473672 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008aae0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fec60 || channels: clientRegistered 0xc00002c9c0  |  ReceivedMessages 0xc00008ab40
+INFO - App:  2023/12/14 22:12:05.520632 ReadPump is closing connection 0xc0000fec60  of client  'addr: 0xc00008aae0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fec60 || channels: clientRegistered 0xc00002c9c0  |  ReceivedMessages 0xc00008ab40' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:12:05.520990 ReadPump closed connection 0xc0000fec60
+INFO - App:  2023/12/14 22:12:05.813334 GET /checkAuth
+INFO - App:  2023/12/14 22:12:05.813678 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:12:05.861698 GET /websocket
+INFO - App:  2023/12/14 22:12:05.862415 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:12:05.862711 connection 0xc00034c9a0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:12:05.863219 registered new client: addr: 0xc00031a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034c9a0 || channels: clientRegistered 0xc00032a480  |  ReceivedMessages 0xc00031a900
+INFO - App:  2023/12/14 22:12:05.863584 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034c9a0 || channels: clientRegistered 0xc00032a480  |  ReceivedMessages 0xc00031a900
+INFO - App:  2023/12/14 22:12:05.863696 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00031a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034c9a0 || channels: clientRegistered 0xc00032a480  |  ReceivedMessages 0xc00031a900
+INFO - App:  2023/12/14 22:12:05.863953 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034c9a0 || channels: clientRegistered 0xc00032a480  |  ReceivedMessages 0xc00031a900
+INFO - App:  2023/12/14 22:12:12.374986 ReadPump is closing connection 0xc00034c9a0  of client  'addr: 0xc00031a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034c9a0 || channels: clientRegistered 0xc00032a480  |  ReceivedMessages 0xc00031a900' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:12:12.375357 ReadPump closed connection 0xc00034c9a0
+INFO - App:  2023/12/14 22:12:12.642934 GET /checkAuth
+INFO - App:  2023/12/14 22:12:12.643220 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:12:12.689328 GET /websocket
+INFO - App:  2023/12/14 22:12:12.690081 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:12:12.690564 connection 0xc0000ff080 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:12:12.691668 registered new client: addr: 0xc00008ad80 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff080 || channels: clientRegistered 0xc00002cae0  |  ReceivedMessages 0xc00008ade0
+INFO - App:  2023/12/14 22:12:12.692060 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008ad80 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff080 || channels: clientRegistered 0xc00002cae0  |  ReceivedMessages 0xc00008ade0
+INFO - App:  2023/12/14 22:12:12.692200 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00008ad80 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff080 || channels: clientRegistered 0xc00002cae0  |  ReceivedMessages 0xc00008ade0
+INFO - App:  2023/12/14 22:12:12.692453 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008ad80 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff080 || channels: clientRegistered 0xc00002cae0  |  ReceivedMessages 0xc00008ade0
+INFO - App:  2023/12/14 22:13:54.102449 ReadPump is closing connection 0xc0000ff080  of client  'addr: 0xc00008ad80 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff080 || channels: clientRegistered 0xc00002cae0  |  ReceivedMessages 0xc00008ade0' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:13:54.102845 ReadPump closed connection 0xc0000ff080
+INFO - App:  2023/12/14 22:13:54.478577 GET /checkAuth
+INFO - App:  2023/12/14 22:13:54.478823 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:13:54.520559 GET /websocket
+INFO - App:  2023/12/14 22:13:54.520962 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:13:54.521304 connection 0xc000137600 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:13:54.521962 registered new client: addr: 0xc0001111a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000137600 || channels: clientRegistered 0xc00010e660  |  ReceivedMessages 0xc000111200
+INFO - App:  2023/12/14 22:13:54.522323 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc0001111a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000137600 || channels: clientRegistered 0xc00010e660  |  ReceivedMessages 0xc000111200
+INFO - App:  2023/12/14 22:13:54.522409 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc0001111a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000137600 || channels: clientRegistered 0xc00010e660  |  ReceivedMessages 0xc000111200
+INFO - App:  2023/12/14 22:13:54.522421 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc0001111a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000137600 || channels: clientRegistered 0xc00010e660  |  ReceivedMessages 0xc000111200
+INFO - App:  2023/12/14 22:14:40.262872 ReadPump is closing connection 0xc000137600  of client  'addr: 0xc0001111a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000137600 || channels: clientRegistered 0xc00010e660  |  ReceivedMessages 0xc000111200' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:14:40.263170 ReadPump closed connection 0xc000137600
+INFO - App:  2023/12/14 22:14:40.582121 GET /checkAuth
+INFO - App:  2023/12/14 22:14:40.582445 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:14:40.653642 GET /websocket
+INFO - App:  2023/12/14 22:14:40.653991 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:14:40.654197 connection 0xc00034cc60 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:14:40.654542 registered new client: addr: 0xc00031aba0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034cc60 || channels: clientRegistered 0xc00032a600  |  ReceivedMessages 0xc00031ac00
+INFO - App:  2023/12/14 22:14:40.654826 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031aba0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034cc60 || channels: clientRegistered 0xc00032a600  |  ReceivedMessages 0xc00031ac00
+INFO - App:  2023/12/14 22:14:40.654937 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00031aba0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034cc60 || channels: clientRegistered 0xc00032a600  |  ReceivedMessages 0xc00031ac00
+INFO - App:  2023/12/14 22:14:40.654946 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031aba0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034cc60 || channels: clientRegistered 0xc00032a600  |  ReceivedMessages 0xc00031ac00
+INFO - App:  2023/12/14 22:14:51.624731 ReadPump is closing connection 0xc00034cc60  of client  'addr: 0xc00031aba0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034cc60 || channels: clientRegistered 0xc00032a600  |  ReceivedMessages 0xc00031ac00' : &json.SyntaxError{msg:"invalid character 's' looking for beginning of value", Offset:1}
+INFO - App:  2023/12/14 22:14:51.624944 ReadPump closed connection 0xc00034cc60
+INFO - App:  2023/12/14 22:14:51.624945 Websocket: send message: '{"type":"offlineUser","payload":{"result":"success","data":{"id":"5bbb8cb5-40ad-43d2-909b-8adeb38......' to client addr: 0xc00031aba0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034cc60 || channels: clientRegistered 0xc00032a600  |  ReceivedMessages 0xc00031ac00
+INFO - App:  2023/12/14 22:17:11.462390 GET /checkAuth
+INFO - App:  2023/12/14 22:17:11.462770 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:11.507194 GET /websocket
+INFO - App:  2023/12/14 22:17:11.507573 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:11.507825 connection 0xc0001378c0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:17:11.508248 registered new client: addr: 0xc0001114a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001378c0 || channels: clientRegistered 0xc00010e7e0  |  ReceivedMessages 0xc000111500
+INFO - App:  2023/12/14 22:17:11.508675 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc0001114a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001378c0 || channels: clientRegistered 0xc00010e7e0  |  ReceivedMessages 0xc000111500
+INFO - App:  2023/12/14 22:17:11.508799 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc0001114a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001378c0 || channels: clientRegistered 0xc00010e7e0  |  ReceivedMessages 0xc000111500
+INFO - App:  2023/12/14 22:17:11.508812 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc0001114a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001378c0 || channels: clientRegistered 0xc00010e7e0  |  ReceivedMessages 0xc000111500
+INFO - App:  2023/12/14 22:17:13.977044 GET /checkAuth
+INFO - App:  2023/12/14 22:17:13.977320 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:13.988378 GET /websocket
+INFO - App:  2023/12/14 22:17:13.988731 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:13.988968 connection 0xc00034d1e0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:17:13.989365 registered new client: addr: 0xc00031aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d1e0 || channels: clientRegistered 0xc00032a780  |  ReceivedMessages 0xc00031af00
+INFO - App:  2023/12/14 22:17:13.989725 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d1e0 || channels: clientRegistered 0xc00032a780  |  ReceivedMessages 0xc00031af00
+INFO - App:  2023/12/14 22:17:13.989811 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00031aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d1e0 || channels: clientRegistered 0xc00032a780  |  ReceivedMessages 0xc00031af00
+INFO - App:  2023/12/14 22:17:13.989825 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d1e0 || channels: clientRegistered 0xc00032a780  |  ReceivedMessages 0xc00031af00
+INFO - App:  2023/12/14 22:17:21.446852 GET /checkAuth
+INFO - App:  2023/12/14 22:17:21.447035 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:21.457681 GET /websocket
+INFO - App:  2023/12/14 22:17:21.458252 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:21.458581 connection 0xc0000ff340 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:17:21.459145 registered new client: addr: 0xc00008b020 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff340 || channels: clientRegistered 0xc00002cc00  |  ReceivedMessages 0xc00008b080
+INFO - App:  2023/12/14 22:17:21.459607 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008b020 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff340 || channels: clientRegistered 0xc00002cc00  |  ReceivedMessages 0xc00008b080
+INFO - App:  2023/12/14 22:17:21.459782 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00008b020 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff340 || channels: clientRegistered 0xc00002cc00  |  ReceivedMessages 0xc00008b080
+INFO - App:  2023/12/14 22:17:21.459945 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008b020 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff340 || channels: clientRegistered 0xc00002cc00  |  ReceivedMessages 0xc00008b080
+INFO - App:  2023/12/14 22:17:26.017847 ReadPump is closing connection 0xc00034d1e0  of client  'addr: 0xc00031aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d1e0 || channels: clientRegistered 0xc00032a780  |  ReceivedMessages 0xc00031af00' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:17:26.017860 ReadPump is closing connection 0xc0000ff340  of client  'addr: 0xc00008b020 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff340 || channels: clientRegistered 0xc00002cc00  |  ReceivedMessages 0xc00008b080' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:17:26.017851 ReadPump is closing connection 0xc0001378c0  of client  'addr: 0xc0001114a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001378c0 || channels: clientRegistered 0xc00010e7e0  |  ReceivedMessages 0xc000111500' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:17:26.018126 ReadPump closed connection 0xc00034d1e0
+INFO - App:  2023/12/14 22:17:26.018146 WritePump is closing connection because the hub closed the channel 0xc00031af00 
+INFO - App:  2023/12/14 22:17:26.018152 WritePump is closing connection 0xc00034d1e0 of client 'addr: 0xc00031aea0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d1e0 || channels: clientRegistered 0xc00032a780  |  ReceivedMessages 0xc00031af00' because the hub closed the channel 0xc00031af00 
+INFO - App:  2023/12/14 22:17:26.018204 ReadPump closed connection 0xc0001378c0
+INFO - App:  2023/12/14 22:17:26.018221 WritePump is closing connection because the hub closed the channel 0xc000111500 
+INFO - App:  2023/12/14 22:17:26.018228 WritePump is closing connection 0xc0001378c0 of client 'addr: 0xc0001114a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001378c0 || channels: clientRegistered 0xc00010e7e0  |  ReceivedMessages 0xc000111500' because the hub closed the channel 0xc000111500 
+INFO - App:  2023/12/14 22:17:26.018251 WritePump closed connection 0xc0000ff340
+INFO - App:  2023/12/14 22:17:26.018601 ReadPump closed connection 0xc0000ff340
+INFO - App:  2023/12/14 22:17:26.362870 GET /checkAuth
+INFO - App:  2023/12/14 22:17:26.363194 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:26.437487 GET /websocket
+INFO - App:  2023/12/14 22:17:26.437853 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:26.438039 connection 0xc00038e160 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:17:26.438325 registered new client: addr: 0xc000111860 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00038e160 || channels: clientRegistered 0xc00010e960  |  ReceivedMessages 0xc0001118c0
+INFO - App:  2023/12/14 22:17:26.438690 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000111860 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00038e160 || channels: clientRegistered 0xc00010e960  |  ReceivedMessages 0xc0001118c0
+INFO - App:  2023/12/14 22:17:26.438806 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc000111860 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00038e160 || channels: clientRegistered 0xc00010e960  |  ReceivedMessages 0xc0001118c0
+INFO - App:  2023/12/14 22:17:26.438819 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000111860 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00038e160 || channels: clientRegistered 0xc00010e960  |  ReceivedMessages 0xc0001118c0
+INFO - App:  2023/12/14 22:17:29.748360 ReadPump is closing connection 0xc00038e160  of client  'addr: 0xc000111860 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00038e160 || channels: clientRegistered 0xc00010e960  |  ReceivedMessages 0xc0001118c0' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:17:29.748584 ReadPump closed connection 0xc00038e160
+INFO - App:  2023/12/14 22:17:30.058280 GET /checkAuth
+INFO - App:  2023/12/14 22:17:30.058523 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:30.085463 GET /websocket
+INFO - App:  2023/12/14 22:17:30.085772 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:30.085942 connection 0xc00034d760 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:17:30.086181 registered new client: addr: 0xc00031b1a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d760 || channels: clientRegistered 0xc00032a8a0  |  ReceivedMessages 0xc00031b200
+INFO - App:  2023/12/14 22:17:30.086321 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031b1a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d760 || channels: clientRegistered 0xc00032a8a0  |  ReceivedMessages 0xc00031b200
+INFO - App:  2023/12/14 22:17:30.086415 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00031b1a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d760 || channels: clientRegistered 0xc00032a8a0  |  ReceivedMessages 0xc00031b200
+INFO - App:  2023/12/14 22:17:30.086425 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031b1a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d760 || channels: clientRegistered 0xc00032a8a0  |  ReceivedMessages 0xc00031b200
+INFO - App:  2023/12/14 22:17:38.658744 GET /checkAuth
+INFO - App:  2023/12/14 22:17:38.658958 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:38.696089 GET /websocket
+INFO - App:  2023/12/14 22:17:38.696505 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:17:38.696708 connection 0xc00034dce0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:17:38.697073 registered new client: addr: 0xc00031b4a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034dce0 || channels: clientRegistered 0xc00032a9c0  |  ReceivedMessages 0xc00031b500
+INFO - App:  2023/12/14 22:17:38.697333 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031b4a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034dce0 || channels: clientRegistered 0xc00032a9c0  |  ReceivedMessages 0xc00031b500
+INFO - App:  2023/12/14 22:17:38.697429 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00031b4a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034dce0 || channels: clientRegistered 0xc00032a9c0  |  ReceivedMessages 0xc00031b500
+INFO - App:  2023/12/14 22:17:38.697441 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031b4a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034dce0 || channels: clientRegistered 0xc00032a9c0  |  ReceivedMessages 0xc00031b500
+INFO - App:  2023/12/14 22:28:17.809784 ReadPump is closing connection 0xc00034dce0  of client  'addr: 0xc00031b4a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034dce0 || channels: clientRegistered 0xc00032a9c0  |  ReceivedMessages 0xc00031b500' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:28:17.809765 ReadPump is closing connection 0xc00034d760  of client  'addr: 0xc00031b1a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034d760 || channels: clientRegistered 0xc00032a8a0  |  ReceivedMessages 0xc00031b200' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:28:17.810054 WritePump is closing connection because the hub closed the channel 0xc00031b500 
+INFO - App:  2023/12/14 22:28:17.810069 WritePump is closing connection 0xc00034dce0 of client 'addr: 0xc00031b4a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc00034dce0 || channels: clientRegistered 0xc00032a9c0  |  ReceivedMessages 0xc00031b500' because the hub closed the channel 0xc00031b500 
+INFO - App:  2023/12/14 22:28:17.810045 ReadPump closed connection 0xc00034dce0
+INFO - App:  2023/12/14 22:28:17.810244 ReadPump closed connection 0xc00034d760
+INFO - App:  2023/12/14 22:28:18.172599 GET /checkAuth
+INFO - App:  2023/12/14 22:28:18.173043 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:28:18.217079 GET /websocket
+INFO - App:  2023/12/14 22:28:18.217427 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:28:18.217637 connection 0xc000498000 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:28:18.217996 registered new client: addr: 0xc00031b740 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000498000 || channels: clientRegistered 0xc00032aae0  |  ReceivedMessages 0xc00031b7a0
+INFO - App:  2023/12/14 22:28:18.218274 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031b740 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000498000 || channels: clientRegistered 0xc00032aae0  |  ReceivedMessages 0xc00031b7a0
+INFO - App:  2023/12/14 22:28:18.218388 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00031b740 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000498000 || channels: clientRegistered 0xc00032aae0  |  ReceivedMessages 0xc00031b7a0
+INFO - App:  2023/12/14 22:28:18.218399 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031b740 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000498000 || channels: clientRegistered 0xc00032aae0  |  ReceivedMessages 0xc00031b7a0
+INFO - App:  2023/12/14 22:28:25.330175 ReadPump is closing connection 0xc000498000  of client  'addr: 0xc00031b740 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc000498000 || channels: clientRegistered 0xc00032aae0  |  ReceivedMessages 0xc00031b7a0' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:28:25.330387 ReadPump closed connection 0xc000498000
+INFO - App:  2023/12/14 22:28:25.611171 GET /checkAuth
+INFO - App:  2023/12/14 22:28:25.611401 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:28:25.660177 GET /websocket
+INFO - App:  2023/12/14 22:28:25.660665 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:28:25.661402 connection 0xc0004982c0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:28:25.662053 registered new client: addr: 0xc00031ba40 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0004982c0 || channels: clientRegistered 0xc00032ac60  |  ReceivedMessages 0xc00031baa0
+INFO - App:  2023/12/14 22:28:25.662446 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031ba40 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0004982c0 || channels: clientRegistered 0xc00032ac60  |  ReceivedMessages 0xc00031baa0
+INFO - App:  2023/12/14 22:28:25.662542 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00031ba40 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0004982c0 || channels: clientRegistered 0xc00032ac60  |  ReceivedMessages 0xc00031baa0
+INFO - App:  2023/12/14 22:28:25.662851 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00031ba40 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0004982c0 || channels: clientRegistered 0xc00032ac60  |  ReceivedMessages 0xc00031baa0
+INFO - App:  2023/12/14 22:28:34.707877 ReadPump is closing connection 0xc0004982c0  of client  'addr: 0xc00031ba40 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0004982c0 || channels: clientRegistered 0xc00032ac60  |  ReceivedMessages 0xc00031baa0' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 22:28:34.708280 ReadPump closed connection 0xc0004982c0
+INFO - App:  2023/12/14 22:28:34.973180 GET /checkAuth
+INFO - App:  2023/12/14 22:28:34.973638 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:28:35.003583 GET /websocket
+INFO - App:  2023/12/14 22:28:35.003975 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:28:35.004204 connection 0xc0000ff600 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:28:35.004557 registered new client: addr: 0xc00008b380 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff600 || channels: clientRegistered 0xc00002cd80  |  ReceivedMessages 0xc00008b3e0
+INFO - App:  2023/12/14 22:28:35.004809 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008b380 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff600 || channels: clientRegistered 0xc00002cd80  |  ReceivedMessages 0xc00008b3e0
+INFO - App:  2023/12/14 22:28:35.004919 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00008b380 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff600 || channels: clientRegistered 0xc00002cd80  |  ReceivedMessages 0xc00008b3e0
+INFO - App:  2023/12/14 22:28:35.004932 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008b380 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000ff600 || channels: clientRegistered 0xc00002cd80  |  ReceivedMessages 0xc00008b3e0
+INFO - App:  2023/12/14 22:35:57.871936 The chat Hub is running...
+INFO - App:  2023/12/14 22:35:59.586575 GET /checkAuth
+INFO - App:  2023/12/14 22:35:59.586818 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:35:59.614342 GET /websocket
+INFO - App:  2023/12/14 22:35:59.614721 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:35:59.614945 connection 0xc0001c86e0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:35:59.616161 registered new client: addr: 0xc000126840 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001c86e0 || channels: clientRegistered 0xc00010e720  |  ReceivedMessages 0xc0001268a0
+INFO - App:  2023/12/14 22:35:59.616574 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000126840 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001c86e0 || channels: clientRegistered 0xc00010e720  |  ReceivedMessages 0xc0001268a0
+INFO - App:  2023/12/14 22:35:59.616681 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc000126840 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001c86e0 || channels: clientRegistered 0xc00010e720  |  ReceivedMessages 0xc0001268a0
+INFO - App:  2023/12/14 22:35:59.616694 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000126840 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001c86e0 || channels: clientRegistered 0xc00010e720  |  ReceivedMessages 0xc0001268a0
+INFO - App:  2023/12/14 22:36:07.561591 ReadPump is closing connection 0xc0001c86e0  of client  'addr: 0xc000126840 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001c86e0 || channels: clientRegistered 0xc00010e720  |  ReceivedMessages 0xc0001268a0' : &json.SyntaxError{msg:"invalid character 's' looking for beginning of value", Offset:1}
+INFO - App:  2023/12/14 22:36:07.561794 Websocket: send message: '{"type":"offlineUser","payload":{"result":"success","data":{"id":"5bbb8cb5-40ad-43d2-909b-8adeb38......' to client addr: 0xc000126840 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001c86e0 || channels: clientRegistered 0xc00010e720  |  ReceivedMessages 0xc0001268a0
+INFO - App:  2023/12/14 22:36:07.561811 ReadPump closed connection 0xc0001c86e0
+INFO - App:  2023/12/14 22:45:16.234530 The chat Hub is running...
+INFO - App:  2023/12/14 22:45:18.748020 GET /checkAuth
+INFO - App:  2023/12/14 22:45:18.748236 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:45:18.760423 GET /websocket
+INFO - App:  2023/12/14 22:45:18.760911 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:45:18.761338 connection 0xc0001362c0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:45:18.762156 registered new client: addr: 0xc000110360 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001362c0 || channels: clientRegistered 0xc00010e120  |  ReceivedMessages 0xc0001103c0
+INFO - App:  2023/12/14 22:45:18.764102 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000110360 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001362c0 || channels: clientRegistered 0xc00010e120  |  ReceivedMessages 0xc0001103c0
+INFO - App:  2023/12/14 22:45:18.764338 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc000110360 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001362c0 || channels: clientRegistered 0xc00010e120  |  ReceivedMessages 0xc0001103c0
+INFO - App:  2023/12/14 22:45:18.764366 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000110360 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001362c0 || channels: clientRegistered 0xc00010e120  |  ReceivedMessages 0xc0001103c0
+INFO - App:  2023/12/14 22:45:24.304938 ReadPump is closing connection 0xc0001362c0  of client  'addr: 0xc000110360 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001362c0 || channels: clientRegistered 0xc00010e120  |  ReceivedMessages 0xc0001103c0' : &json.SyntaxError{msg:"invalid character 's' looking for beginning of value", Offset:1}
+INFO - App:  2023/12/14 22:45:24.305132 ReadPump closed connection 0xc0001362c0
+INFO - App:  2023/12/14 22:45:24.305169 Websocket: send message: '{"type":"offlineUser","payload":{"result":"success","data":{"id":"5bbb8cb5-40ad-43d2-909b-8adeb38......' to client addr: 0xc000110360 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0001362c0 || channels: clientRegistered 0xc00010e120  |  ReceivedMessages 0xc0001103c0
+INFO - App:  2023/12/14 22:52:32.743849 GET /checkAuth
+INFO - App:  2023/12/14 22:52:32.744270 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:52:32.792916 GET /websocket
+INFO - App:  2023/12/14 22:52:32.793557 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 22:52:32.793863 connection 0xc0000fe6e0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 22:52:32.794479 registered new client: addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a900
+INFO - App:  2023/12/14 22:52:32.794958 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a900
+INFO - App:  2023/12/14 22:52:32.795111 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a900
+INFO - App:  2023/12/14 22:52:32.795145 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a900
+INFO - App:  2023/12/14 22:52:41.182804 ReadPump is closing connection 0xc0000fe6e0  of client  'addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a900' : &json.SyntaxError{msg:"invalid character 'o' looking for beginning of value", Offset:2}
+INFO - App:  2023/12/14 22:52:41.183043 ReadPump closed connection 0xc0000fe6e0
+INFO - App:  2023/12/14 22:52:41.183082 Websocket: send message: '{"type":"offlineUser","payload":{"result":"success","data":{"id":"5bbb8cb5-40ad-43d2-909b-8adeb38......' to client addr: 0xc00008a8a0 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a900
+INFO - App:  2023/12/14 23:18:18.119787 The chat Hub is running...
+INFO - App:  2023/12/14 23:18:18.738632 GET /checkAuth
+INFO - App:  2023/12/14 23:18:18.738943 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 23:18:18.990395 GET /websocket
+INFO - App:  2023/12/14 23:18:18.990585 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 23:18:18.990702 connection 0xc0000fe6e0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 23:18:18.990945 registered new client: addr: 0xc00008a960 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a9c0
+INFO - App:  2023/12/14 23:18:18.991491 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008a960 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a9c0
+INFO - App:  2023/12/14 23:18:18.991627 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"5bbb8cb5-40ad-43d2-9......' to client addr: 0xc00008a960 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a9c0
+INFO - App:  2023/12/14 23:18:18.991634 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00008a960 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a9c0
+INFO - App:  2023/12/14 23:18:21.257120 GET /checkAuth
+INFO - App:  2023/12/14 23:18:21.257287 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 23:18:21.276583 GET /websocket
+INFO - App:  2023/12/14 23:18:21.285659 User is not logged in
+INFO - App:  2023/12/14 23:18:21.285708 session for user 'nil' is added to the context
+INFO - App:  2023/12/14 23:18:21.291871 ReadPump is closing connection 0xc0000fe6e0  of client  'addr: 0xc00008a960 || User: '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5' (ID:'no') || connection: 0xc0000fe6e0 || channels: clientRegistered 0xc00002c7e0  |  ReceivedMessages 0xc00008a9c0' : &websocket.CloseError{Code:1001, Text:""}
+INFO - App:  2023/12/14 23:18:21.292786 ReadPump closed connection 0xc0000fe6e0

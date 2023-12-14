@@ -12,7 +12,10 @@ import { ws } from '../jsModules/ws';
         console.log(resp) */
         // add the post to the posts array
 
-        ws.connection.send("sending test data")
+        ws.connection.send({
+            type: "test type",
+            payload: "test payload"
+        })
         // placeholder new post
         const postObj = {}
         const formData = new FormData(e.target) 
