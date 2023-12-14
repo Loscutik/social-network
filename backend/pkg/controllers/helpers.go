@@ -47,13 +47,7 @@ func getPosts(app *application.Application, currConnection *wsconnection.UsersCo
 	return posts, nil
 }
 
-func DeleteClientAndSendUserOffline(app *application.Application, uc *wsconnection.UsersConnection, client *chat.Client) error {
-	app.Hub.UnRegisterFromHub(client)
-	if client.UserID != "" {
-		return SendOfflineUserToUsers(app, uc, client.UserID, client.UserName)
-	}
-	return nil
-}
+
 
 func renewClientForUser(app *application.Application, uc *wsconnection.UsersConnection, session *session.Session) error {
 	oldClient := uc.Client
@@ -63,7 +57,7 @@ func renewClientForUser(app *application.Application, uc *wsconnection.UsersConn
 	}
 	app.InfoLog.Printf("registered new client: %s", uc.Client)
 
-	err = DeleteClientAndSendUserOffline(app, uc, oldClient)
+	err = wsconnection.DeleteClientAndSendUserOffline(app, uc, oldClient) //TODO this func shouldn't be in wsconnection, but wsconnection uses it. consider this logic after creating broadcast in the hub after 
 	if err != nil {
 		return err
 	}

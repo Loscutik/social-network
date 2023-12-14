@@ -1,4 +1,4 @@
-package wsrouter
+package wsconnection
 
 import (
 	"errors"
@@ -7,13 +7,36 @@ import (
 	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
+
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"github.com/gorilla/websocket"
 )
+
+type Replier interface {
+	SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error
+}
+
+type (
+	FuncReplyCreator func(*application.Application, *UsersConnection, webmodel.WSMessage) (any, error)
+	FuncReplier      func(*application.Application, *UsersConnection, webmodel.WSMessage) error
+)
+
+var Repliers map[string]Replier
+
+func (fRC FuncReplyCreator) SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error {
+	replyData, err := fRC(app, currConnection, wsMessage)
+	if err != nil {
+		return err
+	}
+
+	return currConnection.SendReply(app, wsMessage, replyData)
+}
+
+func (fR FuncReplier) SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error {
+	return fR(app, currConnection, wsMessage)
+}
 
 const (
 	// Time allowed to write a message to the peer.
@@ -36,10 +59,10 @@ var NewLine = []byte("\n")
 // The application runs readPump in a per-connection goroutine. The application
 // ensures that there is at most one reader on a connection by executing all
 // reads from this goroutine.
-func ReadPump(app *application.Application, uc *wsconnection.UsersConnection, w http.ResponseWriter) {
+func (uc *UsersConnection) ReadPump(app *application.Application, w http.ResponseWriter) {
 	defer func() {
 		// (online changes)app.Hub.UnRegisterFromHub(uc.Client)
-		err := controllers.DeleteClientAndSendUserOffline(app, uc, uc.Client)
+		err := DeleteClientAndSendUserOffline(app, uc, uc.Client)
 		if err != nil {
 			app.ErrLog.Printf("ReadPump: error client delete: %v", err)
 		}
@@ -76,13 +99,13 @@ func ReadPump(app *application.Application, uc *wsconnection.UsersConnection, w 
 			// 	}
 			// }
 		} else {
-			replier, ok := repliers[message.Type]
+			replier, ok := Repliers[message.Type]
 			if !ok {
 				app.ErrLog.Printf("unknown type message received: %s", message.Type)
 				continue
 			}
 
-			err := replier(app, uc, message)
+			err := replier.SendReply(app, uc, message)
 			if err != nil && !errors.Is(err, webmodel.ErrWarning) {
 				break
 			}
@@ -96,7 +119,7 @@ func ReadPump(app *application.Application, uc *wsconnection.UsersConnection, w 
 // A goroutine running writePump is started for each connection. The
 // application ensures that there is at most one writer to a connection by
 // executing all writes from this goroutine.
-func WritePump(app *application.Application, uc *wsconnection.UsersConnection) {
+func (uc *UsersConnection) WritePump(app *application.Application) {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {
 		ticker.Stop()
@@ -158,5 +181,38 @@ func writeMessage(app *application.Application, w io.WriteCloser, message []byte
 	if err != nil {
 		return err
 	}
+	return nil
+}
+
+func DeleteClientAndSendUserOffline(app *application.Application, uc *UsersConnection, client *chat.Client) error {
+	app.Hub.UnRegisterFromHub(client)
+	if client.UserID != "" {
+		return SendOfflineUserToUsers(app, uc, client.UserID, client.UserName)
+	}
+	return nil
+}
+
+/*
+sends online status of the user (userOff) to the all online users.
+*/
+func SendOfflineUserToUsers(app *application.Application, currConnection *UsersConnection, userOffID, userOffUserName string) error {
+	onlineUsers := app.Hub.GetOnlineUsers()
+
+	var errs error
+	userOff := webmodel.UserRes{
+		ID:       userOffID,
+		UserName: userOffUserName,
+	}
+
+	for _, client := range onlineUsers {
+		err := currConnection.SendMessageToOtherClient(app, client, webmodel.OfflineUser, userOff)
+		if err != nil {
+			errs = errors.Join(errs, currConnection.ErrMarshalJSON(app, err))
+		}
+	}
+	if errs != nil {
+		return errors.Join(webmodel.ErrWarning, errs)
+	}
+
 	return nil
 }

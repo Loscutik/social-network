@@ -170,7 +170,7 @@ func createCookie(value string, expiresAt time.Time) *http.Cookie {
 	return &http.Cookie{
 		Name:     "userLoggedIn",
 		Value:    value,
-		MaxAge:   3600,
+		MaxAge:   3600, // one hour
 		Expires:  expiresAt,
 		Path:     "http://localhost:8080", // TODO: path of the frontend?
 		SameSite: http.SameSiteNoneMode,

@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"log"
 	"net/http"
-	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/routes"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/routes/wsrouter"
 )
 
 var port = "8000" // DB   *sqlite.DBModel
@@ -19,38 +19,34 @@ func main() {
 	var err error
 
 	// app keeps all dependences used by handlers
-	app, err := application.New()
-	if err != nil {
-		app.ErrLog.Fatalln(err)
-	}
 
 	testDB, err := parseArgs() // parse arguments,  default testDB is false
 	if err != nil {
-		app.ErrLog.Fatalln(err)
+		log.Fatalln(err)
 	}
 
-	app.DBModel, err = sqlite.InitDB(testDB)
+	dbModel, err := sqlite.InitDB(testDB)
 	if err != nil {
-		app.ErrLog.Fatalf("Failed to initialize database: %v", err)
+		log.Fatalf("Failed to initialize database: %v", err)
 	}
+	defer dbModel.DB.Close()
 
-	defer app.DBModel.DB.Close()
+	addr := fmt.Sprintf(":%s", port)
+	app := application.New(dbModel, addr)
+	if err != nil {
+		log.Fatalln(err)
+	}
 
 	mux := http.NewServeMux()
-	mux = routes.CreateAPIroutes(mux, app)
-	addr := fmt.Sprintf(":%s", port)
-	server := &http.Server{
-		Addr:         addr,
-		Handler:      mux,
-		ReadTimeout:  15 * time.Second,
-		WriteTimeout: 15 * time.Second,
-		IdleTimeout:  15 * time.Second,
-		ErrorLog:     app.ErrLog,
-	}
-	app.Server = server
+	app.Server.Handler = routes.CreateAPIroutes(mux, app)
 
+	go app.Hub.Run()
+	app.InfoLog.Println("The chat Hub is running...")
+
+	wsrouter.CreateAPIwsrouters()
+	
 	log.Println("main: running server on port", port)
-	if err := server.ListenAndServe(); err != nil {
+	if err := app.Server.ListenAndServe(); err != nil {
 		app.ErrLog.Fatalf("main: couldn't start server: %v\n", err)
 	}
 }

@@ -60,7 +60,7 @@ func CreateAPIroutes(mux *http.ServeMux, app *application.Application) *http.Ser
 	mux.Handle("/submitPost", routerMiddleware(app, handlers.SubmitPost(app)))
 	mux.Handle("/getAllPosts", routerMiddleware(app, handlers.GetAllPosts(app)))
 	mux.Handle("/submitComment", routerMiddleware(app, handlers.SubmitComment(app)))
-	mux.Handle("/websocket", routerMiddleware(app, handlers.WebsocketConnectionHandler())) // websocket stuff here
+	mux.Handle("/websocket", routerMiddleware(app, handlers.IndexWs(app))) // websocket stuff here
 	mux.Handle("/checkAuth", routerMiddleware(app, passAuth()))                            // for initial page loading to check if a user is logged in
 	return mux
 }
