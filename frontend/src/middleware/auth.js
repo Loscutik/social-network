@@ -1,8 +1,13 @@
+import { ws } from "../jsModules/ws.js"
+
 export default async function checkAuth() {
   const cookie = getCookieValue("userLoggedIn")
   if (cookie != undefined) {
     const authenticated = await checkSessionID()
     if (authenticated) {
+      ws.launchWebsocket()
+      console.log(ws.connection)
+      // launch websocket here
       return true
     }
   } 
