@@ -6,3 +6,9 @@
 body {
     font-family: 'Inter', sans-serif;
 }
+
+.sideBar {
+    margin: 30px;
+    border: solid 1px;
+    left: 0;
+}
