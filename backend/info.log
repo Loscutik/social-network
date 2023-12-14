@@ -309,3 +309,32 @@ INFO - App:  2023/12/14 13:11:35.710252 GET /checkAuth
 INFO - App:  2023/12/14 13:11:35.710446 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
 INFO - App:  2023/12/14 13:11:38.657931 GET /checkAuth
 INFO - App:  2023/12/14 13:11:38.658169 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:46:55.563563 The chat Hub is running...
+INFO - App:  2023/12/14 21:53:12.929331 session tocken 'a50e7380-f99c-47ac-95bf-f0aea8640906' is added for the user ID '5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5'
+INFO - App:  2023/12/14 21:53:15.404451 GET /checkAuth
+INFO - App:  2023/12/14 21:53:15.404674 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:53:15.415175 GET /websocket
+INFO - App:  2023/12/14 21:53:15.415422 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:53:15.415624 connection 0xc000142160 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 21:55:26.990295 GET /checkAuth
+INFO - App:  2023/12/14 21:55:26.990703 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:55:27.032340 GET /websocket
+INFO - App:  2023/12/14 21:55:27.032621 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:55:27.032779 connection 0xc0000a4420 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 21:56:30.042250 GET /checkAuth
+INFO - App:  2023/12/14 21:56:30.042571 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:56:30.073473 GET /websocket
+INFO - App:  2023/12/14 21:56:30.073800 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:56:30.074025 connection 0xc00023e840 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 21:56:46.517933 The chat Hub is running...
+INFO - App:  2023/12/14 21:56:56.059616 GET /checkAuth
+INFO - App:  2023/12/14 21:56:56.059899 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:56:56.098865 GET /websocket
+INFO - App:  2023/12/14 21:56:56.099274 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:56:56.099613 connection 0xc000236160 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/14 21:58:00.361146 The chat Hub is running...
+INFO - App:  2023/12/14 21:58:05.680743 GET /checkAuth
+INFO - App:  2023/12/14 21:58:05.680964 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:58:05.691735 GET /websocket
+INFO - App:  2023/12/14 21:58:05.692113 session for user 'name: no (id: 5bbb8cb5-40ad-43d2-909b-8adeb38ad5b5)' is added to the context
+INFO - App:  2023/12/14 21:58:05.692395 connection 0xc0000ec160 to '/websocket' is upgraded to the WebSocket protocol

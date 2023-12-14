@@ -115,14 +115,14 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		if !ok {
 			app.ErrLog.Println("error getting session from request context")
 			w.Header().Add("Access-Control-Allow-Origin", "*")
-			errorhandle.Forbidden(app,w,r)
+			errorhandle.Forbidden(app, w, r)
 			return
 		}
-	
+
 		if !sess.IsLoggedin() {
 			app.ErrLog.Println("unauthorized session in request context")
 			w.Header().Add("Access-Control-Allow-Origin", "*")
-			errorhandle.Forbidden(app,w,r)
+			errorhandle.Forbidden(app, w, r)
 			return
 		}
 

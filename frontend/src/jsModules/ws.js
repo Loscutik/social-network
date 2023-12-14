@@ -1,5 +1,14 @@
 
-const ws = new WebSocket('ws://localhost:8080');
+class Socket {
+    constructor() {
+        this.connection
+    }
+    launchWebsocket() {
+        this.connection = new WebSocket('ws://localhost:8000/websocket');
+    }
+}
+
+export const ws = new Socket
 
 ws.onopen = function (event) {
     console.log('WebSocket connection opened:', event);

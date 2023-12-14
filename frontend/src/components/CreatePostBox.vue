@@ -1,5 +1,6 @@
 <script setup>
     import {submitPost} from '../jsModules/requests.js'
+import { ws } from '../jsModules/ws';
     const props = defineProps(
         {
             posts: Array,
@@ -11,7 +12,7 @@
         console.log(resp) */
         // add the post to the posts array
 
-
+        ws.connection.send("sending test data")
         // placeholder new post
         const postObj = {}
         const formData = new FormData(e.target) 
