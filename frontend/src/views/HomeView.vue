@@ -31,13 +31,12 @@
   
   // then have the handler function add all posts into posts.value
 
-
 </script>
 
 <script>
-export function renderPosts(data) { // doesn't work with reactive stuff, need to rework it into script setup
-    console.log("post data in homeview", data)
-  }
+  export function renderPosts(data) { // doesn't work with reactive stuff, need to rework it into script setup
+      console.log("post data in homeview", data)
+    }
 </script>
 
 <template>
