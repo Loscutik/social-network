@@ -5,20 +5,39 @@
   import Chat from "../components/Chat.vue"; 
   import { ref } from 'vue';
   import CreatePostBox from '../components/CreatePostBox.vue';
-  import { getAllPosts } from '../jsModules/requests.js';
   import LeftInfoBar from '../components/LeftMainPageInfoBar.vue';
+  import getAllPosts from '../js_modules/ws_requests/getAllPosts';
+  import ws from "../js_modules/ws";
   
-  const posts = ref([])
-  getAllPosts().then(result => {
-    posts.value = result
-    console.log(posts.value)
-  })
-  
+  function getNewPosts() { // have this activate when at the bottom of posts
+    getAllPosts(offset.value) // send ws message to get all posts
+  }
   const isChatOpen = ref(false); // Add isChatOpen ref
   const openChatWindow = () => { // Method to open the chat window
     isChatOpen.value = true;
   };
   const newPostText="New Post"
+
+
+  const posts = ref([])
+  const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
+
+  // add check if websocket is loaded
+  ws.connection.addEventListener("open", (event) => {
+    getNewPosts()
+  });
+
+  
+  
+  // then have the handler function add all posts into posts.value
+
+
+</script>
+
+<script>
+export function renderPosts(data) { // doesn't work with reactive stuff, need to rework it into script setup
+    console.log("post data in homeview", data)
+  }
 </script>
 
 <template>

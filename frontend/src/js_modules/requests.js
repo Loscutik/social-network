@@ -109,26 +109,6 @@ export async function sendLogout() {
     }
 }
 
-export async function getAllPosts() {
-    try {
-        const init = {
-            method: "GET",
-            credentials: 'include', // this will send the cookie in the request
-        }
-        const resp = await fetch("https://jsonplaceholder.typicode.com/posts", init) // placeholder endpoint //http://localhost:8000/getAllPosts
-        if (resp.ok) {
-            const parsed = await resp.json()
-            //console.log(parsed)
-            return parsed
-        } else {
-            throw new Error(resp.statusText)
-        }
-    } catch (error) {
-        
-        console.log(error)
-        return error
-    }
-}
 
 export async function submitPost(e) {
     const postObj = {}
@@ -159,3 +139,26 @@ export async function submitPost(e) {
         alert(err)
     }
 }
+
+
+/*
+export async function getAllPosts() {
+    try {
+        const init = {
+            method: "GET",
+            credentials: 'include', // this will send the cookie in the request
+        }
+        const resp = await fetch("https://jsonplaceholder.typicode.com/posts", init) // placeholder endpoint //http://localhost:8000/getAllPosts
+        if (resp.ok) {
+            const parsed = await resp.json()
+            //console.log(parsed)
+            return parsed
+        } else {
+            throw new Error(resp.statusText)
+        }
+    } catch (error) {
+        
+        console.log(error)
+        return error
+    }
+}*/
