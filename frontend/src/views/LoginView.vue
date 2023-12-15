@@ -1,5 +1,5 @@
 <script setup>
-    import { sendLogin } from '../jsModules/requests.js';
+    import { sendLogin } from '../js_modules/requests.js';
     import { ref } from 'vue';
     let error = ref()
     async function handleLogin(e) {

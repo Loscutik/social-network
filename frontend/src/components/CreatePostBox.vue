@@ -1,6 +1,5 @@
 <script setup>
-    import {submitPost} from '../jsModules/requests.js'
-import { ws } from '../jsModules/ws';
+    import  ws  from '../js_modules/ws';
     const props = defineProps(
         {
             posts: Array,
@@ -26,7 +25,18 @@ import { ws } from '../jsModules/ws';
         console.log(postObj)
         props.posts.unshift(postObj)
     }
+
+    
 </script>
+
+<script>
+    export function addPost() {
+
+    }
+
+</script>
+
+
 
 <template>
     <div class="bg-gradient-to-r from-cyan-500 to-purple-500 m-20 p-5 rounded">

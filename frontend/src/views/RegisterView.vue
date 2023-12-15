@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { sendRegister } from '../jsModules/requests.js';
+import { sendRegister } from '../js_modules/requests.js';
     let error = ref()
     async function handleRegister(e) {
         error.value = await sendRegister(e)
