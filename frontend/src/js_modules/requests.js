@@ -1,3 +1,5 @@
+import wsResponseRouter from "./ws_router"
+
 // here we make the fetch requests to the server
 export async function fetchUserPosts() {
     const init = {
@@ -96,6 +98,7 @@ export async function sendLogout() {
         const resp = await fetch("http://localhost:8000/logout", init)
         if (resp.ok) {
             console.log("logout ok")
+            // TODO: import ws variable and close websocket connection
             document.cookie = "userLoggedIn=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"; 
             window.location.href = "/";
         } else {
