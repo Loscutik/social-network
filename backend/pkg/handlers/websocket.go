@@ -1,10 +1,7 @@
 package handlers
 
 import (
-	"encoding/json"
 	"errors"
-	"fmt"
-	"log"
 	"net/http"
 
 	"github.com/gorilla/websocket"
@@ -13,7 +10,6 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
@@ -25,7 +21,7 @@ var upgrader = websocket.Upgrader{
 }
 
 var connectedClients = make(map[string]*websocket.Conn) // list of active clients
-
+/*
 func WebsocketConnectionHandler() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Retrieve user information (userID) from the request context (this is given to the req context in the middleware)
@@ -67,7 +63,6 @@ func WebsocketConnectionHandler() http.Handler {
 		}
 	})
 }
-
 func handleWebsocketMessage(conn *websocket.Conn, msg models.Message) {
 	switch msg.MessageType {
 	case "msg":
@@ -80,6 +75,7 @@ func handleWebsocketMessage(conn *websocket.Conn, msg models.Message) {
 		fmt.Println("Unsupported messageType in websocket connection:", msg.MessageType)
 	}
 }
+
 
 func handleChatMessage(conn *websocket.Conn, msg models.Message) {
 	// Check if the message is intended for a specific user
@@ -104,6 +100,7 @@ func handleLoginAction(conn *websocket.Conn, msg models.Message) {
 func handleLogoutAction(conn *websocket.Conn, msg models.Message) {
 	// remove user from connectedClients map when they clicked log out
 }
+*/
 
 // IndexWs handles websocket requests from the main page. URL: /ws
 func IndexWs(app *application.Application) http.HandlerFunc {

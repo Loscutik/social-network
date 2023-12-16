@@ -25,9 +25,15 @@ const (
 	ChatPortion            = "chatPortion"
 	NewOnlineUser          = "newOnlineUser"
 	OfflineUser            = "offlineUser"
+	CreateGroup            = "createGroup"
 )
 
 var ErrWarning = errors.New("Warning")
+
+type Payload struct {
+	Result string `json:"result"`
+	Data   any    `json:"data,omitempty"`
+}
 
 type WSMessage struct {
 	Type    string          `json:"type"`
@@ -59,11 +65,6 @@ func CreateMessage(messageType string, result string, data any) (WSMessage, erro
 		Payload: payload,
 	}
 	return message, nil
-}
-
-type Payload struct {
-	Result string `json:"result"`
-	Data   any    `json:"data,omitempty"`
 }
 
 func isEmpty(field string) bool {

@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"fmt"
+	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
@@ -56,8 +57,9 @@ func createPostFromWebModelPost(postData webmodel.Post) *models.Post {
 		Theme:      postData.Theme,
 		Categories: postData.Categories,
 		Content: models.Content{
-			Text:   postData.Content,
-			Images: nil,
+			Text:       postData.Content,
+			Images:     nil,
+			DateCreate: time.Now(),
 		},
 	}
 }

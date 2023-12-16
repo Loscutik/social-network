@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"reflect"
 	"strings"
-	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
@@ -41,26 +40,20 @@ inserts a new post into DB, returns an ID for the post
 func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 	joinedCats := strings.Join(post.Categories, ";")
 
-	var strOfImages sql.NullString
-	if len(post.Content.Images) != 0 {
-		strOfImages.String = strings.Join(post.Content.Images, ",")
-		strOfImages.Valid = true
-	}
+	strOfImages := helpers.ImagesToNullString(post.Content.Images)
 
 	postID, err := helpers.GenerateNewUUID()
 	if err != nil {
 		return nil, err
 	}
 	// TODO may be get date from frontend - it could be more precise
-	dateCreate := time.Now()
 
 	q := `INSERT INTO posts (id, theme, content, images, category, userID, dateCreate, commentsQuantity) VALUES (?,?,?,?,?,?,?,?)`
-	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, joinedCats, post.Content.UserID, dateCreate, 0)
+	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, joinedCats, post.Content.UserID, post.Content.DateCreate, 0)
 	if err != nil {
 		return nil, err
 	}
 
-	post.Content.DateCreate = dateCreate
 	post.ID = postID
 	post.Comments = nil
 	post.CommentsQuantity = 0

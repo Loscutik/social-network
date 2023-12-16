@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"strings"
 	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/helpers"
@@ -53,8 +52,6 @@ func (f *DBModel) CreatePrivateChat(userID1, userID2 string) (models.Chat, error
 inserts a new chat message into DB, returns an ID for the message
 */
 func (f *DBModel) AddPrivateChatMessage(chatID string, authorID string, content string, images []string, dateCreate time.Time) (string, error) {
-	var strOfImages sql.NullString
-
 	id, err := helpers.GenerateNewUUID()
 	if err != nil {
 		return "", err
@@ -64,10 +61,8 @@ func (f *DBModel) AddPrivateChatMessage(chatID string, authorID string, content 
 	if err != nil {
 		return "", fmt.Errorf("failed in getting a chatMembersID: %w", err)
 	}
-	if len(images) != 0 {
-		strOfImages.String = strings.Join(images, ",")
-		strOfImages.Valid = true
-	}
+
+	strOfImages := helpers.ImagesToNullString(images)
 
 	q := `INSERT INTO chat_messages (id, content, images, chat_membersID, dateCreate) VALUES (?,?,?,?)`
 	_, err = f.DB.Exec(q, id, content, strOfImages, chatMembersID, dateCreate)

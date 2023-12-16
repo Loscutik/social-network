@@ -24,6 +24,7 @@ func CreateAPIwsrouters() {
 		webmodel.SendMessageToOpendChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToOpenedChat)),
 		webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
 		webmodel.ChatPortion:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
+		webmodel.CreateGroup:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
 	}
 }
 
@@ -36,6 +37,6 @@ func sendReplyForLoggedUser(next wsconnection.Replier) wsconnection.Replier {
 			return err
 		}
 
-		return next.SendReply(app,currConnection, wsMessage)
+		return next.SendReply(app, currConnection, wsMessage)
 	})
 }
