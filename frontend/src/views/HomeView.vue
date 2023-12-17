@@ -31,7 +31,6 @@
   
   // then have the handler function add all posts into posts.value
 
-
 </script>
 
 <script>
