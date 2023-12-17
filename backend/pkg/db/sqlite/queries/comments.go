@@ -147,14 +147,8 @@ func (f *DBModel) GetCommentByID(id, userIDForReaction string) (*models.Comment,
 inserts a new comment into DB, returns an ID for the comment
 */
 func (f *DBModel) AddComment(postID string, text string, images []string, authorID string) (*models.Comment, error) {
-	var strOfImages sql.NullString
+	strOfImages:=helpers.ImagesToNullString(images)
 
-	if len(images) != 0 {
-		strOfImages.String = strings.Join(images, ",")
-		strOfImages.Valid = true
-	}
-
-	var err error
 	commentID, err := helpers.GenerateNewUUID()
 	if err != nil {
 		return nil, err

@@ -3,8 +3,6 @@ package models
 import (
 	"errors"
 	"time"
-
-	"github.com/gorilla/websocket"
 )
 
 const (
@@ -42,7 +40,7 @@ type User struct {
 	Password        string    `json:"password"`
 	Email           string    `json:"email,omitempty"`
 	DateCreate      time.Time `json:"dateCreate,omitempty"`
-	DateBirth       time.Time    `json:"dateOfBirth,omitempty"`
+	DateBirth       time.Time `json:"dateOfBirth,omitempty"`
 	Gender          string    `json:"gender,omitempty"`
 	FirstName       string    `json:"firstName,omitempty"`
 	LastName        string    `json:"lastName,omitempty"`
@@ -102,12 +100,19 @@ type Comment struct {
 	PostID  string  `json:"postID"`
 	Content Content `json:"content"`
 }
+type UserBase struct {
+	UserID   string `json:"userID"`
+	UserName string `json:"userName"`
+}
 
 type Group struct {
-	ID       string         `json:"id"`
-	Name     string         `json:"name"`
-	Type     int            `json:"type"`
-	Messages []*ChatMessage `json:"messages,omitempty"`
+	ID          string     `json:"id"`
+	Name        string     `json:"name"`
+	Description string     `json:"description"`
+	CreatorID   string     `json:"creator_id"`
+	DateCreate  time.Time  `json:"dateCreate"`
+	Members     []UserBase `json:"members"`
+	Posts       []*Post    `json:"posts"`
 }
 
 // type GroupMessage struct {
@@ -146,20 +151,21 @@ type Session struct {
 	Expired time.Time `json:"expired,omitempty"`
 }
 
-type Message struct {
-	MessageID   string
-	Body        string `json:"body"`
-	SenderID    string `json:"sender"`
-	ReceiverID  string `json:"Receiver"`
-	MessageType string `json:"messageType"` // msg, login, logout
-}
+/*
+	type Message struct {
+		MessageID   string
+		Body        string `json:"body"`
+		SenderID    string `json:"sender"`
+		ReceiverID  string `json:"Receiver"`
+		MessageType string `json:"messageType"` // msg, login, logout
+	}
 
-type Connection struct {
-	client   websocket.Conn
-	userName string
-	userID   string
-}
-
+	type Connection struct {
+		client   websocket.Conn
+		userName string
+		userID   string
+	}
+*/
 type Migration struct {
 	Version int
 	Dirty   int

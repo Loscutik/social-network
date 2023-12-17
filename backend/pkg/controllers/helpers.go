@@ -3,6 +3,7 @@ package controllers
 import (
 	"errors"
 	"fmt"
+	"strings"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
@@ -47,8 +48,6 @@ func getPosts(app *application.Application, currConnection *wsconnection.UsersCo
 	return posts, nil
 }
 
-
-
 func renewClientForUser(app *application.Application, uc *wsconnection.UsersConnection, session *session.Session) error {
 	oldClient := uc.Client
 	err := createNewClientAndSendUserOnline(app, uc, uc.Client.Conn, uc.Client.ReceivedMessages, uc.Client.ClientRegistered)
@@ -57,7 +56,7 @@ func renewClientForUser(app *application.Application, uc *wsconnection.UsersConn
 	}
 	app.InfoLog.Printf("registered new client: %s", uc.Client)
 
-	err = wsconnection.DeleteClientAndSendUserOffline(app, uc, oldClient) //TODO this func shouldn't be in wsconnection, but wsconnection uses it. consider this logic after creating broadcast in the hub after 
+	err = wsconnection.DeleteClientAndSendUserOffline(app, uc, oldClient) // TODO this func shouldn't be in wsconnection, but wsconnection uses it. consider this logic after creating broadcast in the hub after
 	if err != nil {
 		return err
 	}
@@ -71,4 +70,12 @@ func createNewClientAndSendUserOnline(app *application.Application, uc *wsconnec
 		return SendOnlineUsers(app, uc)
 	}
 	return nil
+}
+
+func handleErrAddToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, description string, err error) error {
+	errmessage := fmt.Sprintf("save %s in DB failed", description)
+	if strings.Contains(err.Error(), "constraint") {
+		return currConnection.BadRequestHelper(app, message, fmt.Sprintf("%s: %v", errmessage, err))
+	}
+	return currConnection.ErrHelper(app, errmessage, err)
 }

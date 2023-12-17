@@ -71,7 +71,8 @@ func ReplySendMessageToOpenedChat(app *application.Application, currConnection *
 
 	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.OpenedChatWith.ChatID, currConnection.Session.User.ID, chatMessage.Content, nil, chatMessage.DateCreate)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("save chat message in DB failed: '%s'", chatMessage.Content), err)
+		return nil, handleErrAddToDB(app, currConnection, message, 
+			fmt.Sprintf("chat message ('%s') from userID '%s'", chatMessage.Content, currConnection.Session.User.ID), err)
 	}
 
 	err = sendMessageToRecipient(app, currConnection, chatMessage)

@@ -21,7 +21,7 @@ func ReplyNewComment(app *application.Application, currConnection *wsconnection.
 		return nil, currConnection.BadRequestHelper(app, message, errmessage)
 	}
 
-	err = saveCommentToDB(app, currConnection, comment, currConnection.Session.User.ID)
+	err = saveCommentToDB(app, currConnection, message, comment, currConnection.Session.User.ID)
 	if err != nil {
 		return nil, err
 	}
@@ -34,12 +34,13 @@ func ReplyNewComment(app *application.Application, currConnection *wsconnection.
 	return post, nil
 }
 
-func saveCommentToDB(app *application.Application, currConnection *wsconnection.UsersConnection, comment webmodel.Comment, authorID string) error {
+func saveCommentToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, comment webmodel.Comment, authorID string) error {
 	// dateCreate := comment.DateCreate //TODO get date from frontEnd
 
 	id, err := app.DBModel.AddComment(comment.PostID, comment.Content, nil, authorID)
 	if err != nil {
-		return currConnection.ErrHelper(app, "insert a new comment to DB failed", err)
+		return handleErrAddToDB(app, currConnection, message, 
+			fmt.Sprintf("a new comment to post '%s' from userID '%s'", comment.PostID, authorID), err)
 	}
 
 	app.InfoLog.Printf("A comment is added to DB. id: '%s'", id)

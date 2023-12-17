@@ -65,3 +65,16 @@ func PayloadToReaction(payload json.RawMessage) (webmodel.Reaction, error) {
 	err := json.Unmarshal(payload, &react)
 	return react, err
 }
+
+func PayloadToGroup(payload json.RawMessage) (webmodel.Group, error) {
+	var group webmodel.Group
+	err := json.Unmarshal(payload, &group)
+	return group, err
+}
+
+func PayloadToUserInGroup(payload json.RawMessage) (webmodel.UserInGroup, error) {
+	var userInGroup webmodel.UserInGroup
+	err := json.Unmarshal(payload, &userInGroup)
+	return userInGroup, err
+}
+

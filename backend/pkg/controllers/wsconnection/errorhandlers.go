@@ -11,7 +11,7 @@ import (
 
 func (uc *UsersConnection) ErrHelper(app *application.Application, errMessage string, err error) error {
 	errorhandle.WebSocketError(app, uc.Client, errMessage, err)
-	return fmt.Errorf("%s: %w", errMessage, err)
+	return fmt.Errorf("%s: %#v", errMessage, err)
 }
 
 func (uc *UsersConnection) ErrCreateMessage(app *application.Application, err error) error {

@@ -53,7 +53,7 @@ func (p *Post) String() string {
 	if p == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("id: %s | Theme: %s\nMessage: \n%s\nCategories: \n%v\nComments(%d): \n%v\n",
+	return fmt.Sprintf("id: %s | Theme: %s\nContent: \n%s\nCategories: \n%v\nComments(%d): \n%v\n",
 		p.ID, p.Theme, p.Content.String(), p.Categories, p.CommentsQuantity, p.Comments)
 }
 
@@ -69,7 +69,7 @@ func (c *Content) String() string {
 	if c == nil {
 		return "nil"
 	}
-	return fmt.Sprintf("   Author: \n   ID: %v\n   username: %v\n   Content: %s\n   DataCreate: %s | Likes: %#v | UserReaction: %#v\n",
+	return fmt.Sprintf("   Author: \n   ID: %v\n   username: %v\n   Text: %s\n   DataCreate: %s | Likes: %#v | UserReaction: %#v\n",
 		c.UserID, c.UserName, c.Text, c.DateCreate.String(), c.Likes, c.UserReaction)
 }
 
@@ -87,20 +87,25 @@ func (c *Category) String() string {
 	}
 	return fmt.Sprintf("categ id: %s | name: %s\n", c.ID, c.Name)
 }
-
-func (c *Group) String() string {
-	if c == nil {
+func (ub UserBase) String() string {
+	return fmt.Sprintf(`%s (id: %s)`, ub.UserName, ub.UserID)
+}
+func (g *Group) String() string {
+	if g == nil {
 		return "nil"
 	}
-	// members := ""
-	// for _, m := range c.Members {
-	// 	members += fmt.Sprintf("- %s(id%d) -", m.Name, m.ID)
-	// }
-	messages := ""
-	for _, m := range c.Messages {
-		messages += fmt.Sprintf("%s\n--------\n", m)
+	members := ""
+	for _, m := range g.Members {
+		members += fmt.Sprintf("- %s\n", m)
 	}
-	return fmt.Sprintf("chat id: %s | name: %s | type: %d  \n   Messages:\n%s\n\n", c.ID, c.Name, c.Type, messages)
+
+	posts := ""
+	for _, p := range g.Posts {
+		posts += fmt.Sprintf("%s\n------------------\n", p)
+	}
+
+	return fmt.Sprintf("\nGroup: '%s' (id: '%s') -----------\n    Description:'%s'\n    Created:%s by user id:%s\n    Members:\n%s\n    Posts:\n%s",
+	 g.Name,g.ID,g.Description, g.DateCreate, g.CreatorID,members, posts)
 }
 
 func (m ChatMessage) String() string {

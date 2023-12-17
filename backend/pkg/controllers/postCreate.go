@@ -2,6 +2,7 @@ package controllers
 
 import (
 	"fmt"
+	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
@@ -22,7 +23,7 @@ func ReplyNewPost(app *application.Application, currConnection *wsconnection.Use
 		return nil, currConnection.BadRequestHelper(app, message, errmessage)
 	}
 
-	err = savePostToDB(app, currConnection, postData)
+	err = savePostToDB(app, currConnection, message, postData)
 	if err != nil {
 		return nil, err
 	}
@@ -35,7 +36,7 @@ func ReplyNewPost(app *application.Application, currConnection *wsconnection.Use
 	return posts, nil
 }
 
-func savePostToDB(app *application.Application, currConnection *wsconnection.UsersConnection, postData webmodel.Post) error {
+func savePostToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, postData webmodel.Post) error {
 	// dateCreate := postData.DateCreate //TODO get date from FrontEnd
 	post := createPostFromWebModelPost(postData)
 	post.Content.UserID = currConnection.Session.User.ID
@@ -44,7 +45,8 @@ func savePostToDB(app *application.Application, currConnection *wsconnection.Use
 	var err error
 	post, err = app.DBModel.AddPost(post)
 	if err != nil {
-		return currConnection.ErrHelper(app, "insert a new post to DB failed", err)
+		return handleErrAddToDB(app, currConnection, message, 
+			fmt.Sprintf("a new post from userID '%s'", post.Content.UserID), err)
 	}
 
 	app.InfoLog.Printf("Post is added to DB. id: '%s' categories: '%v' ", post.ID, postData.Categories)
@@ -56,8 +58,9 @@ func createPostFromWebModelPost(postData webmodel.Post) *models.Post {
 		Theme:      postData.Theme,
 		Categories: postData.Categories,
 		Content: models.Content{
-			Text:   postData.Content,
-			Images: nil,
+			Text:       postData.Content,
+			Images:     nil,
+			DateCreate: time.Now(),
 		},
 	}
 }
