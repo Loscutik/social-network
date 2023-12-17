@@ -26,10 +26,18 @@ const (
 	NewOnlineUser          = "newOnlineUser"
 	OfflineUser            = "offlineUser"
 	CreateGroup            = "createGroup"
+	AddUserToGroup         = "addUserToGroup"
+	GroupMembers           = "groupMembers"
 )
 
 var ErrWarning = errors.New("Warning")
 
+/*
+	 message payload's data are
+		- string for IDs
+		- int for offsets
+		- struct from this package if the pauyload is json object
+*/
 type Payload struct {
 	Result string `json:"result"`
 	Data   any    `json:"data,omitempty"`

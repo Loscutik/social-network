@@ -10,7 +10,7 @@ type Group struct {
 	DateCreate  time.Time `json:"dateCreate,omitempty"`
 }
 
-func (g *Group) Validate() string {
+func (g Group) Validate() string {
 	// if g.DateCreate.Before(time.Date(2023, time.September, 1, 0, 0, 0, 0, time.UTC)) {
 	// 	return "Date is too old"
 	// }
@@ -26,3 +26,20 @@ func (g *Group) Validate() string {
 	return ""
 }
 
+type UserInGroup struct {
+	GroupID string `json:"groupId"`
+	UserID  string `json:"userId"`
+}
+
+func (ug UserInGroup) Validate() string {
+	
+	if isEmpty(ug.GroupID) {
+		return "GroupID is missing"
+	}
+
+	if isEmpty(ug.UserID) {
+		return "UserID is missing"
+	}
+
+	return ""
+}

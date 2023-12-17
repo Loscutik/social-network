@@ -53,6 +53,16 @@ func (f *DBModel) AddUserToGroup(groupID, userID string) error {
 	return nil
 }
 
+func (f *DBModel) DeletUserFromGroup(groupID, userID string) error {
+	q := `DELETE FROM group_members WHERE groupID=? AND userID=?`
+	_, err := f.DB.Exec(q, groupID, userID)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+
 /*
 adds a new group message into DB, returns an ID for the message
 */
@@ -101,7 +111,7 @@ func (f *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) {
 
 	for rows.Next() {
 		var user models.UserBase
-		err := rows.Scan(&groupID, &user.UserID, user.UserName)
+		err := rows.Scan(&user.UserID, &user.UserName)
 		if err != nil {
 			return members, fmt.Errorf("GetListOfMembers row scan failed: %w", err)
 		}

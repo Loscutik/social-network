@@ -3,6 +3,7 @@ package tests
 import (
 	"database/sql"
 	"fmt"
+	"reflect"
 	"testing"
 	"time"
 
@@ -83,7 +84,7 @@ func TestCreateGroup(t *testing.T) {
 	}
 }
 
-func TestAddUserToGroup(t *testing.T) {
+func TestAddDelUserToGroup(t *testing.T) {
 	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
@@ -108,6 +109,18 @@ func TestAddUserToGroup(t *testing.T) {
 	if rowsNumberAfter-rowsNumberBefore != 1 {
 		t.Fatal(err)
 	}
+
+	err=f.DeletUserFromGroup(new.groupID, new.userID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	row = f.DB.QueryRow(q)
+	row.Scan(&rowsNumberAfter)
+	if rowsNumberAfter!=rowsNumberBefore {
+		t.Fatal(err)
+	}
+
 }
 
 func TestAddDelUserMessage(t *testing.T) {
@@ -205,8 +218,43 @@ func TestAddDelUserMessage(t *testing.T) {
 		t.Fatal("must throw an error")
 	}
 	fmt.Println("Error is:", err)
+}
 
-	
+func TestGetListOfMembers(t *testing.T) {
+	db, err := sqlite.OpenDatabase(T_DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := queries.DBModel{DB: db}
+
+	groups := []models.Group{
+		{
+			ID: "2",
+			Members: []models.UserBase{
+				{UserID: "1", UserName: "no"},
+				{UserID: "2", UserName: "test1"},
+				{UserID: "3", UserName: "test2"},
+			},
+		},
+		{
+			ID: "1",
+			Members: []models.UserBase{
+				{UserID: "2", UserName: "test1"},
+				{UserID: "3", UserName: "test2"},
+			},
+		},
+	}
+
+	for _, group := range groups {
+		members, err := f.GetListOfMembers(group.ID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(members, group.Members) {
+			t.Fatalf("Expected %v, got %v", members, group.Members)
+		}
+	}
 }
 
 /*
