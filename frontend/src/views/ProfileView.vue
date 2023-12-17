@@ -4,13 +4,8 @@
     import ChatButton from "../components/ChatButton.vue";
     import Chat from "../components/Chat.vue"; 
     import { ref } from 'vue';
-    import { getAllPosts } from '../jsModules/requests.js';
     import LeftProfileFollowerInfoBar from '../components/LeftProfileFollowerInfoBar.vue';
     const posts = ref([])
-    getAllPosts().then(result => {
-        posts.value = result
-        console.log(posts.value)
-    })
 </script>
 
 <template>

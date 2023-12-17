@@ -5,7 +5,7 @@ import PageNotFound from '../views/PageNotFound.vue';
 import LoginView from '../views/LoginView.vue';
 import RegisterView from '../views/RegisterView.vue';
 import checkAuth from '../middleware/auth.js';
-import { sendLogout } from '../jsModules/requests.js';
+import { sendLogout } from '../js_modules/requests.js';
 import GroupView from '../views/GroupView.vue'
 
 const router = createRouter({

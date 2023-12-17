@@ -9,13 +9,8 @@
     import Chat from "../components/Chat.vue"; 
     import { ref } from 'vue';
     import CreatePostBox from '../components/CreatePostBox.vue';
-    import { getAllPosts } from '../jsModules/requests.js';
 import LeftGroupPageInfoBar from '../components/LeftGroupPageInfoBar.vue';
   const posts = ref([])
-  getAllPosts().then(result => {
-    posts.value = result
-    console.log(posts.value)
-  })
   
   const isChatOpen = ref(false); // Add isChatOpen ref
   const openChatWindow = () => { // Method to open the chat window
