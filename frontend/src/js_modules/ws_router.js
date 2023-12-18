@@ -4,8 +4,8 @@ import { postsComponent } from "./reactiveElements"
 
 export const wsResponseRouter = {
     // currently working
-    newPost(data) { postsComponent.renderNewPost(data) } , // handle post in the component
-    postsPortion(data) { postsComponent.renderAllPosts(data) } ,
+    newPost(data) { postsComponent.value.renderNewPost(data) } , // handle post in the component
+    postsPortion(data) { postsComponent.value.renderAllPosts(data) } ,
 
 
     // TODO

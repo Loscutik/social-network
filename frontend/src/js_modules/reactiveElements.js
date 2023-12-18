@@ -1,6 +1,6 @@
-import { reactive } from "vue"
+import { reactive, ref } from "vue"
 
-export const postsComponent = reactive({
+export const postsComponent = ref({
     posts: [],
     renderAllPosts(data) { 
         console.log(data)
@@ -19,4 +19,12 @@ export const postsComponent = reactive({
         let i = this.posts.map(post => post.id).indexOf(postID) // change post.id to post.postID once backend is working
         this.posts.splice(i, 1)
     },
+})
+
+export const chatComponent = reactive({
+    chats: [],
+    isChatOpen: false,
+    openChatWindow () { // Method to open the chat window
+        this.isChatOpen = true
+    }
 })
