@@ -1,4 +1,4 @@
-import wsResponseRouter from "./ws_router"
+import {wsResponseRouter} from "./ws_router"
 
 // here we make the fetch requests to the server
 export async function fetchUserPosts() {

@@ -1,4 +1,4 @@
-import wsRouter from "./ws_router";
+import {wsResponseRouter} from "./ws_router";
 
 class Socket {
     constructor() {
@@ -36,7 +36,7 @@ class Socket {
         });
     }
     emit(event, data) {
-        wsRouter[event](data) // routes the data to a handler based on the event
+        wsResponseRouter[event](data) // routes the data to a handler based on the event
     }
     closeWebsocket() {
         this.connection.close()
