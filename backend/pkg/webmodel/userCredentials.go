@@ -16,10 +16,10 @@ type UserCredentials struct {
 }
 
 func (u *UserCredentials) Validate() string {
-	if isEmpty(u.UserName) {
+	if IsEmpty(u.UserName) {
 		return "username missing"
 	}
-	if isEmpty(u.Email) {
+	if IsEmpty(u.Email) {
 		return "email missing"
 	}
 
@@ -35,19 +35,19 @@ func (u *UserCredentials) Validate() string {
 	// 	return "wrong email"
 	// }
 
-	if isEmpty(u.Password) {
+	if IsEmpty(u.Password) {
 		return "password missing"
 	}
-	if isEmpty(u.DateOfBirth) {
+	if IsEmpty(u.DateOfBirth) {
 		return "dateBirth missing"
 	}
-	if isEmpty(u.Gender) {
+	if IsEmpty(u.Gender) {
 		return "gender missing"
 	}
-	if isEmpty(u.FirstName) {
+	if IsEmpty(u.FirstName) {
 		return "First name missing"
 	}
-	if isEmpty(u.LastName) {
+	if IsEmpty(u.LastName) {
 		return "Last name missing"
 	}
 
@@ -61,6 +61,6 @@ type UserOnline struct {
 }
 
 type UserRes struct {
-	ID              string `json:"id"`
-	UserName        string `json:"userName"`	
+	ID       string `json:"id"`
+	UserName string `json:"userName"`
 }

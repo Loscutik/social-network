@@ -17,6 +17,10 @@ func ReplyUserProfile(app *application.Application, currConnection *wsconnection
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid userID '%s'", message.Payload), err)
 	}
 
+	if webmodel.IsEmpty(userID) {
+		return nil, currConnection.BadRequestHelper(app, message, "userID is empty")
+	}
+
 	user, err := app.DBModel.GetUserByID(userID)
 	if errors.Is(err, models.ErrNoRecords) {
 		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))

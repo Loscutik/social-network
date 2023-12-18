@@ -19,7 +19,7 @@ func (m *ChatMessage) Validate() string {
 	if m.DateCreate.Before(time.Date(2023, time.September, 1, 0, 0, 0, 0, time.UTC)) {
 		return "Date is too old"
 	}
-	if isEmpty(m.Content) {
+	if IsEmpty(m.Content) {
 		return "text is missing"
 	}
 
@@ -33,4 +33,3 @@ type PrivatChat struct {
 	RecipientUserName string                `json:"recipientUserName"`
 	Messages          []*models.ChatMessage `json:"message"` // used *models.ChatMessage to avoid copying arrays of messages
 }
-

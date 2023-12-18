@@ -3846,3 +3846,13 @@ INFO - App:  2023/12/18 14:52:57.658585 ReadPump closed connection 0xc000248420
 INFO - App:  2023/12/18 14:52:58.141401 GET /websocket
 INFO - App:  2023/12/18 14:52:58.141496 User is not logged in
 INFO - App:  2023/12/18 14:52:58.141507 session for user 'nil' is added to the context
+INFO - App:  2023/12/18 23:27:28.787575 The chat Hub is running...
+INFO - App:  2023/12/18 23:28:31.266735 GET /websocket
+INFO - App:  2023/12/18 23:28:31.267083 session for user 'name: test1 (id: 2)' is added to the context
+INFO - App:  2023/12/18 23:28:31.267246 connection 0xc000170580 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/18 23:28:31.268645 registered new client: addr: 0xc000070660 || User: '2' (ID:'test1') || connection: 0xc000170580 || channels: clientRegistered 0xc000030480  |  ReceivedMessages 0xc0000706c0
+INFO - App:  2023/12/18 23:28:31.269105 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000070660 || User: '2' (ID:'test1') || connection: 0xc000170580 || channels: clientRegistered 0xc000030480  |  ReceivedMessages 0xc0000706c0
+INFO - App:  2023/12/18 23:28:31.269252 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"2","userName":"test1......' to client addr: 0xc000070660 || User: '2' (ID:'test1') || connection: 0xc000170580 || channels: clientRegistered 0xc000030480  |  ReceivedMessages 0xc0000706c0
+INFO - App:  2023/12/18 23:28:31.269265 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000070660 || User: '2' (ID:'test1') || connection: 0xc000170580 || channels: clientRegistered 0xc000030480  |  ReceivedMessages 0xc0000706c0
+INFO - App:  2023/12/18 23:28:46.121304 send message {"type":"deletePost","payload":{"result":"success","data":"356a86d5-bb9b-4da6-ad06-911b4da3f261"}} to channel of client 0xc000070660
+INFO - App:  2023/12/18 23:28:46.121343 Websocket: send message: '{"type":"deletePost","payload":{"result":"success","data":"356a86d5-bb9b-4da6-ad06-911b4da3f261"}}' to client addr: 0xc000070660 || User: '2' (ID:'test1') || connection: 0xc000170580 || channels: clientRegistered 0xc000030480  |  ReceivedMessages 0xc0000706c0

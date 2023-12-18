@@ -11,7 +11,7 @@ type Comment struct {
 }
 
 func (c *Comment) Validate() string {
-	if isEmpty(c.Content) {
+	if IsEmpty(c.Content) {
 		return "Comment's text missing"
 	}
 

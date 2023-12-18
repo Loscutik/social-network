@@ -12,10 +12,10 @@ type Post struct {
 }
 
 func (p *Post) Validate() string {
-	if isEmpty(p.Theme) {
+	if IsEmpty(p.Theme) {
 		return "Post's theme missing"
 	}
-	if isEmpty(p.Content) {
+	if IsEmpty(p.Content) {
 		return "Post's text missing"
 	}
 
