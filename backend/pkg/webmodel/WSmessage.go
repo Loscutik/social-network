@@ -28,6 +28,7 @@ const (
 	CreateGroup            = "createGroup"
 	AddUserToGroup         = "addUserToGroup"
 	GroupMembers           = "groupMembers"
+	UserProfile            = "userProfile"
 )
 
 var ErrWarning = errors.New("Warning")

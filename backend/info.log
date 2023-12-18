@@ -1931,3 +1931,51 @@ INFO - App:  2023/12/17 00:09:07.544918 ReadPump closed connection 0xc000238420
 INFO - App:  2023/12/17 00:09:07.922424 GET /websocket
 INFO - App:  2023/12/17 00:09:07.922503 User is not logged in
 INFO - App:  2023/12/17 00:09:07.922516 session for user 'nil' is added to the context
+INFO - App:  2023/12/18 11:15:09.641125 The chat Hub is running...
+INFO - App:  2023/12/18 11:15:53.880594 GET /websocket
+INFO - App:  2023/12/18 11:15:53.880916 session for user 'name: test1 (id: 2)' is added to the context
+INFO - App:  2023/12/18 11:15:53.881064 connection 0xc0001a4580 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/18 11:15:53.881803 registered new client: addr: 0xc000094660 || User: '2' (ID:'test1') || connection: 0xc0001a4580 || channels: clientRegistered 0xc000098420  |  ReceivedMessages 0xc0000946c0
+INFO - App:  2023/12/18 11:15:53.882106 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000094660 || User: '2' (ID:'test1') || connection: 0xc0001a4580 || channels: clientRegistered 0xc000098420  |  ReceivedMessages 0xc0000946c0
+INFO - App:  2023/12/18 11:15:53.882320 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"2","userName":"test1......' to client addr: 0xc000094660 || User: '2' (ID:'test1') || connection: 0xc0001a4580 || channels: clientRegistered 0xc000098420  |  ReceivedMessages 0xc0000946c0
+INFO - App:  2023/12/18 11:15:53.882334 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000094660 || User: '2' (ID:'test1') || connection: 0xc0001a4580 || channels: clientRegistered 0xc000098420  |  ReceivedMessages 0xc0000946c0
+INFO - App:  2023/12/18 11:31:07.594482 ReadPump is closing connection 0xc0001a4580  of client  'addr: 0xc000094660 || User: '2' (ID:'test1') || connection: 0xc0001a4580 || channels: clientRegistered 0xc000098420  |  ReceivedMessages 0xc0000946c0' : &json.SyntaxError{msg:"invalid character ':' after object key:value pair", Offset:37}
+INFO - App:  2023/12/18 11:31:07.595621 ReadPump closed connection 0xc0001a4580
+INFO - App:  2023/12/18 11:31:07.595589 Websocket: send message: '{"type":"offlineUser","payload":{"result":"success","data":{"id":"2","userName":"test1"}}}' to client addr: 0xc000094660 || User: '2' (ID:'test1') || connection: 0xc0001a4580 || channels: clientRegistered 0xc000098420  |  ReceivedMessages 0xc0000946c0
+INFO - App:  2023/12/18 19:35:50.068281 The chat Hub is running...
+INFO - App:  2023/12/18 19:35:53.735850 GET /websocket
+INFO - App:  2023/12/18 19:35:53.736152 User is not logged in
+INFO - App:  2023/12/18 19:35:53.736213 session for user 'nil' is added to the context
+INFO - App:  2023/12/18 19:35:53.788614 GET /checkAuth
+INFO - App:  2023/12/18 19:35:53.788919 User is not logged in
+INFO - App:  2023/12/18 19:35:53.788989 session for user 'nil' is added to the context
+INFO - App:  2023/12/18 19:35:57.136149 GET /websocket
+INFO - App:  2023/12/18 19:35:57.136473 session for user 'name: test1 (id: 2)' is added to the context
+INFO - App:  2023/12/18 19:35:57.136650 connection 0xc0001282c0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/18 19:35:57.137446 registered new client: addr: 0xc0001082a0 || User: '2' (ID:'test1') || connection: 0xc0001282c0 || channels: clientRegistered 0xc00012c0c0  |  ReceivedMessages 0xc000108300
+INFO - App:  2023/12/18 19:35:57.137642 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc0001082a0 || User: '2' (ID:'test1') || connection: 0xc0001282c0 || channels: clientRegistered 0xc00012c0c0  |  ReceivedMessages 0xc000108300
+INFO - App:  2023/12/18 19:35:57.137731 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"2","userName":"test1......' to client addr: 0xc0001082a0 || User: '2' (ID:'test1') || connection: 0xc0001282c0 || channels: clientRegistered 0xc00012c0c0  |  ReceivedMessages 0xc000108300
+INFO - App:  2023/12/18 19:35:57.137869 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc0001082a0 || User: '2' (ID:'test1') || connection: 0xc0001282c0 || channels: clientRegistered 0xc00012c0c0  |  ReceivedMessages 0xc000108300
+INFO - App:  2023/12/18 19:36:36.959440 Websocket: send message: '{"type":"ERROR","payload":{"result":"serverError","data":"Invalid payload for a new post: {\"titl......' to client addr: 0xc0001082a0 || User: '2' (ID:'test1') || connection: 0xc0001282c0 || channels: clientRegistered 0xc00012c0c0  |  ReceivedMessages 0xc000108300
+INFO - App:  2023/12/18 19:36:36.959602 ReadPump closed connection 0xc0001282c0
+INFO - App:  2023/12/18 19:36:36.959642 Websocket: send message: '{"type":"offlineUser","payload":{"result":"success","data":{"id":"2","userName":"test1"}}}' to client addr: 0xc0001082a0 || User: '2' (ID:'test1') || connection: 0xc0001282c0 || channels: clientRegistered 0xc00012c0c0  |  ReceivedMessages 0xc000108300
+INFO - App:  2023/12/18 19:39:01.096831 GET /websocket
+INFO - App:  2023/12/18 19:39:01.097695 session for user 'name: test1 (id: 2)' is added to the context
+INFO - App:  2023/12/18 19:39:01.098019 connection 0xc0002a02c0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/18 19:39:01.098501 registered new client: addr: 0xc000294180 || User: '2' (ID:'test1') || connection: 0xc0002a02c0 || channels: clientRegistered 0xc0002a40c0  |  ReceivedMessages 0xc0002941e0
+INFO - App:  2023/12/18 19:39:01.098875 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000294180 || User: '2' (ID:'test1') || connection: 0xc0002a02c0 || channels: clientRegistered 0xc0002a40c0  |  ReceivedMessages 0xc0002941e0
+INFO - App:  2023/12/18 19:39:01.098965 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"2","userName":"test1......' to client addr: 0xc000294180 || User: '2' (ID:'test1') || connection: 0xc0002a02c0 || channels: clientRegistered 0xc0002a40c0  |  ReceivedMessages 0xc0002941e0
+INFO - App:  2023/12/18 19:39:01.099061 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc000294180 || User: '2' (ID:'test1') || connection: 0xc0002a02c0 || channels: clientRegistered 0xc0002a40c0  |  ReceivedMessages 0xc0002941e0
+INFO - App:  2023/12/18 19:39:02.818737 Post is added to DB. id: '356a86d5-bb9b-4da6-ad06-911b4da3f261' categories: '[2 cat]' 
+INFO - App:  2023/12/18 19:39:02.819112 send message {"type":"newPost","payload":{"result":"success","data":{"id":"356a86d5-bb9b-4da6-ad06-911b4da3f26...... to channel of client 0xc000294180
+INFO - App:  2023/12/18 19:39:02.819162 Websocket: send message: '{"type":"newPost","payload":{"result":"success","data":{"id":"356a86d5-bb9b-4da6-ad06-911b4da3f26......' to client addr: 0xc000294180 || User: '2' (ID:'test1') || connection: 0xc0002a02c0 || channels: clientRegistered 0xc0002a40c0  |  ReceivedMessages 0xc0002941e0
+INFO - App:  2023/12/18 19:53:51.594115 The chat Hub is running...
+INFO - App:  2023/12/18 19:53:54.299234 GET /websocket
+INFO - App:  2023/12/18 19:53:54.299469 session for user 'name: test1 (id: 2)' is added to the context
+INFO - App:  2023/12/18 19:53:54.299620 connection 0xc0001242c0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/18 19:53:54.300238 registered new client: addr: 0xc00015a0c0 || User: '2' (ID:'test1') || connection: 0xc0001242c0 || channels: clientRegistered 0xc000100120  |  ReceivedMessages 0xc00015a120
+INFO - App:  2023/12/18 19:53:54.300533 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00015a0c0 || User: '2' (ID:'test1') || connection: 0xc0001242c0 || channels: clientRegistered 0xc000100120  |  ReceivedMessages 0xc00015a120
+INFO - App:  2023/12/18 19:53:54.300613 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"User":{"id":"2","userName":"test1......' to client addr: 0xc00015a0c0 || User: '2' (ID:'test1') || connection: 0xc0001242c0 || channels: clientRegistered 0xc000100120  |  ReceivedMessages 0xc00015a120
+INFO - App:  2023/12/18 19:53:54.300696 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc00015a0c0 || User: '2' (ID:'test1') || connection: 0xc0001242c0 || channels: clientRegistered 0xc000100120  |  ReceivedMessages 0xc00015a120
+INFO - App:  2023/12/18 19:54:17.329755 send message {"type":"userProfile","payload":{"result":"success","data":{"id":"2","userName":"test1","password...... to channel of client 0xc00015a0c0
+INFO - App:  2023/12/18 19:54:17.329952 Websocket: send message: '{"type":"userProfile","payload":{"result":"success","data":{"id":"2","userName":"test1","password......' to client addr: 0xc00015a0c0 || User: '2' (ID:'test1') || connection: 0xc0001242c0 || channels: clientRegistered 0xc000100120  |  ReceivedMessages 0xc00015a120

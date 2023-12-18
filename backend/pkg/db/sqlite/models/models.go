@@ -37,7 +37,7 @@ type ErrorMessage struct {
 type User struct {
 	ID              string    `json:"id"`
 	UserName        string    `json:"userName"`
-	Password        string    `json:"password"`
+	Password        string    `json:"password,omitempty"`
 	Email           string    `json:"email,omitempty"`
 	DateCreate      time.Time `json:"dateCreate,omitempty"`
 	DateBirth       time.Time `json:"dateOfBirth,omitempty"`
@@ -46,7 +46,7 @@ type User struct {
 	LastName        string    `json:"lastName,omitempty"`
 	SessionUuid     string    `json:"sessionUuid,omitempty"`
 	ExpirySession   time.Time `json:"expirySession,omitempty"`
-	LastMessageDate string    `json:"lastMessageDate"`
+	LastMessageDate string    `json:"lastMessageDate,omitempty"`
 }
 
 // type Post struct {

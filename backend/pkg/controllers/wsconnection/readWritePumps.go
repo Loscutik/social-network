@@ -82,7 +82,7 @@ func (uc *UsersConnection) ReadPump(app *application.Application, w http.Respons
 	for {
 		var message webmodel.WSMessage
 		err := uc.Client.Conn.ReadJSON(&message)
-		fmt.Println("Message received from js: ", message)
+		fmt.Printf("Message received from js: %s\n ", message)
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 				app.ErrLog.Printf("websocket connection %p to '%s' was unexpected closed: %#v", uc.Client.Conn, uc.Client.Conn.LocalAddr(), err)
