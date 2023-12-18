@@ -8,6 +8,7 @@
   </template>
   
   <script>
+  import ws from '../js_modules/ws';
   export default {
     data() {
       return {
@@ -33,7 +34,7 @@
         };
   
         // Assuming you have a WebSocket connection stored in a variable named "ws"
-        ws.send(JSON.stringify(message));
+        ws.connection.send(JSON.stringify(message));
       },
     },
   };

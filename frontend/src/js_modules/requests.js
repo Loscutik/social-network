@@ -1,22 +1,4 @@
-import wsResponseRouter from "./ws_router"
-
-// here we make the fetch requests to the server
-export async function fetchUserPosts() {
-    const init = {
-        method: "POST",
-    }
-    try {
-        const resp = await fetch("http://localhost:8000/getUserPosts", init)
-        if (resp.ok) {
-            const parsedResp = await resp.json()
-            return parsedResp
-        } else {
-            throw new Error(resp.statusText)
-        }
-    } catch (err) {
-        console.log(err)
-    }
-}
+import {wsResponseRouter} from "./ws_router"
 
 export async function sendLogin(event) {
     const loginObj = {}
@@ -112,56 +94,3 @@ export async function sendLogout() {
     }
 }
 
-
-export async function submitPost(e) {
-    const postObj = {}
-    const formData = new FormData(e.target)
-    formData.forEach((formEntry, key) => {
-        postObj[key] = formEntry
-    })
-    console.log(postObj)
-    const init = {
-        method: "POST",
-        body: JSON.stringify(postObj) ,
-        credentials: 'include', // this will send the cookie in the request
-    }
-    try {
-        const resp = await fetch("http://localhost:8000/submitPost", init)
-        if (resp.ok) {
-            const parsed = await resp.json()
-            console.log(parsed)
-        } else {
-            
-            const parsedResp = await resp.json()
-            console.log(parsedResp)
-            return parsedResp.Errors
-            throw new Error(parsedResp)
-        }
-    } catch (err) {
-        console.log(err)
-        alert(err)
-    }
-}
-
-
-/*
-export async function getAllPosts() {
-    try {
-        const init = {
-            method: "GET",
-            credentials: 'include', // this will send the cookie in the request
-        }
-        const resp = await fetch("https://jsonplaceholder.typicode.com/posts", init) // placeholder endpoint //http://localhost:8000/getAllPosts
-        if (resp.ok) {
-            const parsed = await resp.json()
-            //console.log(parsed)
-            return parsed
-        } else {
-            throw new Error(resp.statusText)
-        }
-    } catch (error) {
-        
-        console.log(error)
-        return error
-    }
-}*/

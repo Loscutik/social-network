@@ -3,9 +3,8 @@
     import Post from '../components/PostBox.vue';
     import ChatButton from "../components/ChatButton.vue";
     import Chat from "../components/Chat.vue"; 
-    import { ref } from 'vue';
     import LeftProfileFollowerInfoBar from '../components/LeftProfileFollowerInfoBar.vue';
-    const posts = ref([])
+    import { postsComponent } from '../js_modules/reactiveElements';
 </script>
 
 <template>
@@ -18,9 +17,9 @@
 
       <div id="pageInfo" class="content-center flex flex-col">
 
-      <div class="posts items-center mr-3 text-sm text-gray-900 dark:text-white">
-      <Post v-for="post in posts" :key="post.id" :title="post.title" :body="post.body" :userName="post.userName" :postID="post.id" :comments="[]" :posts="posts"/>
-      </div>
+        <div class="posts items-center mr-3 text-sm text-gray-900 dark:text-white">
+        <Post v-for="post in postsComponent.posts" :key="post.id" :title="post.theme" :body="post.content.text" :userName="post.userName" :postID="post.id" :comments="[]" :posts="postsComponent.posts"/>
+        </div>
     </div>
 
     <ChatButton @open-chat="openChatWindow"/>

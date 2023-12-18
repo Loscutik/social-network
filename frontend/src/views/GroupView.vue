@@ -8,9 +8,9 @@
     import ChatButton from "../components/ChatButton.vue";
     import Chat from "../components/Chat.vue"; 
     import { ref } from 'vue';
-    import CreatePostBox from '../components/CreatePostBox.vue';
-import LeftGroupPageInfoBar from '../components/LeftGroupPageInfoBar.vue';
-  const posts = ref([])
+    import NewPostBox from '../components/NewPostBox.vue';
+    import LeftGroupPageInfoBar from '../components/LeftGroupPageInfoBar.vue';
+  import { postsComponent } from '../js_modules/reactiveElements';
   
   const isChatOpen = ref(false); // Add isChatOpen ref
   const openChatWindow = () => { // Method to open the chat window
@@ -29,10 +29,10 @@ import LeftGroupPageInfoBar from '../components/LeftGroupPageInfoBar.vue';
       <LeftGroupPageInfoBar></LeftGroupPageInfoBar>
 
       <div id="allPostData" class="content-center flex flex-col">
-        <CreatePostBox :posts="posts" :new-post-text="newPostText"/>
+        <NewPostBox :new-post-text="newPostText"/>
 
         <div class="posts items-center mr-3 text-sm text-gray-900 dark:text-white">
-          <Post v-for="post in posts" :key="post.id" :title="post.title" :body="post.body" :userName="post.userName" :postID="post.id" :comments="[]" :posts="posts"/>
+        <Post v-for="post in postsComponent.posts" :key="post.id" :title="post.theme" :body="post.content.text" :userName="post.content.userName" :postID="post.id" :comments="[]"/>
         </div>
       </div>
     </div>
