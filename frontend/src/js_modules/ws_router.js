@@ -6,7 +6,7 @@ export const wsResponseRouter = {
     // currently working
     newPost(data) { postsComponent.value.renderNewPost(data) } , // handle post in the component
     postsPortion(data) { postsComponent.value.renderAllPosts(data) } ,
-
+    
 
     // TODO
     chatPortion(data) {"handle chat in frontend"},
