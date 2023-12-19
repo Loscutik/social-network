@@ -5,7 +5,7 @@ import (
 )
 
 type Comment struct {
-	PostID     string    `json:"post_id"`
+	PostID     string    `json:"postID"`
 	Content    string    `json:"content"`
 	DateCreate time.Time `json:"date,omitempty"`
 }

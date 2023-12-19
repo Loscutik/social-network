@@ -23,20 +23,20 @@ func ReplyNewPost(app *application.Application, currConnection *wsconnection.Use
 		return nil, currConnection.BadRequestHelper(app, message, errmessage)
 	}
 
-	err = savePostToDB(app, currConnection, message, postData)
+	post,err := savePostToDB(app, currConnection, message, postData)
 	if err != nil {
 		return nil, err
 	}
 
-	posts, err := getPosts(app, currConnection, 0, POSTS_ON_POSTSVIEW)
-	if err != nil {
-		return nil, err
-	}
+	// posts, err := getPosts(app, currConnection, 0, POSTS_ON_POSTSVIEW)
+	// if err != nil {
+	// 	return nil, err
+	// }
 
-	return posts, nil
+	return post, nil
 }
 
-func savePostToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, postData webmodel.Post) error {
+func savePostToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, postData webmodel.Post) (*models.Post, error) {
 	// dateCreate := postData.DateCreate //TODO get date from FrontEnd
 	post := createPostFromWebModelPost(postData)
 	post.Content.UserID = currConnection.Session.User.ID
@@ -45,12 +45,12 @@ func savePostToDB(app *application.Application, currConnection *wsconnection.Use
 	var err error
 	post, err = app.DBModel.AddPost(post)
 	if err != nil {
-		return handleErrAddToDB(app, currConnection, message, 
+		return nil, handleErrAddToDB(app, currConnection, message, 
 			fmt.Sprintf("a new post from userID '%s'", post.Content.UserID), err)
 	}
 
 	app.InfoLog.Printf("Post is added to DB. id: '%s' categories: '%v' ", post.ID, postData.Categories)
-	return nil
+	return post, nil
 }
 
 func createPostFromWebModelPost(postData webmodel.Post) *models.Post {

@@ -27,6 +27,7 @@ func CreateAPIwsrouters() {
 		webmodel.CreateGroup:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
 		webmodel.AddUserToGroup:         sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAddUserToGroup)),
 		webmodel.GroupMembers:           sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
+		webmodel.UserProfile:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserProfile)),
 	}
 }
 

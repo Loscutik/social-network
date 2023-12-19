@@ -7,7 +7,7 @@ import (
 type Post struct {
 	Theme      string    `json:"title"`
 	Content    string    `json:"body"`
-	Categories []string  `json:"categories"`
+	Categories []string  `json:"categories,omitempty"`
 	DateCreate time.Time `json:"date,omitempty"`
 }
 

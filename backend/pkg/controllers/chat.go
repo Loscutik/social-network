@@ -75,6 +75,7 @@ func ReplySendMessageToOpenedChat(app *application.Application, currConnection *
 			fmt.Sprintf("chat message ('%s') from userID '%s'", chatMessage.Content, currConnection.Session.User.ID), err)
 	}
 
+	chatMessage.ID = id
 	err = sendMessageToRecipient(app, currConnection, chatMessage)
 	if err != nil {
 		errDel := app.DBModel.DeletePrivateChatMessage(id)
