@@ -1,9 +1,9 @@
 <script setup>
-    import Navbar from '../components/Navbar.vue';
-    import Post from '../components/PostBox.vue';
-    import ChatButton from "../components/ChatButton.vue";
-    import Chat from "../components/Chat.vue"; 
-    import LeftProfileFollowerInfoBar from '../components/LeftProfileFollowerInfoBar.vue';
+import Post from '../components/posts/PostBox.vue';
+import Navbar from "../components/navbars/Navbar.vue";
+import ChatButton from "../components/chat/ChatButton.vue";
+import Chat from "../components/chat/Chat.vue";
+    import LeftProfileFollowerInfoBar from '../components/navbars/LeftProfileFollowerInfoBar.vue';
     import { postsComponent } from '../js_modules/reactiveElements';
 </script>
 

@@ -1,6 +1,5 @@
 <script>
-import ws from '../js_modules/ws';
-
+import ws from '../../js_modules/ws';
 export default {
   data() {
     return {
@@ -38,8 +37,8 @@ export default {
       return sender === "userID_of_sender" ? "mb-2 text-left" : "mb-2 text-right";
     },
 
-    closeChat() {
-      this.$emit('close-chat');
+    openChatWindow() {
+      this.$emit('open-chat');
     },
   },
 };
@@ -50,7 +49,7 @@ export default {
     <!-- Top Area -->
     <div class="flex items-center justify-between rounded bg-blue-500 px-4 py-2 text-white">
       <span class="text-lg font-semibold">Receiver's Name</span>
-      <button class="text-xl font-bold" @click="closeChat">X</button>
+      <button class="text-xl font-bold" @click="openChatWindow">X</button>
     </div>
 
     <!-- Center Area for messages -->

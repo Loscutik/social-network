@@ -1,14 +1,14 @@
 <script setup>
-  import Post from '../components/PostBox.vue';
-  import Navbar from "../components/Navbar.vue";
-  import ChatButton from "../components/ChatButton.vue";
-  import Chat from "../components/Chat.vue"; 
   import { ref } from 'vue';
-  import NewPostBox from '../components/NewPostBox.vue';
-  import LeftInfoBar from '../components/LeftMainPageInfoBar.vue';
   import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
   import ws from "../js_modules/ws";
   import { postsComponent, chatComponent } from '../js_modules/reactiveElements';
+import Post from '../components/posts/PostBox.vue';
+import NewPostBox from '../components/posts/NewPostBox.vue';
+import Navbar from "../components/navbars/Navbar.vue";
+import ChatButton from "../components/chat/ChatButton.vue";
+import Chat from "../components/chat/Chat.vue";
+import LeftInfoBar from '../components/navbars/LeftMainPageInfoBar.vue';
  
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts

@@ -3,13 +3,13 @@
     // for example when you click no a group, it is a link that goes to /groups/groupID12345
     // then it sends the request to the backend with these url parameters.
     // and in the backend it gets posts from groupID12345, it will decipher from the urlParams the groupID
-    import Post from '../components/PostBox.vue';
-    import Navbar from "../components/Navbar.vue";
-    import ChatButton from "../components/ChatButton.vue";
-    import Chat from "../components/Chat.vue"; 
+    import Post from '../components/posts/PostBox.vue';
+import NewPostBox from '../components/posts/NewPostBox.vue';
+import Navbar from "../components/navbars/Navbar.vue";
+import ChatButton from "../components/chat/ChatButton.vue";
+import Chat from "../components/chat/Chat.vue";
     import { ref } from 'vue';
-    import NewPostBox from '../components/NewPostBox.vue';
-    import LeftGroupPageInfoBar from '../components/LeftGroupPageInfoBar.vue';
+    import LeftGroupPageInfoBar from '../components/navbars/LeftGroupPageInfoBar.vue';
   import { postsComponent } from '../js_modules/reactiveElements';
   
   const isChatOpen = ref(false); // Add isChatOpen ref
