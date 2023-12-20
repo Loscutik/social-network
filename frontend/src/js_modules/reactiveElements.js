@@ -24,7 +24,10 @@ export const postsComponent = ref({
 export const chatComponent = reactive({
     chats: [],
     isChatOpen: false,
-    openChatWindow () { // Method to open the chat window
-        this.isChatOpen = true
+    openChatWindow() { // Method to open the chat window
+        chatComponent.isChatOpen = true
+    },
+    closeChatWindow() {
+        chatComponent.isChatOpen = false
     }
 })

@@ -1,7 +1,7 @@
 <script setup>
     import { postsComponent } from '../js_modules/reactiveElements';
-    import { payloadModel } from '../js_modules/request_models/payloadModel';
-    import ws from '../js_modules/ws';
+    import { formToObj } from '../js_modules/helpers';
+    import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
     const props = defineProps({
         title: String,
         body: String,
@@ -10,11 +10,19 @@
         comments: Array,
     })
     const sendPostDeleteRequest = (postID) => { // send request to delete post with this id
-        const payload = new payloadModel("deletePost", postID) 
-        ws.send(JSON.stringify(payload))
+        wsRequest("deletePost", postID)
     }
     const submitComment = (event) => {
         console.log(event)
+        wsRequest("newComment", formToObj(event))
+    }
+    const showComments = ref(false)
+    const clickComments = () => {
+        if (showComments.value) {
+            showComments.value = false
+        } else {
+            showComments.value = true
+        }
     }
 </script>
 
@@ -27,10 +35,13 @@
                 <p class="m-8">{{ body }}</p>
                 
                 <form @submit.prevent="submitComment">
-                    <input type="textarea" name="body" placeholder="Comment" class="m-5">
+                    <input type="textarea" name="content" placeholder="Comment" class="m-5">
                     <input type="submit" value="Comment" class="m-5 cursor-pointer">
                 </form>
-                <button class="m-5">comments ({{ comments.length }}) </button>
+                <button class="m-5" @click="clickComments">comments ({{ comments.length }}) </button>
+                <div v-if="showComments">
+                    <div v-for="comment in props.comments"> {{ comment.content }}</div>
+                </div>
             </div>
         </div>
 </template>
