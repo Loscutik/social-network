@@ -7,7 +7,7 @@ type Reaction struct {
 }
 
 func (r *Reaction) Validate() string {
-	if isEmpty(r.MessageType) {
+	if IsEmpty(r.MessageType) {
 		return "type of message missing"
 	}
 	return ""

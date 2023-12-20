@@ -15,11 +15,11 @@ func (g Group) Validate() string {
 	// 	return "Date is too old"
 	// }
 
-	if isEmpty(g.Title) {
+	if IsEmpty(g.Title) {
 		return "Title is missing"
 	}
 
-	if isEmpty(g.Description) {
+	if IsEmpty(g.Description) {
 		return "Description is missing"
 	}
 
@@ -32,12 +32,11 @@ type UserInGroup struct {
 }
 
 func (ug UserInGroup) Validate() string {
-	
-	if isEmpty(ug.GroupID) {
+	if IsEmpty(ug.GroupID) {
 		return "GroupID is missing"
 	}
 
-	if isEmpty(ug.UserID) {
+	if IsEmpty(ug.UserID) {
 		return "UserID is missing"
 	}
 

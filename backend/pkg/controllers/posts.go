@@ -22,3 +22,21 @@ func ReplyPosts(app *application.Application, currConnection *wsconnection.Users
 
 	return posts, nil
 }
+
+func ReplyDeletePost(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	postID, err := parse.PayloadToString(message.Payload)
+	if err != nil || postID == "" {
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(postID) {
+		return nil, currConnection.BadRequestHelper(app, message, "postID is empty")
+	}
+
+	err = app.DBModel.DeletePost(postID)
+	if err != nil {
+		return nil, currConnection.ErrHelper(app, "delete posts from DB failed", err)
+	}
+
+	return postID, nil
+}

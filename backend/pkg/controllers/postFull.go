@@ -25,12 +25,16 @@ func createPostsPreview(posts []*models.Post) {
 }
 
 func ReplyFullPostAndComments(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	postId, err := parse.PayloadToString(message.Payload)
+	postID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
 	}
 
-	post, err := getPost(app, currConnection, postId, message)
+	if webmodel.IsEmpty(postID) {
+		return nil, currConnection.BadRequestHelper(app, message, "postID is empty")
+	}
+
+	post, err := getPost(app, currConnection, postID, message)
 	if err != nil {
 		return nil, err
 	}

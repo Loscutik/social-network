@@ -51,11 +51,11 @@ func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnect
 
 func ReplyGroupMembers(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	groupID, err := parse.PayloadToString(message.Payload)
-	if err != nil {
+	if err != nil || groupID == "" {
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for groupID: %s", message.Payload), err)
 	}
 
-	if groupID == "" {
+	if webmodel.IsEmpty(groupID) {
 		return nil, currConnection.BadRequestHelper(app, message, "groupID is empty")
 	}
 

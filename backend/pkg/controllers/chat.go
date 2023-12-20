@@ -18,6 +18,10 @@ func ReplyOpenPrivateChat(app *application.Application, currConnection *wsconnec
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Can't open a chat: can't parse userID '%s'", message.Payload), err)
 	}
 
+	if webmodel.IsEmpty(recepientID) {
+		return nil, currConnection.BadRequestHelper(app, message, "recepientID is empty")
+	}
+
 	// check if the user is still online
 	recepientClient, ok := app.Hub.GetUsersClient(recepientID)
 	if !ok {
@@ -71,7 +75,7 @@ func ReplySendMessageToOpenedChat(app *application.Application, currConnection *
 
 	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.OpenedChatWith.ChatID, currConnection.Session.User.ID, chatMessage.Content, nil, chatMessage.DateCreate)
 	if err != nil {
-		return nil, handleErrAddToDB(app, currConnection, message, 
+		return nil, handleErrAddToDB(app, currConnection, message,
 			fmt.Sprintf("chat message ('%s') from userID '%s'", chatMessage.Content, currConnection.Session.User.ID), err)
 	}
 

@@ -29,6 +29,7 @@ const (
 	AddUserToGroup         = "addUserToGroup"
 	GroupMembers           = "groupMembers"
 	UserProfile            = "userProfile"
+	DeletePost             = "deletePost"
 )
 
 var ErrWarning = errors.New("Warning")
@@ -76,6 +77,6 @@ func CreateMessage(messageType string, result string, data any) (WSMessage, erro
 	return message, nil
 }
 
-func isEmpty(field string) bool {
+func IsEmpty(field string) bool {
 	return strings.TrimSpace(field) == "" || field == "undefined"
 }
