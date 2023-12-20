@@ -78,3 +78,9 @@ func PayloadToUserInGroup(payload json.RawMessage) (webmodel.UserInGroup, error)
 	return userInGroup, err
 }
 
+func PayloadToPostsInGroupPortion(payload json.RawMessage) (webmodel.PostsInGroupPortion, error) {
+	var postsInGroupPortion webmodel.PostsInGroupPortion
+	err := json.Unmarshal(payload, &postsInGroupPortion)
+	return postsInGroupPortion, err
+}
+

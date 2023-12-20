@@ -67,3 +67,12 @@ func SplitNullString(imagesStr sql.NullString) []string {
 	}
 	return nil
 }
+
+func StrToNullString(str string) sql.NullString{
+	var nullstr sql.NullString
+	if str != "" {
+		nullstr.String = str
+		nullstr.Valid = true
+	}
+	return nullstr
+}

@@ -14,6 +14,7 @@ const (
 	Login                  = "login"
 	Logout                 = "logout"
 	PostsPortion           = "postsPortion"
+	PostsPortionInGroup    = "postsPortionInGroup"
 	FullPostAndComments    = "fullPostAndComments"
 	NewPost                = "newPost"
 	NewComment             = "newComment"

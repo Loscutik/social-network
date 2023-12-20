@@ -17,6 +17,7 @@ import (
 func CreateAPIwsrouters() {
 	wsconnection.Repliers = map[string]wsconnection.Replier{
 		webmodel.PostsPortion:           sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPosts)),
+		webmodel.PostsPortionInGroup:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPostsInGroup)),
 		webmodel.FullPostAndComments:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFullPostAndComments)),
 		webmodel.NewPost:                sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyNewPost)),
 		webmodel.NewComment:             sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyNewComment)),

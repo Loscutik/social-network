@@ -39,13 +39,27 @@ func getPost(app *application.Application, currConnection *wsconnection.UsersCon
 gets 'limit' posts from DB, skips last 'offset' posts
 */
 func getPosts(app *application.Application, currConnection *wsconnection.UsersConnection, limit, offset int) ([]*models.Post, error) {
-	posts, err := app.DBModel.GetPosts(models.Filter{}, currConnection.Session.User.ID, limit, offset)
+	posts, err := app.DBModel.GetFiltredPosts(models.Filter{}, currConnection.Session.User.ID, limit, offset)
 	if err != nil {
 		return nil, currConnection.ErrHelper(app, "getting posts from DB failed", err)
 	}
 
 	createPostsPreview(posts)
 	return posts, nil
+}
+
+func createPostsPreview(posts []*models.Post) {
+	for _, post := range posts {
+		if len(post.Content.Text) < POST_PREVIEW_LENGTH {
+			continue
+		}
+		for i := POST_PREVIEW_LENGTH - 10; i < len(post.Content.Text); i++ { // find first space after 440 char
+			if string(post.Content.Text[i]) == " " {
+				post.Content.Text = post.Content.Text[0:i] + "..."
+				break
+			}
+		}
+	}
 }
 
 func renewClientForUser(app *application.Application, uc *wsconnection.UsersConnection, session *session.Session) error {

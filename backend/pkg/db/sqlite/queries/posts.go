@@ -12,7 +12,7 @@ import (
 )
 
 const (
-	SelectPostByIDQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName,  p.dateCreate, p.commentsQuantity, 
+	SelectPostByIDQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName,  p.dateCreate, p.commentsQuantity, p.groupID,
 count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END), 
 (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 1
 	 WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 0
@@ -23,7 +23,7 @@ LEFT JOIN posts_likes pl ON pl.messageID=p.id
 WHERE p.id = ?;
 `
 
-	SelectPostsByConditionQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, p.dateCreate, p.commentsQuantity,  
+	SelectPostsByConditionQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, p.dateCreate, p.commentsQuantity, p.groupID, 
 count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
 (CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
 		
@@ -42,14 +42,16 @@ func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 
 	strOfImages := helpers.JoinToNullString(post.Content.Images)
 
+	groupID := helpers.StrToNullString(post.GroupID)
+
 	postID, err := helpers.GenerateNewUUID()
 	if err != nil {
 		return nil, err
 	}
 	// TODO may be get date from frontend - it could be more precise
 
-	q := `INSERT INTO posts (id, theme, content, images, category, userID, dateCreate, commentsQuantity) VALUES (?,?,?,?,?,?,?,?)`
-	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, strOfCategories, post.Content.UserID, post.Content.DateCreate, 0)
+	q := `INSERT INTO posts (id, theme, content, images, category, userID, dateCreate, commentsQuantity, groupID) VALUES (?,?,?,?,?,?,?,?,?)`
+	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, strOfCategories, post.Content.UserID, post.Content.DateCreate, 0, groupID)
 	if err != nil {
 		return nil, err
 	}
@@ -83,7 +85,7 @@ func (f *DBModel) GetPostByID(id string, userIDForReaction string) (*models.Post
 	}
 
 	if post.CommentsQuantity > 0 {
-		post.Comments, err = f.GetCommentsByPostID(id, userIDForReaction, 10, 0)
+		post.Comments, err = f.GetCommentsByPostID(id, userIDForReaction, post.CommentsQuantity, 0)
 		if err != nil {
 			return nil, err
 		}
@@ -99,7 +101,7 @@ returns 'limit' messages of the chat with the given 'id', skips 'offset' last me
 returns 'limit' posts from DB, skipping 'offset' last posts, and matching the filter.
 The parametr userID is used to mark the user's reaction to a post.
 */
-func (f *DBModel) GetPosts(filter models.Filter, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
+func (f *DBModel) GetFiltredPosts(filter models.Filter, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
 	condition := ""
 	var arguments []any
 	v := reflect.ValueOf(filter)
@@ -108,6 +110,11 @@ func (f *DBModel) GetPosts(filter models.Filter, userIDForReaction string, limit
 		if !v.FieldByIndex(field.Index).IsZero() {
 			condition = ` WHERE `
 			arguments = []any{}
+			if filter.GroupID != "" {
+				condition += ` p.groupID= ? AND `
+				arguments = append(arguments, filter.GroupID)
+			}
+
 			if filter.AuthorID != "" {
 				condition += ` p.userID= ? AND `
 				arguments = append(arguments, filter.AuthorID)
@@ -142,9 +149,29 @@ func (f *DBModel) GetPostsLikedByUser(userID string, limit, offset int) ([]*mode
 }
 
 /*
+returns posts belonging to no group
+*/
+func (f *DBModel) GetPostsNoGroup(userIDForReaction string, limit, offset int) ([]*models.Post, error) {
+	condition := ` WHERE p.groupID is NULL `
+	arguments := []any{}
+
+	return f.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
+}
+
+/*
+returns posts belonging to no group
+*/
+func (f *DBModel) GetPostsInGroup(groupID string, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
+	condition := ` WHERE p.groupID=? `
+	arguments := []any{groupID}
+
+	return f.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
+}
+
+/*
 addes the condition to a query and run it. Returnes found posts
 */
-func (f *DBModel) GetPostsByCondition(condition string, argumentsForCondition []any, userID string, limit, offset int) ([]*models.Post, error) {
+func (f *DBModel) GetPostsByCondition(condition string, argumentsForCondition []any, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
 	query := SelectPostsByConditionQuery + condition +
 		` GROUP BY p.id 
 		ORDER BY p.dateCreate DESC, p.id
@@ -153,7 +180,7 @@ func (f *DBModel) GetPostsByCondition(condition string, argumentsForCondition []
 	// exequting the query
 	var rows *sql.Rows
 	var err error
-	arguments := append([]any{userID}, argumentsForCondition...)
+	arguments := append([]any{userIDForReaction}, argumentsForCondition...)
 	arguments = append(arguments, limit, offset)
 	rows, err = f.DB.Query(query, arguments...)
 	if err != nil {
@@ -190,17 +217,17 @@ func scanRowToPost(rows *sql.Rows) (*models.Post, error) {
 	post := &models.Post{}
 	post.Content.Likes = make([]int, models.N_REACTIONS)
 
-	var postID, theme, content, images, category, userID, userName sql.NullString
+	var postID, theme, content, images, category, userID, userName, groupID sql.NullString
 	var commentsQuantity sql.NullInt64
 	var postCreate sql.NullTime
 
 	// parse the row with fields:
-	// p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, p.dateCreate, p.commentsQuantity,
+	// p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, p.dateCreate, p.commentsQuantity, p.groupID,
 	// count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
 	// (CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
 	err := rows.Scan(&postID, &theme, &content, &images, &category,
 		&userID, &userName,
-		&postCreate, &commentsQuantity,
+		&postCreate, &commentsQuantity, &groupID,
 		&post.Content.Likes[models.LIKE], &post.Content.Likes[models.DISLIKE],
 		&post.Content.UserReaction,
 	)
@@ -215,12 +242,12 @@ func scanRowToPost(rows *sql.Rows) (*models.Post, error) {
 		return nil, models.ErrNoRecords
 	}
 
-	post = assemblePost(post, postID, theme, content, images, category, userID, userName, commentsQuantity, postCreate)
+	post = assemblePost(post, postID, theme, content, images, category, userID, userName, groupID, commentsQuantity, postCreate)
 
 	return post, err
 }
 
-func assemblePost(post *models.Post, postID, theme, content, images, category, userID, userName sql.NullString,
+func assemblePost(post *models.Post, postID, theme, content, images, category, userID, userName, groupID sql.NullString,
 	commentsQuantity sql.NullInt64, postCreate sql.NullTime,
 ) *models.Post {
 	post.ID = postID.String
@@ -232,6 +259,7 @@ func assemblePost(post *models.Post, postID, theme, content, images, category, u
 	post.Content.UserName = userName.String
 	post.CommentsQuantity = int(commentsQuantity.Int64)
 	post.Content.DateCreate = postCreate.Time
+	post.GroupID = groupID.String
 
 	return post
 }

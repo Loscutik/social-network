@@ -62,5 +62,6 @@ func createPostFromWebModelPost(postData webmodel.Post) *models.Post {
 			Images:     nil,
 			DateCreate: time.Now(),
 		},
+		GroupID: postData.GroupID,
 	}
 }
