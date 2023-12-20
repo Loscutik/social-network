@@ -27,12 +27,12 @@ import LeftInfoBar from '../components/navbars/LeftMainPageInfoBar.vue';
 
 <template>
   <Navbar></Navbar>
-  <div class="main flex flex-row">
-    <div class="page-content bg-blue- flex">
+  <div class="main">
+    <div class="page-content bg-blue-200 flex flex-row">
 
       <LeftInfoBar class="w-1/6"></LeftInfoBar>
 
-      <div id="pageInfo" class="content-center items-center w-2/3">
+      <div id="pageInfo" class="content-center items-center w-4/6">
     
         <NewPostBox :new-post-text="newPostText"/>
 
@@ -42,7 +42,7 @@ import LeftInfoBar from '../components/navbars/LeftMainPageInfoBar.vue';
       
       </div>
 
-      <Chatlist class="flex w-1/6"/>
+      <Chatlist class="w-1/6"/>
     </div>
 
     <!--<Chatlist/> -->
