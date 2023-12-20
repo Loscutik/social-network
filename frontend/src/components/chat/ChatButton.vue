@@ -1,13 +1,20 @@
-<template>
-    <button @click="openChatWindow" class="fixed right-10 bottom-10">Open Chat</button>
-</template>
-
 <script>
-export default {
-  methods: {
-    openChatWindow() {
-      this.$emit('open-chat');
+  export default {
+    methods: {
+      openChatWindow() {
+        this.$emit('open-chat');
+      },
     },
-  },
-};
+  };
 </script>
+
+<template>
+  <div class="fixed bottom-0 right-0 mb-4 mr-4">
+    <button @click="openChatWindow" class="bg-blue-500 text-white py-2 px-4 rounded-md hover:bg-blue-600 transition duration-300 flex items-center">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+      </svg>
+      Chat
+    </button>
+  </div>
+</template>

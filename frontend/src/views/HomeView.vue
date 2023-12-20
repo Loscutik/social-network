@@ -6,8 +6,9 @@
 import Post from '../components/posts/PostBox.vue';
 import NewPostBox from '../components/posts/NewPostBox.vue';
 import Navbar from "../components/navbars/Navbar.vue";
-import ChatButton from "../components/chat/ChatButton.vue";
-import Chat from "../components/chat/Chat.vue";
+//import ChatButton from "../components/chat/ChatButton.vue";
+//import Chat from "../components/chat/Chat.vue";
+import Chatlist from "../components/chat/Chatlist.vue";
 import LeftInfoBar from '../components/navbars/LeftMainPageInfoBar.vue';
 import { useRoute } from 'vue-router';
 
@@ -27,28 +28,28 @@ const route = useRoute().params.id // the current id of the route
 </script>
 
 <template>
-  <div class="main flex flex-col">
-    <Navbar></Navbar>
+  <Navbar></Navbar>
+  <div class="main flex flex-row">
+    <div class="page-content bg-blue- flex">
 
-    <div class="flex flex-row bg-blue-100">
-      <LeftInfoBar></LeftInfoBar>
+      <LeftInfoBar class="w-1/6"></LeftInfoBar>
 
-      <div id="pageInfo" class="content-center flex flex-col">
+      <div id="pageInfo" class="content-center items-center w-2/3">
     
         <NewPostBox :new-post-text="newPostText"/>
 
-        <div class="posts items-center mr-3 text-sm text-gray-900 dark:text-white">
-        <Post v-for="post in postsComponent.posts" :key="post.id" :title="post.theme" :body="post.content.text" :userName="post.content.userName" :postID="post.id" :comments="[]"/>
+        <div class="posts items-center text-sm text-gray-900 dark:text-white">
+          <Post v-for="post in postsComponent.posts" :key="post.id" :title="post.theme" :body="post.content.text" :userName="post.content.userName" :postID="post.id" :comments="[]"/>
         </div>
       
       </div>
+
+      <Chatlist class="flex w-1/6"/>
     </div>
 
-    <ChatButton @open-chat="chatComponent.openChatWindow"/>
-    <Chat v-if="chatComponent.isChatOpen"/>
-    
+    <!--<Chatlist/> -->
+    <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/> -->
+    <!-- <Chat v-if="chatComponent.isChatOpen"/> -->
+  
   </div>
 </template>
-
-<style scoped>
-</style>
