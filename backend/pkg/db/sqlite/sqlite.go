@@ -2,9 +2,16 @@ package sqlite
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
+	"os"
+	"sort"
+	"strconv"
+	"strings"
 
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
+
 	"github.com/golang-migrate/migrate/v4"
 	_ "github.com/golang-migrate/migrate/v4/database"
 	"github.com/golang-migrate/migrate/v4/database/sqlite3"
@@ -19,7 +26,7 @@ const (
 	MigrateTestDB = "pkg/db/migrations/testDB"
 )
 
-func InitDB(test bool) (*queries.DBModel, error) { // have go-migrate run all the up migrations
+func InitDB(test bool, versionDB int) (*queries.DBModel, error) { // have go-migrate run all the up migrations
 	var err error
 	if test {
 		return CreateTestDB()
@@ -31,12 +38,12 @@ func InitDB(test bool) (*queries.DBModel, error) { // have go-migrate run all th
 	}
 
 	dbModel := &queries.DBModel{DB: DB}
-	if err := applyUpMigrations(dbModel.DB, MigratePath); err != nil { // this migrates all the way to the latest version
-		return nil, err
+	if versionDB != 0 {
+		return migrateToVersion(dbModel, versionDB)
 	}
-	/* if err := applySpecificMigrations(0); err != nil && err != migrate.ErrNoChange { // this migrates either up or down from the current ver based on the number argument, <0 migrates down versions, >0 migrates up.
-		log.Fatal(err)
-	} */
+
+	applyUpMigrations(dbModel.DB, MigratePath)
+
 	return dbModel, nil
 }
 
@@ -83,7 +90,6 @@ func applyUpMigrations(db *sql.DB, path string) error {
 	return nil
 }
 
-// TODO test it - possible file 1000_migrat is needed in migrations/sqlite
 func applyDownMigrations(db *sql.DB, path string) error {
 	driver, err := sqlite3.WithInstance(db, &sqlite3.Config{})
 	if err != nil {
@@ -103,14 +109,14 @@ func applyDownMigrations(db *sql.DB, path string) error {
 	return nil
 }
 
-func applySpecificMigrations(db *sql.DB, amount int) error {
+func applySpecificMigrations(db *sql.DB, path string, amount int) error {
 	driver, err := sqlite3.WithInstance(db, &sqlite3.Config{})
 	if err != nil {
 		return fmt.Errorf("error opening driver: %v", err)
 	}
 
 	migration, err := migrate.NewWithDatabaseInstance(
-		"file://"+MigratePath,
+		"file://"+path,
 		"sqlite3", driver)
 	if err != nil {
 		return fmt.Errorf("error creating instance: %v", err)
@@ -134,14 +140,19 @@ func handleErrAndCloseDB(db *sql.DB, operation string, err error) error {
 /*
 fills in the DB with data from the given file
 */
-func FillInTestDB(db *queries.DBModel, path string, version int) error {
+func FillInTestDB(db *queries.DBModel, path string) error {
+	ForceMigrate(db, 1000)
+	return applyUpMigrations(db.DB, path)
+}
+
+func ForceMigrate(db *queries.DBModel, version int) error {
 	driver, err := sqlite3.WithInstance(db.DB, &sqlite3.Config{})
 	if err != nil {
 		return fmt.Errorf("filling DB: error opening driver: %v", err)
 	}
 
 	migration, err := migrate.NewWithDatabaseInstance(
-		"file://"+path,
+		"file://"+MigratePath,
 		"sqlite3", driver)
 	if err != nil {
 		return fmt.Errorf("filling DB: error creating instance: %v", err)
@@ -150,10 +161,6 @@ func FillInTestDB(db *queries.DBModel, path string, version int) error {
 	err = migration.Force(version)
 	if err != nil {
 		return fmt.Errorf("filling DB: error forcing the version of database: %v", err)
-	}
-
-	if err = migration.Up(); err != nil && err != migrate.ErrNoChange {
-		return fmt.Errorf("filling DB: error migrating from %s : %v", path, err)
 	}
 	return nil
 }
@@ -170,7 +177,7 @@ func CreateDB(fileDB, createMigrationPath, dataMigrationPath string, dataVersion
 		return nil, fmt.Errorf("apply up migration from %v failed: %v", createMigrationPath, err)
 	}
 
-	err = FillInTestDB(dbModel, dataMigrationPath, dataVersion)
+	err = FillInTestDB(dbModel, dataMigrationPath)
 	return dbModel, err
 }
 
@@ -186,6 +193,9 @@ func CreateTestDB() (*queries.DBModel, error) {
 	if ok {
 		migr, err := dbModel.GetMigrationVersion()
 		if err == nil && migr.Version > 1000 {
+			if err := applyUpMigrations(dbModel.DB, MigrateTestDB); err != nil { // this migrates all the way to the latest version
+				return nil, fmt.Errorf("apply up migration from %v failed: %v", MigratePath, err)
+			}
 			return dbModel, nil
 		}
 	}
@@ -194,6 +204,73 @@ func CreateTestDB() (*queries.DBModel, error) {
 		return nil, fmt.Errorf("apply up migration from %v failed: %v", MigratePath, err)
 	}
 
-	err = FillInTestDB(dbModel, MigrateTestDB, 1000)
+	err = FillInTestDB(dbModel, MigrateTestDB)
 	return dbModel, err
+}
+
+func printMigrationVersion(dbModel *queries.DBModel) (models.Migration, error) {
+	migr, err := dbModel.GetMigrationVersion()
+	if err != nil {
+		fmt.Printf("cant get migration version: %v\n", err)
+		return migr, err
+	}
+	fmt.Printf("migration version: %v\n", migr)
+	return migr, err
+}
+
+func migrateToVersion(dbModel *queries.DBModel, versionDB int) (*queries.DBModel, error) {
+	currentVersion, err := printMigrationVersion(dbModel)
+	if err != nil {
+		return nil, err
+	}
+
+	if currentVersion.Dirty == 1 {
+		return nil, errors.New("the migration version is dirty")
+	}
+
+	if versionDB >= 1000 && currentVersion.Version < 1000 {
+		applyUpMigrations(dbModel.DB, MigratePath)
+		printMigrationVersion(dbModel)
+		ForceMigrate(dbModel, 1000)
+		currentVersion, _ = printMigrationVersion(dbModel)
+	}
+	if versionDB < 1000 && currentVersion.Version >= 1000 {
+		applyDownMigrations(dbModel.DB, MigrateTestDB)
+		printMigrationVersion(dbModel)
+		vers, err := getLastMigrationVersionInDir(MigratePath)
+		if err != nil {
+			return nil, err
+		}
+		ForceMigrate(dbModel, vers)
+		currentVersion, _ = printMigrationVersion(dbModel)
+	}
+
+	migrPath := MigratePath
+	if versionDB >= 1000 {
+		migrPath = MigrateTestDB
+	}
+	applySpecificMigrations(dbModel.DB, migrPath, versionDB-currentVersion.Version)
+	printMigrationVersion(dbModel)
+
+	return dbModel, nil
+}
+
+func getLastMigrationVersionInDir(dir string) (int, error) {
+	files, err := os.ReadDir(dir)
+	if err != nil {
+		return 0, err
+	}
+
+	numbers := make([]int, len(files))
+
+	for i, file := range files {
+
+		numbers[i], err = strconv.Atoi(strings.Split(file.Name(), "_")[0])
+		if err != nil {
+			return 0, err
+		}
+	}
+
+	sort.Ints(numbers)
+	return numbers[len(numbers)-1], nil
 }

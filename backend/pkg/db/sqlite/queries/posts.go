@@ -38,9 +38,9 @@ LEFT JOIN (SELECT messageID, like FROM posts_likes pl  WHERE pl.userID = ?) ul O
 inserts a new post into DB, returns an ID for the post
 */
 func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
-	joinedCats := strings.Join(post.Categories, ";")
+	strOfCategories := helpers.JoinToNullString(post.Categories)
 
-	strOfImages := helpers.ImagesToNullString(post.Content.Images)
+	strOfImages := helpers.JoinToNullString(post.Content.Images)
 
 	postID, err := helpers.GenerateNewUUID()
 	if err != nil {
@@ -49,7 +49,7 @@ func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 	// TODO may be get date from frontend - it could be more precise
 
 	q := `INSERT INTO posts (id, theme, content, images, category, userID, dateCreate, commentsQuantity) VALUES (?,?,?,?,?,?,?,?)`
-	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, joinedCats, post.Content.UserID, post.Content.DateCreate, 0)
+	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, strOfCategories, post.Content.UserID, post.Content.DateCreate, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -90,25 +90,6 @@ func (f *DBModel) GetPostByID(id string, userIDForReaction string) (*models.Post
 	}
 
 	return post, nil
-}
-
-/*
-convert string containing a list of images file names to an array
-*/
-func getImagesArray(imagesStr sql.NullString) []string {
-	if imagesStr.Valid {
-		imagesNames := strings.Split(imagesStr.String, ",")
-		for i := 0; i < len(imagesNames)-1; i++ {
-			if imagesNames[i] == "" {
-				imagesNames = append(imagesNames[:i], imagesNames[i+1])
-			}
-		}
-		if imagesNames[len(imagesNames)-1] == "" {
-			imagesNames = imagesNames[:len(imagesNames)-1]
-		}
-		return imagesNames
-	}
-	return nil
 }
 
 /*
@@ -245,8 +226,8 @@ func assemblePost(post *models.Post, postID, theme, content, images, category, u
 	post.ID = postID.String
 	post.Theme = theme.String
 	post.Content.Text = content.String
-	post.Content.Images = getImagesArray(images)
-	post.Categories = strings.Split(category.String, ";")
+	post.Content.Images = helpers.SplitNullString(images)
+	post.Categories = helpers.SplitNullString(category)
 	post.Content.UserID = userID.String
 	post.Content.UserName = userName.String
 	post.CommentsQuantity = int(commentsQuantity.Int64)
@@ -271,7 +252,7 @@ func (f *DBModel) ModifyPost(id string, theme, content string, images []string) 
 	}
 	if len(images) != 0 {
 		fields += "images=?, "
-		fieldsValues = append(fieldsValues, strings.Join(images, ","))
+		fieldsValues = append(fieldsValues, helpers.JoinToNullString(images))
 	}
 	fields, ok := strings.CutSuffix(fields, ", ")
 	if !ok {

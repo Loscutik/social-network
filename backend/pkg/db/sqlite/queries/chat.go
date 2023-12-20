@@ -62,7 +62,7 @@ func (f *DBModel) AddPrivateChatMessage(chatID string, authorID string, content 
 		return "", fmt.Errorf("failed in getting a chatMembersID: %w", err)
 	}
 
-	strOfImages := helpers.ImagesToNullString(images)
+	strOfImages := helpers.JoinToNullString(images)
 
 	q := `INSERT INTO chat_messages (id, content, images, chat_membersID, dateCreate) VALUES (?,?,?,?)`
 	_, err = f.DB.Exec(q, id, content, strOfImages, chatMembersID, dateCreate)
@@ -238,6 +238,6 @@ func scanRowToChatMessage(rows *sql.Rows) (*models.ChatMessage, error) {
 	// parse the row with fields:
 	// SELECT  chat_messages.id, chat_messages.content, chat_messages.images, chat_messages.dateCreate, chat_members.userID, users.userName
 	err := rows.Scan(&message.ID, &message.Content, &images, &message.DateCreate, &message.UserID, &message.UserName)
-	message.Images = getImagesArray(images)
+	message.Images = helpers.SplitNullString(images)
 	return message, err
 }

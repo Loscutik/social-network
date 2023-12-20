@@ -62,7 +62,6 @@ func (f *DBModel) DeletUserFromGroup(groupID, userID string) error {
 	return nil
 }
 
-
 /*
 adds a new group message into DB, returns an ID for the message
 */
@@ -77,7 +76,7 @@ func (f *DBModel) AddGroupMessage(groupID string, authorID string, content strin
 		return "", fmt.Errorf("AddGroupMessage getting a groupMembersID failed: %w", err)
 	}
 
-	strOfImages := helpers.ImagesToNullString(images)
+	strOfImages := helpers.JoinToNullString(images)
 
 	q := `INSERT INTO group_chat (id, content, images, group_membersID, dateCreate) VALUES (?,?,?,?,?)`
 	_, err = f.DB.Exec(q, id, content, strOfImages, groupMembersID, dateCreate)

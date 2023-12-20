@@ -1,7 +1,13 @@
 CREATE TABLE notifications (
-    target TEXT REFERENCES users(userID),
-    source TEXT REFERENCES users(userID),
+    target TEXT,
+    source TEXT,
     type TEXT,
     body TEXT,
-    read INT
+    read INT,
+    FOREIGN KEY (target) REFERENCES 'users'(id) 
+		ON DELETE CASCADE
+		ON UPDATE CASCADE,
+    FOREIGN KEY (source) REFERENCES 'users'(id) 
+		ON DELETE CASCADE
+		ON UPDATE CASCADE
 );

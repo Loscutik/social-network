@@ -108,7 +108,7 @@ func scanRowToComment(rows *sql.Rows) (*models.Comment, error) {
 func assembleComment(comment *models.Comment, commentID, content, images, userID, userName, postID sql.NullString, commentCreate sql.NullTime) *models.Comment {
 	comment.ID = commentID.String
 	comment.Content.Text = content.String
-	comment.Content.Images = getImagesArray(images)
+	comment.Content.Images = helpers.SplitNullString(images)
 	comment.Content.UserID = userID.String
 	comment.Content.UserName = userName.String
 	comment.PostID = postID.String
@@ -147,7 +147,7 @@ func (f *DBModel) GetCommentByID(id, userIDForReaction string) (*models.Comment,
 inserts a new comment into DB, returns an ID for the comment
 */
 func (f *DBModel) AddComment(postID string, text string, images []string, authorID string) (*models.Comment, error) {
-	strOfImages:=helpers.ImagesToNullString(images)
+	strOfImages := helpers.JoinToNullString(images)
 
 	commentID, err := helpers.GenerateNewUUID()
 	if err != nil {
@@ -194,7 +194,7 @@ func (f *DBModel) ModifyComment(id string, content string, images []string) erro
 	}
 	if len(images) != 0 {
 		fields += "images=?, "
-		fieldsValues = append(fieldsValues, strings.Join(images, ","))
+		fieldsValues = append(fieldsValues, helpers.JoinToNullString(images))
 	}
 	fields, ok := strings.CutSuffix(fields, ", ")
 	if !ok {

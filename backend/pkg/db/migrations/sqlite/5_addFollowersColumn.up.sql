@@ -1,2 +1,2 @@
 ALTER TABLE users
-ADD followers TEXT
+ADD followers TEXT;
