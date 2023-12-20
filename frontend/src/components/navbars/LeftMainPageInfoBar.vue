@@ -1,17 +1,12 @@
 <script setup>
-
 </script>
 
 <template>
-        <div class="sideBar groups block">
-            <div v-for="i in 20">
-                <router-link to="/groups" class="leftBarItem"><p>Group {{i}}</p></router-link>
-            </div>
+    <div class="sideBar groups">
+        <div v-for="i in 20" :key="i">
+        <router-link to="/groups" class="cursor-pointer text-black">
+            <p>Group {{ i }}</p>
+        </router-link>
         </div>
+    </div>
 </template>
-
-<style scoped>
-.leftBarItem {
-        margin: 5px
-    }
-</style>
