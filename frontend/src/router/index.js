@@ -26,7 +26,7 @@ const router = createRouter({
       }*/
     },
     {
-      path: '/profile',
+      path: '/profile/:id',
       name: 'profile',
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
@@ -49,7 +49,7 @@ const router = createRouter({
       component: sendLogout,
     },
     {
-      path: '/groups',
+      path: '/groups/:id',
       name: 'groups',
       component: GroupView,
     },

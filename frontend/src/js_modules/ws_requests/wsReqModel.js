@@ -1,4 +1,4 @@
-import { payloadModel } from "../request_models/payloadModel";
+import { payloadModel } from "../models/payloadModel";
 import ws from "../ws";
 
 export function wsRequest(type, payload) {

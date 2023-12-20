@@ -32,3 +32,7 @@ export const chatComponent = reactive({
 export const commentsComponent = ref({
     comments: [],
 })
+
+export const currentUser = ref({
+    
+})
