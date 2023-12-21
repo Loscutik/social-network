@@ -86,8 +86,14 @@ export const followersComponent = ref({
   getFollowers(userID) {
     wsRequest("userFollowers", userID)
   },
+  getFollowing(userID) {
+    wsRequest("userFollowing", userID)
+  },
   renderFollowers(payload) {
     this.followers = payload.data // displays the followers
+  },
+  followUser(userID) {
+    wsRequest("followUser", userID)
   }
 })
 
@@ -113,3 +119,16 @@ export const groupMembersComponent = ref({
     this.members = payload.data; // displays the followers
   },
 });
+
+export const notificationsComponent = ref({
+  notifications: [],
+  getNotifications(userID) {
+    wsRequest("userNotifications", userID)
+  },
+  renderNotifications(payload) {
+    this.notifications = payload.data
+  },
+  newNotification(payload) { // add notification visual element
+    this.notifications.unshift(payload.data)
+  }
+})
