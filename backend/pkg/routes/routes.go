@@ -68,5 +68,6 @@ func CreateAPIroutes(mux *http.ServeMux, app *application.Application) *http.Ser
 func passAuth() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
+		w.Write(nil)
 	})
 }

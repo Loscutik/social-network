@@ -110,7 +110,7 @@ func (f *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) {
 
 	for rows.Next() {
 		var user models.UserBase
-		err := rows.Scan(&user.UserID, &user.UserName)
+		err := rows.Scan(&user.ID, &user.UserName)
 		if err != nil {
 			return members, fmt.Errorf("GetListOfMembers row scan failed: %w", err)
 		}
