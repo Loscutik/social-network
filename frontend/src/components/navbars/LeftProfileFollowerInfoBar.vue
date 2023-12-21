@@ -1,11 +1,21 @@
 <script setup>
 import { routerParams } from '../../js_modules/models/routeParamModel';
+import { followersComponent } from '../../js_modules/reactiveElements';
+const fakeFollowers = {
+    data: 
+        [
+            { id: "1122334", userName: "aiiii" },
+            { id: "1122yrety", userName: "aooooo" },
+            { id: "112erty", userName: "auuuu" },
+            { id: "112wert", userName: "aeeeee" },
+]} ;
+followersComponent.value.renderFollowers(fakeFollowers)
 </script>
 
 <template>
         <div class="sideBar groups block">
-            <div v-for="i in 20">
-                <router-link :to="new routerParams('profile', i)" class="leftBarItem"><p>Follower {{i}}</p></router-link>
+            <div v-for="follower in followersComponent.followers">
+                <router-link :to="new routerParams('profile', follower.id)" class="leftBarItem"><p>{{ follower.userName }}</p></router-link>
             </div>
         </div>
 </template>

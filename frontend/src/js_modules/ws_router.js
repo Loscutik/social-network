@@ -1,21 +1,24 @@
 // routes the response from websocket to various functions for components
-import { postsComponent } from "./reactiveElements"
+import {currentUser, commentsComponent, postsComponent } from "./reactiveElements"
 
 
 export const wsResponseRouter = {
     // currently working
-    newPost(data) { postsComponent.value.renderNewPost(data) } , // handle post in the component
-    postsPortion(data) { postsComponent.value.renderAllPosts(data) } ,
+    newPost(payload) { postsComponent.value.renderNewPost(payload) } , // handle post in the component
+    postsPortion(payload) { postsComponent.value.renderPostsPortion(payload) } ,
+    deletePost(payload) {postsComponent.value.deletePost(payload)},
+    fullPostAndComments(payload) {commentsComponent.value.renderAllComments(payload)},
+    currentSession(payload) {  currentUser.value.addCurrentSession(payload) },
+
+    // WIP
     
 
     // TODO
-    chatPortion(data) {"handle chat in frontend"},
-    onlineUsers(data) {
-        console.log(data)
+    groupMembers(payload) {console.log("yes")},
+    chatPortion(payload) {"handle chat in frontend"},
+    onlineUsers(payload) {
     },
-    currentSession(data) {
-        console.log(data)
-    },
-    newComment(data) {console.log("handle comments in vue", data)},
-    sendMessageToOpendChat(data) {"sends a message from another user to current client"}
+    
+    newComment(payload) {commentsComponent.value.renderNewComment(payload)},
+    sendMessageToOpendChat(payload) {"sends a message from another user to current client"}
 }

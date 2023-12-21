@@ -1,11 +1,9 @@
 <script setup>
 import { ref } from 'vue';
-import { formToObj } from '../js_modules/helpers';
-import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
-    function createGroup(ev) { 
-        console.log(formToObj(ev))
-        wsRequest("createGroup", formToObj(ev))
-    }
+import { formToObj } from '../../../js_modules/helpers';
+import { wsRequest } from '../../../js_modules/ws_requests/wsReqModel';
+import { groupListComponent } from '../../../js_modules/reactiveElements';
+    
     
     let showNewGroupBox = ref(false)
     function openNewGroupBox() {
@@ -16,7 +14,7 @@ import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
 <template>
     <button @click="openNewGroupBox">Create New Group</button>
     <div v-if="showNewGroupBox" class="createGroupForm">
-        <form @submit.prevent="createGroup">
+        <form @submit.prevent="groupListComponent.createGroup">
             <p>Title</p>
         <input type="text" name="title">
         <p>Description</p>

@@ -20,7 +20,7 @@ function getCookieValue(name) {
   }
 }
 
-async function checkSessionID() {
+async function checkSessionID() { // jeeees
   const init = {
     method: "GET",
     credentials: 'include' // this will send the cookie in the request
@@ -34,6 +34,6 @@ async function checkSessionID() {
     }
   } catch (err) {
     console.log(err)
-    return false
+    return false 
   }
 }

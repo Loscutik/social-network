@@ -1,7 +1,9 @@
 <script setup>
-import CreateNewGroupBox from '../CreateNewGroupBox.vue';
-import LogoutButton from '../LogoutButton.vue';
+import NotificationBox from './navbar_components/NotificationBox.vue';
+import CreateNewGroupBox from './navbar_components/CreateNewGroupBox.vue';
+import LogoutButton from './navbar_components/LogoutButton.vue';
 import { routerParams } from '../../js_modules/models/routeParamModel';
+import { currentUser } from '../../js_modules/reactiveElements';
 
 
 </script>
@@ -12,9 +14,11 @@ import { routerParams } from '../../js_modules/models/routeParamModel';
       <router-link to="/">
         <img src="/favicon.ico" alt="home" class="w-16">
       </router-link>
-      <router-link :to="new routerParams('profile', 'currentUserID')">User Name(link to profile)</router-link>
+      <!-- the v-if is so that the router doesn't crash when there is an empty string -->
+      <router-link v-if="currentUser.userInfo.id!=''" :to="new routerParams('profile', currentUser.userInfo.id)">
+        Logged in as: {{ currentUser.userInfo.userName }}</router-link>
       <CreateNewGroupBox />
-      <ul>Notifications</ul>
+      <NotificationBox/>
       <LogoutButton />
     </div>
   </header>

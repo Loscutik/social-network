@@ -36,6 +36,7 @@ class Socket {
         });
     }
     emit(event, data) {
+        console.log(event, data)
         wsResponseRouter[event](data) // routes the data to a handler based on the event
     }
     closeWebsocket() {
