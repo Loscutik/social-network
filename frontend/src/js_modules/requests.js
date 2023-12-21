@@ -1,3 +1,4 @@
+import ws from "./ws"
 import {wsResponseRouter} from "./ws_router"
 
 export async function sendLogin(event) {
@@ -79,10 +80,13 @@ export async function sendLogout() {
     try {
         const resp = await fetch("http://localhost:8000/logout", init)
         if (resp.ok) {
-            console.log("logout ok")
+            
             // TODO: import ws variable and close websocket connection
+            ws.closeWebsocket()
             document.cookie = "userLoggedIn=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"; 
             window.location.href = "/";
+            console.log("ws after logout ", ws.connection)
+            console.log("logout ok");
         } else {
             
             const parsedResp = await resp.json()

@@ -4,7 +4,7 @@ import NewPostBox from '../components/posts/NewPostBox.vue';
 import Navbar from "../components/navbars/Navbar.vue";
 import ChatButton from "../components/chat/ChatButton.vue";
 import Chat from "../components/chat/Chat.vue";
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import LeftGroupPageInfoBar from '../components/navbars/LeftGroupPageInfoBar.vue';
 import { chatComponent, postsComponent } from '../js_modules/reactiveElements';
 import ws from '../js_modules/ws';
@@ -21,9 +21,13 @@ import { useRoute } from 'vue-router';
     wsRequest("postsPortion", offset.value) // send ws message to get all posts
   }
   ws.connection.addEventListener("open", (event) => {
-    
-    getNewPosts()
-  });
+      getNewPosts()
+    });
+  onMounted(hook  => {
+    if (ws.connection.readyState == 1) {
+      getNewPosts()
+    }
+  })
 
   
   

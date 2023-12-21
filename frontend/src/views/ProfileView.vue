@@ -6,7 +6,7 @@
   import LeftProfileFollowerInfoBar from '../components/navbars/LeftProfileFollowerInfoBar.vue';
   import { chatComponent, postsComponent } from '../js_modules/reactiveElements';
   import ws from '../js_modules/ws';
-  import { ref } from 'vue';
+  import { onMounted, ref } from 'vue';
   import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
   import { useRoute } from 'vue-router';
 
@@ -17,10 +17,14 @@
     //TODO: get posts only by current user
     wsRequest("postsPortion", offset.value) // send ws message to get all posts
   }
-
   ws.connection.addEventListener("open", (event) => {
-    getNewPosts()
-  });
+      getNewPosts()
+    });
+  onMounted(hook  => {
+    if (ws.connection.readyState == 1) {
+      getNewPosts()
+    }
+  })
 </script>
 
 <template>

@@ -1,5 +1,5 @@
 <script setup>
-  import { ref } from 'vue';
+  import { onMounted, ref } from 'vue';
   import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
   import ws from "../js_modules/ws";
   import { postsComponent, chatComponent } from '../js_modules/reactiveElements';
@@ -19,12 +19,18 @@ const route = useRoute().params.id // the current id of the route
   }
   const newPostText="New Post"
 
-
-  
-  // add check if websocket is loaded
   ws.connection.addEventListener("open", (event) => {
-    getNewPosts()
-  });
+      getNewPosts()
+    });
+    
+  onMounted(hook  => {
+    if (ws.connection.readyState == 1) {
+      getNewPosts()
+    }
+    
+  })
+  // add check if websocket is loaded
+  
 </script>
 
 <template>
