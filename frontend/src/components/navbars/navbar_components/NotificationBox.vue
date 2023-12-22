@@ -1,0 +1,35 @@
+<script setup>
+import { ref } from 'vue';
+import { currentUser, notificationsComponent } from '../../../js_modules/reactiveElements';
+const showNotifications = ref({
+    visible: false,
+    show() {
+        this.visible = !this.visible
+    }
+})
+const fakeNotifications = {
+    data: [
+        "notification1",
+        "notification2",
+        "notification3",
+        "notification4",
+        "notification5",
+    ]
+}
+//notificationsComponent.value.getNotifications(currentUser.value.userInfo.id)
+notificationsComponent.value.renderNotifications(fakeNotifications)
+</script>
+
+
+<template>
+    <button @click="showNotifications.show">Notifications</button> <!-- TODO: will need to get current user notifications in a reactive object -->
+    <div v-if="showNotifications.visible" class="notification-list">
+        <div v-for="notification in notificationsComponent.notifications">{{ notification }}</div>
+    </div>
+</template>
+
+<style scoped>
+.notification-list {
+    position: absolute;
+}
+</style>

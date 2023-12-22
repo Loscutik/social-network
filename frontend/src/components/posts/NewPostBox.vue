@@ -1,6 +1,6 @@
 <script setup>
-    import { formToObj } from '../js_modules/helpers';
-    import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
+    import { formToObj } from '../../js_modules/helpers';
+    import { wsRequest } from '../../js_modules/ws_requests/wsReqModel';
 
     const props = defineProps(
             {

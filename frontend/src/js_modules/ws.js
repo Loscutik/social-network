@@ -2,7 +2,7 @@ import {wsResponseRouter} from "./ws_router";
 
 class Socket {
     constructor() {
-        this.connection = new WebSocket('ws://localhost:8000/websocket');
+        this.connection = new WebSocket('ws://temp'); // to prevent some errors in components
         this.loaded = false
     }
     launchWebsocket() {
@@ -36,6 +36,7 @@ class Socket {
         });
     }
     emit(event, data) {
+        console.log(event, data)
         wsResponseRouter[event](data) // routes the data to a handler based on the event
     }
     closeWebsocket() {
@@ -44,6 +45,8 @@ class Socket {
 }
 
 const ws = new Socket()
+
+console.log(ws.connection.readyState)
 
 export default ws
 

@@ -46,25 +46,27 @@ export default {
 </script>
 
 <template>
-  <div class="fixed bottom-3 right-20 flex flex-col h-400">
-    <!-- Top Area -->
-    <div class="flex items-center justify-between rounded bg-blue-500 px-4 py-2 text-white">
-      <span class="text-lg font-semibold">Receiver's Name</span>
-      <button class="text-xl font-bold" @click="closeChat">X</button>
-    </div>
-
-    <!-- Center Area for messages -->
-    <div class="flex-1 overflow-y-scroll p-5 bg-gray-200">
-      <!-- Messages go here -->
-      <div v-for="(message, index) in messages" :key="index" :class="messageClass(message.sender)">
-        <strong>{{ message.sender }}:</strong> {{ message.body }}
+  <div v-show="isChatOpen" class="hidden fixed bottom-16 right-4 w-96">
+    <div class="bg-white shadow-md rounded-lg max-w-lg w-full">
+      <div class="p-4 border-b bg-blue-500 text-white rounded-t-lg flex justify-between items-center">
+        <p class="text-lg font-semibold">Admin Bot</p>
+        <button @click="closeChat" class="text-gray-300 hover:text-gray-400 focus:outline-none focus:text-gray-400">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
       </div>
-    </div>
-
-    <!-- Input Box and Send Button -->
-    <div class="bg-gray-100 flex items-center justify-between rounded p-4">
-      <input v-model="messageBody" class="flex-1 rounded border p-2" placeholder="Type your message..." />
-      <button @click="sendMessage" class="ml-2 bg-blue-500 px-4 py-2 text-white">Send</button>
+      <div id="chatbox" class="p-4 h-80 overflow-y-auto">
+        <!-- Chat messages will be displayed here -->
+        <div v-for="(message, index) in messages" :key="index" :class="messageClass(message.sender)">
+          <p class="rounded-lg py-2 px-4 inline-block">{{ message.body }}</p>
+        </div>
+      </div>
+      <div class="p-4 border-t flex">
+        <label for="user-input" class="sr-only">Your message</label>
+        <input v-model="messageBody" @keyup.enter="sendMessage" id="user-input" type="text" placeholder="Type a message" class="w-full px-3 py-2 border rounded-l-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button @click="sendMessage" class="bg-blue-500 text-white px-4 py-2 rounded-r-md hover:bg-blue-600 transition duration-300">Send</button>
+      </div>
     </div>
   </div>
 </template>

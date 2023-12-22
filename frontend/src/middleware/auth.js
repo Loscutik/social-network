@@ -5,7 +5,11 @@ export default async function checkAuth() {
   if (cookie != undefined) {
     const authenticated = await checkSessionID()
     if (authenticated) {
-      ws.launchWebsocket()
+      console.log(ws.connection.readyState);
+      if (ws.connection.readyState == 0) {
+        ws.launchWebsocket();
+      }
+      // if ws has not been launched already, launchWebsocket
       return true
     }
   } 
@@ -20,7 +24,7 @@ function getCookieValue(name) {
   }
 }
 
-async function checkSessionID() {
+async function checkSessionID() { // jeeees
   const init = {
     method: "GET",
     credentials: 'include' // this will send the cookie in the request
@@ -34,6 +38,6 @@ async function checkSessionID() {
     }
   } catch (err) {
     console.log(err)
-    return false
+    return false 
   }
 }

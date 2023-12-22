@@ -1,22 +1,38 @@
 <script setup>
-    // have it run based on links, so the group id is in the link
-    // for example when you click no a group, it is a link that goes to /groups/groupID12345
-    // then it sends the request to the backend with these url parameters.
-    // and in the backend it gets posts from groupID12345, it will decipher from the urlParams the groupID
-    import Post from '../components/PostBox.vue';
-    import Navbar from "../components/Navbar.vue";
-    import ChatButton from "../components/ChatButton.vue";
-    import Chat from "../components/Chat.vue"; 
-    import { ref } from 'vue';
-    import NewPostBox from '../components/NewPostBox.vue';
-    import LeftGroupPageInfoBar from '../components/LeftGroupPageInfoBar.vue';
-  import { postsComponent } from '../js_modules/reactiveElements';
-  
-  const isChatOpen = ref(false); // Add isChatOpen ref
-  const openChatWindow = () => { // Method to open the chat window
-    isChatOpen.value = true;
-  };
+import Post from '../components/posts/PostBox.vue';
+import NewPostBox from '../components/posts/NewPostBox.vue';
+import Navbar from "../components/navbars/Navbar.vue";
+import ChatButton from "../components/chat/ChatButton.vue";
+import Chat from "../components/chat/Chat.vue";
+import { onMounted, ref } from 'vue';
+import LeftGroupPageInfoBar from '../components/navbars/LeftGroupPageInfoBar.vue';
+import { chatComponent, postsComponent } from '../js_modules/reactiveElements';
+import ws from '../js_modules/ws';
+import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
+import { useRoute } from 'vue-router';
+
+
   const newPostText="Add post to group"
+
+  const route = useRoute().params.id // the current id of the route
+  const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
+  function getNewPosts() { // have this activate when at the bottom of posts
+    console.log(route)
+    wsRequest("postsPortion", offset.value) // send ws message to get all posts
+  }
+  ws.connection.addEventListener("open", (event) => {
+      getNewPosts()
+    });
+  onMounted(hook  => {
+    if (ws.connection.readyState == 1) {
+      getNewPosts()
+    }
+  })
+
+  
+  
+
+
 </script>
 
 <template>
@@ -38,8 +54,8 @@
     </div>
     
     
-    <ChatButton @open-chat="openChatWindow"/>
-    <Chat v-if="isChatOpen"/>
+    <ChatButton @open-chat="chatComponent.openChatWindow"/>
+    <Chat v-if="chatComponent.isChatOpen"/>
 
   </div>
 </template>
