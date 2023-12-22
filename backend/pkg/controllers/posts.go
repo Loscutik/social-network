@@ -26,7 +26,7 @@ func ReplyPosts(app *application.Application, currConnection *wsconnection.Users
 
 func ReplyDeletePost(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	postID, err := parse.PayloadToString(message.Payload)
-	if err != nil || postID == "" {
+	if err != nil {
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 

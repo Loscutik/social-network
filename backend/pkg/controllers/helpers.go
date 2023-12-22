@@ -79,7 +79,7 @@ func renewClientForUser(app *application.Application, uc *wsconnection.UsersConn
 }
 
 func createNewClientAndSendUserOnline(app *application.Application, uc *wsconnection.UsersConnection, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{}) error {
-	uc.Client = chat.NewClient(app.Hub, uc.Session.User, conn, receivedMessages, clientRegistered)
+	uc.Client = chat.NewClient(app.Hub, uc.Session.User.ID, uc.Session.User.UserName, conn, receivedMessages, clientRegistered)
 	if uc.Session.IsLoggedin() {
 		return SendOnlineUsers(app, uc)
 	}

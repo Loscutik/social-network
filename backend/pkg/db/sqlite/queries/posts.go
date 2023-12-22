@@ -37,7 +37,7 @@ LEFT JOIN (SELECT messageID, like FROM posts_likes pl  WHERE pl.userID = ?) ul O
 /*
 inserts a new post into DB, returns an ID for the post
 */
-func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
+func (dbm *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 	strOfCategories := helpers.JoinToNullString(post.Categories)
 
 	strOfImages := helpers.JoinToNullString(post.Content.Images)
@@ -51,7 +51,7 @@ func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 	// TODO may be get date from frontend - it could be more precise
 
 	q := `INSERT INTO posts (id, theme, content, images, category, userID, dateCreate, commentsQuantity, groupID) VALUES (?,?,?,?,?,?,?,?,?)`
-	_, err = f.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, strOfCategories, post.Content.UserID, post.Content.DateCreate, 0, groupID)
+	_, err = dbm.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, strOfCategories, post.Content.UserID, post.Content.DateCreate, 0, groupID)
 	if err != nil {
 		return nil, err
 	}
@@ -66,9 +66,9 @@ func (f *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 /*
 search in the DB a post by the given ID
 */
-func (f *DBModel) GetPostByID(id string, userIDForReaction string) (*models.Post, error) {
+func (dbm *DBModel) GetPostByID(id string, userIDForReaction string) (*models.Post, error) {
 	// use Query instead of QueryRow to get using scanRowToPost function
-	rows, err := f.DB.Query(SelectPostByIDQuery, userIDForReaction, userIDForReaction, id)
+	rows, err := dbm.DB.Query(SelectPostByIDQuery, userIDForReaction, userIDForReaction, id)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +85,7 @@ func (f *DBModel) GetPostByID(id string, userIDForReaction string) (*models.Post
 	}
 
 	if post.CommentsQuantity > 0 {
-		post.Comments, err = f.GetCommentsByPostID(id, userIDForReaction, post.CommentsQuantity, 0)
+		post.Comments, err = dbm.GetCommentsByPostID(id, userIDForReaction, post.CommentsQuantity, 0)
 		if err != nil {
 			return nil, err
 		}
@@ -101,7 +101,7 @@ returns 'limit' messages of the chat with the given 'id', skips 'offset' last me
 returns 'limit' posts from DB, skipping 'offset' last posts, and matching the filter.
 The parametr userID is used to mark the user's reaction to a post.
 */
-func (f *DBModel) GetFiltredPosts(filter models.Filter, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
+func (dbm *DBModel) GetFiltredPosts(filter models.Filter, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
 	condition := ""
 	var arguments []any
 	v := reflect.ValueOf(filter)
@@ -135,43 +135,43 @@ func (f *DBModel) GetFiltredPosts(filter models.Filter, userIDForReaction string
 		}
 	}
 
-	return f.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
+	return dbm.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
 }
 
 /*
 returns posts that have got the given category
 */
-func (f *DBModel) GetPostsLikedByUser(userID string, limit, offset int) ([]*models.Post, error) {
+func (dbm *DBModel) GetPostsLikedByUser(userID string, limit, offset int) ([]*models.Post, error) {
 	condition := ` WHERE p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true) `
 	arguments := []any{userID}
 
-	return f.GetPostsByCondition(condition, arguments, userID, limit, offset)
+	return dbm.GetPostsByCondition(condition, arguments, userID, limit, offset)
 }
 
 /*
 returns posts belonging to no group
 */
-func (f *DBModel) GetPostsNoGroup(userIDForReaction string, limit, offset int) ([]*models.Post, error) {
+func (dbm *DBModel) GetPostsNoGroup(userIDForReaction string, limit, offset int) ([]*models.Post, error) {
 	condition := ` WHERE p.groupID is NULL `
 	arguments := []any{}
 
-	return f.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
+	return dbm.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
 }
 
 /*
 returns posts belonging to no group
 */
-func (f *DBModel) GetPostsInGroup(groupID string, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
+func (dbm *DBModel) GetPostsInGroup(groupID string, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
 	condition := ` WHERE p.groupID=? `
 	arguments := []any{groupID}
 
-	return f.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
+	return dbm.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
 }
 
 /*
 addes the condition to a query and run it. Returnes found posts
 */
-func (f *DBModel) GetPostsByCondition(condition string, argumentsForCondition []any, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
+func (dbm *DBModel) GetPostsByCondition(condition string, argumentsForCondition []any, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
 	query := SelectPostsByConditionQuery + condition +
 		` GROUP BY p.id 
 		ORDER BY p.dateCreate DESC, p.id
@@ -182,7 +182,7 @@ func (f *DBModel) GetPostsByCondition(condition string, argumentsForCondition []
 	var err error
 	arguments := append([]any{userIDForReaction}, argumentsForCondition...)
 	arguments = append(arguments, limit, offset)
-	rows, err = f.DB.Query(query, arguments...)
+	rows, err = dbm.DB.Query(query, arguments...)
 	if err != nil {
 		return nil, err
 	}
@@ -267,7 +267,7 @@ func assemblePost(post *models.Post, postID, theme, content, images, category, u
 /*
 modify a post with the given id
 */
-func (f *DBModel) ModifyPost(id string, theme, content string, images []string) error {
+func (dbm *DBModel) ModifyPost(id string, theme, content string, images []string) error {
 	fields := ""
 	fieldsValues := []any{}
 	if theme != "" {
@@ -289,7 +289,7 @@ func (f *DBModel) ModifyPost(id string, theme, content string, images []string) 
 	fieldsValues = append(fieldsValues, id)
 
 	q := fmt.Sprintf("UPDATE posts SET %s WHERE id=?", fields)
-	_, err := f.DB.Exec(q, fieldsValues...)
+	_, err := dbm.DB.Exec(q, fieldsValues...)
 	if err != nil {
 		return err
 	}
@@ -300,8 +300,8 @@ func (f *DBModel) ModifyPost(id string, theme, content string, images []string) 
 /*
 increace the post's commentsQuantity
 */
-func (f *DBModel) increaseCommentsQuantityForPost(id string) error {
-	_, err := f.DB.Exec(`UPDATE posts SET commentsQuantity=commentsQuantity+1 WHERE id=?`, id)
+func (dbm *DBModel) increaseCommentsQuantityForPost(id string) error {
+	_, err := dbm.DB.Exec(`UPDATE posts SET commentsQuantity=commentsQuantity+1 WHERE id=?`, id)
 	if err != nil {
 		return err
 	}
@@ -312,8 +312,8 @@ func (f *DBModel) increaseCommentsQuantityForPost(id string) error {
 /*
 decreace the post's commentsQuantity
 */
-func (f *DBModel) decreaseCommentsQuantityForPost(id string) error {
-	_, err := f.DB.Exec(`UPDATE posts SET commentsQuantity=commentsQuantity-1 WHERE id=?`, id)
+func (dbm *DBModel) decreaseCommentsQuantityForPost(id string) error {
+	_, err := dbm.DB.Exec(`UPDATE posts SET commentsQuantity=commentsQuantity-1 WHERE id=?`, id)
 	if err != nil {
 		return err
 	}
@@ -324,8 +324,8 @@ func (f *DBModel) decreaseCommentsQuantityForPost(id string) error {
 /*
 Delete a comment from the database (this is "hard" delete, we should use "soft" delete instead)
 */
-func (f *DBModel) DeletePost(id string) error {
-	res, err := f.DB.Exec("DELETE FROM posts WHERE id = ?", id)
+func (dbm *DBModel) DeletePost(id string) error {
+	res, err := dbm.DB.Exec("DELETE FROM posts WHERE id = ?", id)
 	if err != nil {
 		return fmt.Errorf("post delete failed: %w", err)
 	}

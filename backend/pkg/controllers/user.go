@@ -13,7 +13,7 @@ import (
 
 func ReplyUserProfile(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userID, err := parse.PayloadToString(message.Payload)
-	if err != nil || userID == "" {
+	if err != nil {
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid userID '%s'", message.Payload), err)
 	}
 
@@ -22,6 +22,7 @@ func ReplyUserProfile(app *application.Application, currConnection *wsconnection
 	}
 
 	user, err := app.DBModel.GetUserByID(userID)
+	fmt.Printf("user: %s\n", user.StringFull())
 	if errors.Is(err, models.ErrNoRecords) {
 		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
 	}

@@ -3,13 +3,12 @@ package chat
 import (
 	"fmt"
 
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"github.com/gorilla/websocket"
 )
 
 // Client is a middleman between the websocket connection and the hub.
 type Client struct {
-	UserID string
+	UserID   string
 	UserName string
 
 	// The websocket connection.
@@ -27,17 +26,11 @@ type Client struct {
 	}
 }
 
-func NewClient(hub *Hub, user *models.User, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{}) *Client {
-	var userID, userName string
-	if user != nil {	
-		userID= user.ID;
-		userName = user.UserName
-	}
-
+func NewClient(hub *Hub, userID, userName string, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{}) *Client {
 	client := &Client{
-		UserID: userID, 
+		UserID:   userID,
 		UserName: userName,
-		Conn: conn,
+		Conn:     conn,
 		// OnlineUsers:      make(chan  MapID),
 	}
 

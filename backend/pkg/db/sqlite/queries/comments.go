@@ -40,8 +40,8 @@ const (
 		`
 )
 
-func (f *DBModel) GetCommentsByPostID(postID, userIDForReaction string, limit, offset int) ([]*models.Comment, error) {
-	rows, err := f.DB.Query(SelectCommentsForPostIDQuery, userIDForReaction, userIDForReaction, postID, limit, offset)
+func (dbm *DBModel) GetCommentsByPostID(postID, userIDForReaction string, limit, offset int) ([]*models.Comment, error) {
+	rows, err := dbm.DB.Query(SelectCommentsForPostIDQuery, userIDForReaction, userIDForReaction, postID, limit, offset)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, models.ErrNoRecords
@@ -120,8 +120,8 @@ func assembleComment(comment *models.Comment, commentID, content, images, userID
 /*
 search in the DB a comment by the given ID returns comment and its postID
 */
-func (f *DBModel) GetCommentByID(id, userIDForReaction string) (*models.Comment, error) {
-	rows, err := f.DB.Query(SelectCommentByIDQuery, userIDForReaction, userIDForReaction, id)
+func (dbm *DBModel) GetCommentByID(id, userIDForReaction string) (*models.Comment, error) {
+	rows, err := dbm.DB.Query(SelectCommentByIDQuery, userIDForReaction, userIDForReaction, id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, models.ErrNoRecords
@@ -146,7 +146,7 @@ func (f *DBModel) GetCommentByID(id, userIDForReaction string) (*models.Comment,
 /*
 inserts a new comment into DB, returns an ID for the comment
 */
-func (f *DBModel) AddComment(postID string, text string, images []string, authorID string) (*models.Comment, error) {
+func (dbm *DBModel) AddComment(postID string, text string, images []string, authorID string) (*models.Comment, error) {
 	strOfImages := helpers.JoinToNullString(images)
 
 	commentID, err := helpers.GenerateNewUUID()
@@ -158,12 +158,12 @@ func (f *DBModel) AddComment(postID string, text string, images []string, author
 	dateCreate := time.Now()
 
 	q := `INSERT INTO comments (id, content, images, userID, dateCreate, postID) VALUES (?,?,?,?,?,?)`
-	_, err = f.DB.Exec(q, commentID, text, strOfImages, authorID, dateCreate, postID)
+	_, err = dbm.DB.Exec(q, commentID, text, strOfImages, authorID, dateCreate, postID)
 	if err != nil {
 		return nil, err
 	}
 
-	err = f.increaseCommentsQuantityForPost(postID)
+	err = dbm.increaseCommentsQuantityForPost(postID)
 	if err != nil {
 		return nil, err
 	}
@@ -185,7 +185,7 @@ func (f *DBModel) AddComment(postID string, text string, images []string, author
 /*
 modify a comment with the given id
 */
-func (f *DBModel) ModifyComment(id string, content string, images []string) error {
+func (dbm *DBModel) ModifyComment(id string, content string, images []string) error {
 	fields := ""
 	fieldsValues := []any{}
 	if content != "" {
@@ -203,7 +203,7 @@ func (f *DBModel) ModifyComment(id string, content string, images []string) erro
 	fieldsValues = append(fieldsValues, id)
 
 	q := fmt.Sprintf("UPDATE comments SET %s WHERE id=?", fields)
-	_, err := f.DB.Exec(q, fieldsValues...)
+	_, err := dbm.DB.Exec(q, fieldsValues...)
 	if err != nil {
 		return err
 	}
@@ -214,20 +214,20 @@ func (f *DBModel) ModifyComment(id string, content string, images []string) erro
 /*
 Delete a comment from the database (this is "hard" delete, we should use "soft" delete instead)
 */
-func (f *DBModel) DeleteComment(id string) error {
-	row := f.DB.QueryRow(`SELECT c.postID FROM comments c WHERE c.id = ? `, id)
+func (dbm *DBModel) DeleteComment(id string) error {
+	row := dbm.DB.QueryRow(`SELECT c.postID FROM comments c WHERE c.id = ? `, id)
 	var postID string
 	err := row.Scan(&postID)
 	if err != nil {
 		return fmt.Errorf("cant get postID for comment to delete: %w", err)
 	}
 
-	_, err = f.DB.Exec("DELETE FROM comments WHERE id = ?", id)
+	_, err = dbm.DB.Exec("DELETE FROM comments WHERE id = ?", id)
 	if err != nil {
 		return fmt.Errorf("comment delete failed: %w", err)
 	}
 
-	err = f.decreaseCommentsQuantityForPost(postID)
+	err = dbm.decreaseCommentsQuantityForPost(postID)
 	if err != nil {
 		return err
 	}

@@ -51,7 +51,7 @@ func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnect
 
 func ReplyGroupMembers(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	groupID, err := parse.PayloadToString(message.Payload)
-	if err != nil || groupID == "" {
+	if err != nil {
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for groupID: %s", message.Payload), err)
 	}
 
@@ -64,7 +64,7 @@ func ReplyGroupMembers(app *application.Application, currConnection *wsconnectio
 		return nil, currConnection.ErrHelper(app, "getting list of members from DB failed", err)
 	}
 
-	return members, nil // TODO: perhaps return group members instead
+	return members, nil 
 }
 
 /* saves new group in DB and returns its ID */

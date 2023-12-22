@@ -1,2 +1,2 @@
 ALTER TABLE users
-ADD profileType INTEGER NOT NULL ;
+ADD profileType INTEGER NOT NULL DEFAULT 0 ;

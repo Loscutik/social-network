@@ -22,16 +22,14 @@ type User struct {
 	Gender          string     `json:"gender,omitempty"`
 	FirstName       string     `json:"firstName,omitempty"`
 	LastName        string     `json:"lastName,omitempty"`
-	SessionUuid     string     `json:"sessionUuid,omitempty"`
-	ExpirySession   time.Time  `json:"expirySession,omitempty"`
-	ProfileType     int        `json:"profileType,omitempty"` // 0 - public, 1 - private
+	ProfileType     int        `json:"profileType"` // 0 - public, 1 - private
 	Followers       []UserBase `json:"followers,omitempty"`
 	Followings      []UserBase `json:"followings,omitempty"`
 	LastMessageDate string     `json:"lastMessageDate,omitempty"`
 }
 
 type UserBase struct {
-	ID       string `json:"userID"`
+	ID       string `json:"id"`
 	UserName string `json:"userName"`
 }
 
@@ -52,16 +50,15 @@ func (u *User) StringFull() string {
 		    email:        %s
 		    password:     %s
 		    DataCreate:   %s
-		    session: uuid %s
-			till:         %v
 		    DateBirth:    %s
 		    Gender:       %s
 		    First Name:   %s
 		    Last Name:    %s
-			Followers:    %s
-			Followings:   %s
+		    ProfileType	: %d
+		    Followers:    %s
+		    Followings:   %s
 			}`,
-		u.ID, u.UserName, u.Email, "****", u.DateCreate.String(), u.SessionUuid, u.ExpirySession, u.DateBirth, u.Gender, u.FirstName, u.LastName, u.Followers, u.Followings)
+		u.ID, u.UserName, u.Email, "****", u.DateCreate.String(), u.DateBirth, u.Gender, u.FirstName, u.LastName, u.ProfileType, u.Followers, u.Followings)
 }
 
 func (ub UserBase) String() string {

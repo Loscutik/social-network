@@ -105,7 +105,7 @@ fmt.Printf("req  method  %#v\nheader %#v\n", r.Method, r.Header)
 			return
 		}
 
-		sess, cookie, err := session.New(app, user)
+		sess, cookie, err := session.New(app, &models.UserBase{ID: user.ID, UserName: user.UserName})
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "LoginUser: session creation failed", err)
 			return
@@ -115,7 +115,7 @@ fmt.Printf("req  method  %#v\nheader %#v\n", r.Method, r.Header)
 			UserID    string
 			Username  string
 			SessionID string
-		}{sess.User.ID, sess.User.UserName, sess.User.SessionUuid})
+		}{sess.User.ID, sess.User.UserName, sess.SessionUuid})
 
 		http.SetCookie(w, cookie)
 		// not needed w.WriteHeader(http.StatusOK)

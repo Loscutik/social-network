@@ -1,6 +1,7 @@
 package tests
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
 	"os"
@@ -90,4 +91,13 @@ func TestAuthenDB(t *testing.T) {
 		fmt.Println(err)
 	}
 	fmt.Println("----end-----")
+}
+
+func getRowNumbersInTable(DB *sql.DB, table, condition string, arguments []any) (int, error) {
+	var rowsNum int
+	err := DB.QueryRow(`SELECT count(*) FROM `+table+condition, arguments...).Scan(&rowsNum)
+	if err != nil {
+		return 0, err
+	}
+	return rowsNum, nil
 }

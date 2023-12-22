@@ -1,0 +1,1 @@
+INSERT INTO 'sessions' (id,	userID , expirySession, agent) VALUES ('111111-222' , '1', '2024-11-25 10:55:23.656479916+00:00' , 'Mozilla');

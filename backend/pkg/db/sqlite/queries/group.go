@@ -10,7 +10,7 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
-func (f *DBModel) CreateGroup(title, description, creatorID string, dateCreate time.Time) (string, error) {
+func (dbm *DBModel) CreateGroup(title, description, creatorID string, dateCreate time.Time) (string, error) {
 	groupID, err := helpers.GenerateNewUUID()
 	if err != nil {
 		return "", fmt.Errorf("CreateGroup generate new UUID failed failed: %w", err)
@@ -19,43 +19,26 @@ func (f *DBModel) CreateGroup(title, description, creatorID string, dateCreate t
 	q := `INSERT INTO groups (id, title, description, creatorID, dateCreate) VALUES (?,?,?,?,?);
 	INSERT INTO group_members (groupID, userID) VALUES (?,?);
 	`
-	// use a  transaction
-	tx, err := f.DB.Begin()
+	err = dbm.runTransations(q, groupID, title, description, creatorID, dateCreate, groupID, creatorID)
 	if err != nil {
-		return "", fmt.Errorf("CreateGroup failed: cant start transaction: %w", err)
-	}
-
-	// try exec transaction
-	_, err = tx.Exec(q, groupID, title, description, creatorID, dateCreate, groupID, creatorID)
-	if err != nil {
-		errRoll := tx.Rollback()
-		if errRoll != nil {
-			return "", fmt.Errorf("CreateGroup failed: %w, unable to rollback: %w", err, errRoll)
-		}
-		return "", fmt.Errorf("CreateGroup exrc transaction failed: %w", err)
-	}
-
-	// if the transaction was a success
-	err = tx.Commit()
-	if err != nil {
-		return "", fmt.Errorf("CreateGroup failed transaction commit: %w", err)
+		return "", fmt.Errorf("CreateGroup run transaction failed: %w", err)
 	}
 
 	return groupID, nil
 }
 
-func (f *DBModel) AddUserToGroup(groupID, userID string) error {
+func (dbm *DBModel) AddUserToGroup(groupID, userID string) error {
 	q := `INSERT INTO group_members (groupID, userID) VALUES (?,?);`
-	_, err := f.DB.Exec(q, groupID, userID)
+	_, err := dbm.DB.Exec(q, groupID, userID)
 	if err != nil {
 		return fmt.Errorf("AddUserToGroup failed: %w", err)
 	}
 	return nil
 }
 
-func (f *DBModel) DeletUserFromGroup(groupID, userID string) error {
+func (dbm *DBModel) DeletUserFromGroup(groupID, userID string) error {
 	q := `DELETE FROM group_members WHERE groupID=? AND userID=?`
-	_, err := f.DB.Exec(q, groupID, userID)
+	_, err := dbm.DB.Exec(q, groupID, userID)
 	if err != nil {
 		return err
 	}
@@ -65,13 +48,13 @@ func (f *DBModel) DeletUserFromGroup(groupID, userID string) error {
 /*
 adds a new group message into DB, returns an ID for the message
 */
-func (f *DBModel) AddGroupMessage(groupID string, authorID string, content string, images []string, dateCreate time.Time) (string, error) {
+func (dbm *DBModel) AddGroupMessage(groupID string, authorID string, content string, images []string, dateCreate time.Time) (string, error) {
 	id, err := helpers.GenerateNewUUID()
 	if err != nil {
 		return "", fmt.Errorf("AddGroupMessage generate new UUID failed: %w", err)
 	}
 
-	groupMembersID, err := f.getGroupMembersID(groupID, authorID)
+	groupMembersID, err := dbm.getGroupMembersID(groupID, authorID)
 	if err != nil {
 		return "", fmt.Errorf("AddGroupMessage getting a groupMembersID failed: %w", err)
 	}
@@ -79,7 +62,7 @@ func (f *DBModel) AddGroupMessage(groupID string, authorID string, content strin
 	strOfImages := helpers.JoinToNullString(images)
 
 	q := `INSERT INTO group_chat (id, content, images, group_membersID, dateCreate) VALUES (?,?,?,?,?)`
-	_, err = f.DB.Exec(q, id, content, strOfImages, groupMembersID, dateCreate)
+	_, err = dbm.DB.Exec(q, id, content, strOfImages, groupMembersID, dateCreate)
 	if err != nil {
 		return "", fmt.Errorf("AddGroupMessage exec query failed: %w", err)
 	}
@@ -87,22 +70,22 @@ func (f *DBModel) AddGroupMessage(groupID string, authorID string, content strin
 	return id, nil
 }
 
-func (f *DBModel) DeleteGroupMessage(id string) error {
+func (dbm *DBModel) DeleteGroupMessage(id string) error {
 	q := `DELETE FROM group_chat WHERE id=?`
-	_, err := f.DB.Exec(q, id)
+	_, err := dbm.DB.Exec(q, id)
 	if err != nil {
 		return err
 	}
 	return nil
 }
 
-func (f *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) {
+func (dbm *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) {
 	var members []models.UserBase
 	q := `SELECT userID, users.userName FROM group_members
 	LEFT JOIN users ON group_members.userID=users.id 
 		 WHERE groupID=? `
 
-	rows, err := f.DB.Query(q, groupID)
+	rows, err := dbm.DB.Query(q, groupID)
 	if err != nil {
 		return members, fmt.Errorf("GetListOfMembers query failed: %w", err)
 	}
@@ -125,7 +108,7 @@ func (f *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) {
 	return members, nil
 }
 
-func (f *DBModel) GetPrivateGroup(usrID1, usrID2 string) (string, string, error) {
+func (dbm *DBModel) GetPrivateGroup(usrID1, usrID2 string) (string, string, error) {
 	groupID := ""
 	var groupName string
 
@@ -137,7 +120,7 @@ func (f *DBModel) GetPrivateGroup(usrID1, usrID2 string) (string, string, error)
 			  AND ch.id IN (SELECT groupID FROM group_members cmb WHERE cmb.userID=?) 
 			  AND ch.type=0 ` // for privat groups type=0
 
-	rows, err := f.DB.Query(q, usrID1, usrID2)
+	rows, err := dbm.DB.Query(q, usrID1, usrID2)
 	if err != nil {
 		return "", "", err
 	}
@@ -173,13 +156,13 @@ func (f *DBModel) GetPrivateGroup(usrID1, usrID2 string) (string, string, error)
 /*
 returns 'limit' messages of the group chat with the given 'id', skips 'offset' last messages
 */
-func (f *DBModel) GetPrivateGroupMessagesByGroupId(id string, limit, offset int) ([]*models.ChatMessage, error) {
+func (dbm *DBModel) GetPrivateGroupMessagesByGroupId(id string, limit, offset int) ([]*models.ChatMessage, error) {
 	condition, arguments := createConditionSelectMessagesByGroupId(id, limit, offset)
 	query := createQuerySelectMessages(
 		" group_chat.id, group_chat.content, group_chat.images, group_chat.dateCreate, group_members.userID, users.userName ",
 		condition,
 	)
-	groupChatMessages, err := f.execQuerySelectMessagesGroup(query, arguments, scanRowToChatMessage)
+	groupChatMessages, err := dbm.execQuerySelectMessagesGroup(query, arguments, scanRowToChatMessage)
 	if err != nil {
 		return nil, err
 	}
@@ -221,10 +204,10 @@ func createQuerySelectMessages(fields, condition string) (query string) {
 executes a query to select group messages.
 Used in the GetGroupMessage function.
 */
-func (f *DBModel) execQuerySelectMessagesGroup(query string, arguments []any, scanRowToGroup func(*sql.Rows) (*models.ChatMessage, error)) ([]*models.ChatMessage, error) {
+func (dbm *DBModel) execQuerySelectMessagesGroup(query string, arguments []any, scanRowToGroup func(*sql.Rows) (*models.ChatMessage, error)) ([]*models.ChatMessage, error) {
 	var groupChatMessages []*models.ChatMessage
 
-	rows, err := f.DB.Query(query, arguments...)
+	rows, err := dbm.DB.Query(query, arguments...)
 	if err != nil {
 		return nil, err
 	}
@@ -270,10 +253,10 @@ Used in the execQuerySelectMessages function.
 returns id of the row in group_members table for a given group and user
 used in InsertGroupMessage
 */
-func (f *DBModel) getGroupMembersID(groupID string, authorID string) (string, error) {
+func (dbm *DBModel) getGroupMembersID(groupID string, authorID string) (string, error) {
 	var id string
 	q := `SELECT id FROM group_members WHERE groupID=? AND userID=? `
-	row := f.DB.QueryRow(q, groupID, authorID)
+	row := dbm.DB.QueryRow(q, groupID, authorID)
 
 	err := row.Scan(&id)
 	if err != nil {
