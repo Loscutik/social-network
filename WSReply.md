@@ -65,18 +65,19 @@ if there is a **request error**, the reply will be like:
 *request payload*: offset: number
 *reply payload.data:* array of posts without comments
 	[] {
-	    id                   string     
+	    id               string     
 	    theme            string  
 	    content  {
 		    userID           string    
-		    userName     string       
-		    text               string       
-		    dateCreate   time.Time
-		    likes              []int       // index 0 keeps number of dislikes, index 1 keeps number of like
-		    userReaction int //-1 => no reaction, 0=>current user disliked, 1=>current user liked
+		    userName         string       
+		    text             string       
+		    dateCreate       time.Time
+		    likes            []int       // index 0 keeps number of dislikes, index 1 keeps number of like
+		    userReaction     int //-1 => no reaction, 0=>current user disliked, 1=>current user liked
 		}    
-	    categories                 [] string   
-	    commentsQuantity    int     
+	    categories          [] string   
+	    commentsQuantity    int 
+		groupID 			string		    
 	}
 
 *Type*: **"fullPostAndComments"**
@@ -106,7 +107,8 @@ if there is a **request error**, the reply will be like:
 			userReaction int //-1 => no reaction, 0=>current user disliked, 1=>current user liked
 		}
 	}
-	commentsQuantity    int     
+	commentsQuantity    int  
+	groupID 			string   
 }
 
 *Type*: **"newPost"**
@@ -118,19 +120,20 @@ if there is a **request error**, the reply will be like:
 }
 *reply payload.data:* post without comments
 {
-	    id                   string     
+	    id               string     
 	    theme            string  
 	    content  {
 		    userID           string    
-		    userName     string       
-		    text               string       
-		    dateCreate   time.Time
-		    likes              []int       // index 0 keeps number of dislikes, index 1 keeps number of like
-		    userReaction int //-1 => no reaction, 0=>current user disliked, 1=>current user liked
+		    userName         string       
+		    text             string       
+		    dateCreate       time.Time
+		    likes            []int       // index 0 keeps number of dislikes, index 1 keeps number of like
+		    userReaction     int //-1 => no reaction, 0=>current user disliked, 1=>current user liked
 		}    
-	    categories                 [] string   
-	    commentsQuantity    int     
-}
+	    categories          [] string   
+	    commentsQuantity    int 
+		groupID 			string		    
+	}
 
 *Type*:  **"newComment"**
 *request payload*:  webmodel.Comment
@@ -140,30 +143,31 @@ if there is a **request error**, the reply will be like:
 }
 *reply payload.data:* post with comments
 {
-	id                   string     
-	theme            string  
+	id                  string     
+	theme               string  
 	content  {
-		userID           string    
+		userID       string    
 		userName     string       
-		text               string       
+		text         string       
 		dateCreate   time.Time
-		likes              []int       // index 0 keeps number of dislikes, index 1 keeps number of like
+		likes        []int       // index 0 keeps number of dislikes, index 1 keeps number of like
 		userReaction int //-1 => no reaction, 0=>current user disliked, 1=>current user liked
 	}    
-	categories                 [] string   
-	comments                 []{
+	categories [] string   
+	comments   []{
 		id      string  
 		postID  string  
 		content  {
-			userID           string    
+			userID       string    
 			userName     string       
-			text               string       
+			text         string       
 			dateCreate   time.Time
-			likes              []int       // index 0 keeps number of dislikes, index 1 keeps number of like
+			likes        []int       // index 0 keeps number of dislikes, index 1 keeps number of like
 			userReaction int //-1 => no reaction, 0=>current user disliked, 1=>current user liked
 		}
 	}
-	commentsQuantity    int     
+	commentsQuantity    int 
+	groupID 			string	    
 }
 
 *Type*:  **"onlineUsers"**
@@ -289,3 +293,27 @@ if there is a **request error**, the reply will be like:
 *Type*: **"deletePost"**
 *request payload*:  postId: string
 *reply payload.data:* postId 
+
+*Type*:  **"postsPortionInGroup"**
+*request payload*: webmodel.PostsInGroupPortion
+{
+	groupID string 	
+	offset  int    
+}
+*reply payload.data:* usarray of posts without commentser
+[] {
+	    id               string     
+	    theme            string  
+	    content  {
+		    userID           string    
+		    userName         string       
+		    text             string       
+		    dateCreate       time.Time
+		    likes            []int       // index 0 keeps number of dislikes, index 1 keeps number of like
+		    userReaction     int //-1 => no reaction, 0=>current user disliked, 1=>current user liked
+		}    
+	    categories          [] string   
+	    commentsQuantity    int 
+		groupID 			string		    
+	}
+

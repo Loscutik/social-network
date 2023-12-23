@@ -2,6 +2,7 @@ package handlers
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/gorilla/websocket"
@@ -14,11 +15,6 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
-
-var upgrader = websocket.Upgrader{
-	ReadBufferSize:  1024,
-	WriteBufferSize: 1024,
-}
 
 var connectedClients = make(map[string]*websocket.Conn) // list of active clients
 /*
@@ -121,6 +117,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			errorhandle.Forbidden(app, w, r)
 			return
 		}
+		fmt.Printf("IndexWs runs with session: %s\n", sess)
 
 		conn, err := app.Upgrader.Upgrade(w, r, nil)
 		if err != nil {
@@ -132,7 +129,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 
 		currentConnection := &wsconnection.UsersConnection{
 			Session: sess,
-			Client:  chat.NewClient(app.Hub, sess.User, conn, nil, nil),
+			Client:  chat.NewClient(app.Hub, sess.User.ID, sess.User.UserName, conn, nil, nil),
 		}
 
 		if currentConnection.Session.IsLoggedin() {

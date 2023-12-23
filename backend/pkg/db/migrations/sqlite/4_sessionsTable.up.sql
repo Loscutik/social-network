@@ -1,4 +1,4 @@
-CREATE TABLE sessions ( 
+CREATE TABLE 'sessions' ( 
 	id TEXT PRIMARY KEY NOT NULL,
 	userID TEXT NOT NULL,
 	expirySession TIMESTAMP NOT NULL,

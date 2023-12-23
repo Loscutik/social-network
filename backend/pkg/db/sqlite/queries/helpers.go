@@ -3,6 +3,7 @@ package queries
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"log"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
@@ -15,8 +16,8 @@ type DBModel struct {
 /*
 checks if the table exists in DB
 */
-func (db *DBModel) CheckExistingTable(tableName string) bool {
-	row := db.DB.QueryRow(`SELECT  name FROM sqlite_master WHERE type='table' AND name = ?`, tableName)
+func (dbm *DBModel) CheckExistingTable(tableName string) bool {
+	row := dbm.DB.QueryRow(`SELECT  name FROM sqlite_master WHERE type='table' AND name = ?`, tableName)
 
 	var tmp string
 	err := row.Scan(&tmp)
@@ -30,8 +31,8 @@ func (db *DBModel) CheckExistingTable(tableName string) bool {
 	return true
 }
 
-func (db *DBModel) GetMigrationVersion() (models.Migration, error) {
-	row := db.DB.QueryRow(`SELECT * FROM schema_migrations`)
+func (dbm *DBModel) GetMigrationVersion() (models.Migration, error) {
+	row := dbm.DB.QueryRow(`SELECT * FROM schema_migrations`)
 
 	var migr models.Migration
 
@@ -47,9 +48,9 @@ func (db *DBModel) GetMigrationVersion() (models.Migration, error) {
 /*
 checks if the value exists in the table's field and returns the number of rows where the value was found
 */
-func (db *DBModel) checkExisting(table, field, value string) error {
+func (dbm *DBModel) checkExisting(table, field, value string) error {
 	q := `SELECT ` + field + ` FROM ` + table + ` WHERE ` + field + ` = ?`
-	row := db.DB.QueryRow(q, value)
+	row := dbm.DB.QueryRow(q, value)
 	var tmp string
 	return row.Scan(&tmp)
 }
@@ -58,7 +59,7 @@ func (db *DBModel) checkExisting(table, field, value string) error {
 checks the res and returns error=nil if only 1 row had been affected,
 in the other cases returns  ErrNoRecord (for 0 rows), or ErrTooManyRecords (for more than 1)
 */
-func (db *DBModel) checkUnique(res sql.Result) error {
+func (dbm *DBModel) checkUnique(res sql.Result) error {
 	n, err := res.RowsAffected()
 	if err != nil {
 		return err
@@ -73,4 +74,28 @@ func (db *DBModel) checkUnique(res sql.Result) error {
 		return models.ErrTooManyRecords
 	}
 	return errors.New("negative number of rows")
+}
+
+func (dbm *DBModel) runTransations(query string, args ...any) error {
+	tx, err := dbm.DB.Begin()
+	if err != nil {
+		return fmt.Errorf("cant start transaction: %w", err)
+	}
+
+	// try exec transaction
+	_, err = tx.Exec(query, args...)
+	if err != nil {
+		errRoll := tx.Rollback()
+		if errRoll != nil {
+			return fmt.Errorf("exec transaction failed: %w, unable to rollback: %w", err, errRoll)
+		}
+		return fmt.Errorf("exec transaction failed, rolled back: %w", err)
+	}
+
+	// if the transaction was a success
+	err = tx.Commit()
+	if err != nil {
+		return fmt.Errorf("transaction commit failed: %w", err)
+	}
+	return nil
 }

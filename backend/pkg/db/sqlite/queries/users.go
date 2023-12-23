@@ -3,36 +3,40 @@ package queries
 import (
 	"database/sql"
 	"errors"
+	"fmt"
 	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
-const ConstFields = ` u.id, u.userName, u.email, u.dateCreate, u.dateBirth, u.gender, u.firstName, u.lastName `
+const (
+	ConstFields    = ` u.id, u.userName, u.email, u.dateCreate, u.dateBirth, u.gender, u.firstName, u.lastName, u.profileType `
+	UserBaseFields = ` u.id, u.userName `
+)
 
 /*
 returns list of all users in DB
 */
-func (f *DBModel) GetAllUsers() ([]*models.User, error) {
-	return f.getUsersByCondition("")
+func (dbm *DBModel) GetAllUsers() ([]*models.UserBase, error) {
+	return dbm.getUsersByCondition("")
 }
 
 /*
 returns list of users who filtered by userIDs.CheckID(). userIDs has to implement CheckID method.
 */
-func (f *DBModel) GetFilteredUsers(userIDs models.IdChecker) ([]*models.User, error) {
-	q := `SELECT ` + ConstFields + ` FROM users u `
-	rows, err := f.DB.Query(q)
+func (dbm *DBModel) GetFilteredUsers(userIDs models.IdChecker) ([]*models.UserBase, error) {
+	q := `SELECT ` + UserBaseFields + ` FROM users u `
+	rows, err := dbm.DB.Query(q)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	var users []*models.User
+	var users []*models.UserBase
 	for rows.Next() {
-		user := &models.User{}
-		err := rows.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName)
+		user := &models.UserBase{}
+		err := rows.Scan(&user.ID, &user.UserName)
 		if err != nil {
 			return nil, err
 		}
@@ -53,7 +57,7 @@ returns list of users who filtered by userIDs.CheckID().
 The list is ordered in descending order by date of chat messages sent from the user in the list to the user 'forUserID',
 if there is no message from a user, shuch users will sort by their names.
 */
-func (f *DBModel) GetFilteredUsersOrderedByMessagesToGivenUser(userIDs models.IdChecker, forUserID string) ([]*models.User, error) {
+func (dbm *DBModel) GetFilteredUsersOrderedByMessagesToGivenUser(userIDs models.IdChecker, forUserID string) ([]*models.User, error) {
 	q := `SELECT u.id, u.userName , max(ms.dateCreate) FROM users u
 	LEFT JOIN (SELECT  mb.id as mbID,  mb.userID as UserID FROM chat_members mb
 		WHERE mb.userID!=? AND mb.chatID IN (SELECT chatID FROM chat_members WHERE userID=?)) 
@@ -62,7 +66,7 @@ func (f *DBModel) GetFilteredUsersOrderedByMessagesToGivenUser(userIDs models.Id
 	WHERE u.id!=?
 	GROUP BY u.id  ORDER BY ms.dateCreate desc, lower(userName)`
 
-	rows, err := f.DB.Query(q, forUserID, forUserID, forUserID)
+	rows, err := dbm.DB.Query(q, forUserID, forUserID, forUserID)
 	if err != nil {
 		return nil, err
 	}
@@ -89,19 +93,19 @@ func (f *DBModel) GetFilteredUsersOrderedByMessagesToGivenUser(userIDs models.Id
 	return users, nil
 }
 
-func (f *DBModel) getUsersByCondition(condition string) ([]*models.User, error) {
-	q := `SELECT ` + ConstFields + ` FROM users u ` + condition
+func (dbm *DBModel) getUsersByCondition(condition string) ([]*models.UserBase, error) {
+	q := `SELECT ` + UserBaseFields + ` FROM users u ` + condition
 
-	rows, err := f.DB.Query(q)
+	rows, err := dbm.DB.Query(q)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
 
-	var users []*models.User
+	var users []*models.UserBase
 	for rows.Next() {
-		user := &models.User{}
-		err := rows.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName)
+		user := &models.UserBase{}
+		err := rows.Scan(&user.ID, &user.UserName)
 		if err != nil {
 			return nil, err
 		}
@@ -118,15 +122,13 @@ func (f *DBModel) getUsersByCondition(condition string) ([]*models.User, error) 
 /*
 returns a user from DB by ID
 */
-func (f *DBModel) GetUserByID(id string) (*models.User, error) {
-	q := `SELECT ` + ConstFields + `, u.password_hash, s.id, s.expirySession 
-	      FROM users u LEFT JOIN sessions s ON u.id=s.userID WHERE u.id=?`
+func (dbm *DBModel) GetUserByID(id string) (*models.User, error) {
+	q := `SELECT ` + ConstFields + ` 
+	      FROM users u WHERE u.id=?`
 
 	user := &models.User{}
-	var uuidInDB sql.NullString
-	var expirySessionInDB sql.NullTime
-	row := f.DB.QueryRow(q, id)
-	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
+	row := dbm.DB.QueryRow(q, id)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.ProfileType)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, models.ErrNoRecords
@@ -134,24 +136,30 @@ func (f *DBModel) GetUserByID(id string) (*models.User, error) {
 		return nil, err
 	}
 
-	user.SessionUuid = uuidInDB.String
-	user.ExpirySession = expirySessionInDB.Time
+	user.Followers, err = dbm.GetFollowers(user.ID)
+	if err != nil {
+		return nil, fmt.Errorf("getting followers for user %s(id:%s) failed: %v", user.UserName, user.ID, err)
+	}
+
+	user.Followings, err = dbm.GetFollowing(user.ID)
+	if err != nil {
+		return nil, fmt.Errorf("getting followings for user %s(id:%s) failed: %v", user.UserName, user.ID, err)
+	}
+
 	return user, nil
 }
 
 /*
 returns a user from DB by the name
 */
-func (f *DBModel) GetUserByName(userName string) (*models.User, error) {
-	q := `SELECT ` + ConstFields + `, u.password_hash, s.id, s.expirySession  
-	      FROM users u LEFT JOIN sessions s ON u.id=s.userID
+func (dbm *DBModel) GetUserByName(userName string) (*models.User, error) {
+	q := `SELECT ` + ConstFields + `  
+	      FROM users u 
 		  WHERE u.userName=?`
 
 	user := &models.User{}
-	var uuidInDB sql.NullString
-	var expirySessionInDB sql.NullTime
-	row := f.DB.QueryRow(q, userName)
-	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
+	row := dbm.DB.QueryRow(q, userName)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.ProfileType)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, models.ErrNoRecords
@@ -159,9 +167,6 @@ func (f *DBModel) GetUserByName(userName string) (*models.User, error) {
 
 		return nil, err
 	}
-
-	user.SessionUuid = uuidInDB.String
-	user.ExpirySession = expirySessionInDB.Time
 
 	return user, nil
 }
@@ -169,25 +174,20 @@ func (f *DBModel) GetUserByName(userName string) (*models.User, error) {
 /*
 returns a user from DB by the email
 */
-func (f *DBModel) GetUserByEmail(email string) (*models.User, error) {
-	q := `SELECT ` + ConstFields + `, u.password_hash, s.id, s.expirySession 
+func (dbm *DBModel) GetUserByEmail(email string) (*models.User, error) {
+	q := `SELECT ` + ConstFields + `
 	      FROM users u LEFT JOIN sessions s ON u.id=s.userID 
 		  WHERE u.email=?`
 
 	user := &models.User{}
-	var uuidInDB sql.NullString
-	var expirySessionInDB sql.NullTime
-	row := f.DB.QueryRow(q, email)
-	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
+	row := dbm.DB.QueryRow(q, email)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.ProfileType)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
-
-	user.SessionUuid = uuidInDB.String
-	user.ExpirySession = expirySessionInDB.Time
 
 	return user, nil
 }
@@ -195,25 +195,20 @@ func (f *DBModel) GetUserByEmail(email string) (*models.User, error) {
 /*
 returns a user from DB by the userName or email
 */
-func (f *DBModel) GetUserByNameOrEmail(str string) (*models.User, error) {
-	q := `SELECT ` + ConstFields + `, u.password_hash, s.id, s.expirySession 
-	      FROM users u LEFT JOIN sessions s ON u.id=s.userID 
+func (dbm *DBModel) GetUserByNameOrEmail(str string) (*models.User, error) {
+	q := `SELECT ` + ConstFields + `, u.password_hash 
+	      FROM users u 
 		  WHERE u.userName = ? OR u.email = ?`
 
 	user := &models.User{}
-	var uuidInDB sql.NullString
-	var expirySessionInDB sql.NullTime
-	row := f.DB.QueryRow(q, str, str)
-	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.Password, &uuidInDB, &expirySessionInDB)
+	row := dbm.DB.QueryRow(q, str, str)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.ProfileType, &user.Password)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, models.ErrNoRecords
 		}
 		return nil, err
 	}
-
-	user.SessionUuid = uuidInDB.String
-	user.ExpirySession = expirySessionInDB.Time
 
 	return user, nil
 }
@@ -221,39 +216,37 @@ func (f *DBModel) GetUserByNameOrEmail(str string) (*models.User, error) {
 /*
 returns a user from DB by the email
 */
-func (f *DBModel) GetUserBySession(uuid string) (*models.User, error) {
-	q := `SELECT ` + ConstFields + `, s.id, s.expirySession 
+func (dbm *DBModel) GetUserBySession(uuid string) (*models.UserBase, string, time.Time, error) {
+	q := `SELECT ` + UserBaseFields + `, s.id, s.expirySession 
 	FROM  users u INNER JOIN sessions s ON u.id=s.userID WHERE s.id=?`
 
-	user := &models.User{}
+	user := &models.UserBase{}
 	var uuidInDB sql.NullString
 	var expirySessionInDB sql.NullTime
-	row := f.DB.QueryRow(q, uuid)
-	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &uuidInDB, &expirySessionInDB)
+	row := dbm.DB.QueryRow(q, uuid)
+	err := row.Scan(&user.ID, &user.UserName, &uuidInDB, &expirySessionInDB)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecords
+			return nil, "", expirySessionInDB.Time, models.ErrNoRecords
 		}
-		return nil, err
+		return nil, "", expirySessionInDB.Time, err
 	}
 
-	user.SessionUuid = uuidInDB.String
-	user.ExpirySession = expirySessionInDB.Time
 
-	return user, nil
+	return user, uuidInDB.String, expirySessionInDB.Time, nil
 }
 
 /*
 adds the user to DB
 */
-func (f *DBModel) AddUser(user *models.User) error {
-	err := f.InsertUser(user)
+func (dbm *DBModel) AddUser(user *models.User) error {
+	err := dbm.InsertUser(user)
 	if err != nil {
-		errUnique := f.CheckUserByName(user.UserName)
+		errUnique := dbm.CheckUserByName(user.UserName)
 		if errUnique == nil {
 			return models.ErrUniqueUserName
 		}
-		errUnique = f.CheckUserByEmail(user.Email)
+		errUnique = dbm.CheckUserByEmail(user.Email)
 		if errUnique == nil {
 			return models.ErrUniqueUserEmail
 		}
@@ -265,7 +258,7 @@ func (f *DBModel) AddUser(user *models.User) error {
 /*
 adds a session uuid to the user with the given ID
 */
-func (f *DBModel) AddUserSession(userID string, expired time.Time) (string, error) {
+func (dbm *DBModel) AddUserSession(userID string, expired time.Time) (string, error) {
 	var err error
 
 	sessionID, err := helpers.GenerateNewUUID()
@@ -274,7 +267,7 @@ func (f *DBModel) AddUserSession(userID string, expired time.Time) (string, erro
 	}
 
 	q := `INSERT INTO sessions (id, userID, expirySession,agent) VALUES (?,?,?,?)`
-	_, err = f.DB.Exec(q, sessionID, userID, expired, "")
+	_, err = dbm.DB.Exec(q, sessionID, userID, expired, "")
 	if err != nil {
 		return "", err
 	}
@@ -285,21 +278,21 @@ func (f *DBModel) AddUserSession(userID string, expired time.Time) (string, erro
 /*
 deletes the user's session id
 */
-func (f *DBModel) DeleteUsersSession(id string) error {
+func (dbm *DBModel) DeleteUsersSession(id string) error {
 	q := `DELETE FROM sessions WHERE id=?`
-	res, err := f.DB.Exec(q, id)
+	res, err := dbm.DB.Exec(q, id)
 	if err != nil {
 		return err
 	}
 
-	return f.checkUnique(res)
+	return dbm.checkUnique(res)
 }
 
 /*
 check if a user with the given name exists,  returns nil only if there is exactly one user
 */
-func (f *DBModel) CheckUserByName(userName string) error {
-	err := f.checkExisting("users", "userName", userName)
+func (dbm *DBModel) CheckUserByName(userName string) error {
+	err := dbm.checkExisting("users", "userName", userName)
 	if errors.Is(err, sql.ErrNoRows) {
 		return models.ErrNoRecords
 	}
@@ -309,8 +302,8 @@ func (f *DBModel) CheckUserByName(userName string) error {
 /*
 check if a user with the given email exists, returns nil only if there is exactly one user
 */
-func (f *DBModel) CheckUserByEmail(email string) error {
-	err := f.checkExisting("users", "email", email)
+func (dbm *DBModel) CheckUserByEmail(email string) error {
+	err := dbm.checkExisting("users", "email", email)
 	if errors.Is(err, sql.ErrNoRows) {
 		return models.ErrNoRecords
 	}
@@ -320,13 +313,13 @@ func (f *DBModel) CheckUserByEmail(email string) error {
 /*
 inserts the new user into DB. It doesn't do any check of unique data. But if DB have some restricts, it will return an error
 */
-func (f *DBModel) InsertUser(user *models.User) error {
+func (dbm *DBModel) InsertUser(user *models.User) error {
 	userID, err := helpers.GenerateNewUUID()
 	if err != nil {
 		return err
 	}
-	q := `INSERT INTO users  (id, userName, email, password_hash, dateCreate, dateBirth, gender, firstName, lastName) VALUES (?, ?,?,?,?,?,?,?,?)`
-	_, err = f.DB.Exec(q, userID, user.UserName, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName)
+	q := `INSERT INTO users  (id, userName, email, password_hash, dateCreate, dateBirth, gender, firstName, lastName, profileType) VALUES (?,?,?,?,?,?,?,?,?,?)`
+	_, err = dbm.DB.Exec(q, userID, user.UserName, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName, user.ProfileType)
 	if err != nil {
 		return err
 	}
@@ -337,10 +330,10 @@ func (f *DBModel) InsertUser(user *models.User) error {
 /*
 changes an email of the user with the given id
 */
-func (f *DBModel) ChangeUsersEmail(id string, email string) error {
-	err := f.changeUsersField(id, "email", email)
+func (dbm *DBModel) ChangeUsersEmail(id string, email string) error {
+	err := dbm.changeUsersField(id, "email", email)
 	if err != nil {
-		errUnique := f.CheckUserByEmail(email)
+		errUnique := dbm.CheckUserByEmail(email)
 		if errUnique == nil {
 			return models.ErrUniqueUserEmail
 		}
@@ -351,19 +344,19 @@ func (f *DBModel) ChangeUsersEmail(id string, email string) error {
 /*
 changes a password of the user with the given id
 */
-func (f *DBModel) ChangeUsersPassword(id string, password_hash string) error {
-	return f.changeUsersField(id, "password_hash", password_hash)
+func (dbm *DBModel) ChangeUsersPassword(id string, password_hash string) error {
+	return dbm.changeUsersField(id, "password_hash", password_hash)
 }
 
 /*
 changes a field in the users table for the user with the given id
 */
-func (f *DBModel) changeUsersField(id string, field, value string) error {
+func (dbm *DBModel) changeUsersField(id string, field, value string) error {
 	q := `UPDATE users SET ` + field + `=? WHERE id=?`
-	res, err := f.DB.Exec(q, value, id)
+	res, err := dbm.DB.Exec(q, value, id)
 	if err != nil {
 		return err
 	}
 
-	return f.checkUnique(res)
+	return dbm.checkUnique(res)
 }

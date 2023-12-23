@@ -1,1 +1,1 @@
-DELETE FROM pcomments_likes;
+DELETE FROM comments_likes;

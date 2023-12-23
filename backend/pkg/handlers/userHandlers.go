@@ -69,7 +69,8 @@ func LoginUser(app *application.Application) http.Handler {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
-
+fmt.Printf("req  method  %#v\nheader %#v\n", r.Method, r.Header)
+//TODO handle OPTIONS method if there is an unsafe request
 		body := webmodel.UserCredentials{}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			errorhandle.ServerError(app, w, r, "LoginUser: unmarshalling failed", err)
@@ -104,7 +105,7 @@ func LoginUser(app *application.Application) http.Handler {
 			return
 		}
 
-		sess, cookie, err := session.New(app, user)
+		sess, cookie, err := session.New(app, &models.UserBase{ID: user.ID, UserName: user.UserName})
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "LoginUser: session creation failed", err)
 			return
@@ -114,9 +115,9 @@ func LoginUser(app *application.Application) http.Handler {
 			UserID    string
 			Username  string
 			SessionID string
-		}{sess.User.ID, sess.User.UserName, sess.User.SessionUuid})
+		}{sess.User.ID, sess.User.UserName, sess.SessionUuid})
 
-		http.SetCookie(w, cookie) // TODO: get it working without sending cookie in payload
+		http.SetCookie(w, cookie)
 		// not needed w.WriteHeader(http.StatusOK)
 		w.Write(payload)
 	})

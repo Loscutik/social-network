@@ -3,7 +3,7 @@ CREATE TABLE posts (
 	theme TEXT NOT NULL DEFAULT ('(No theme)'),
 	content TEXT NOT NULL,
 	images TEXT, 
-	category text NOT NULL,
+	category text,
 	userID TEXT NOT NULL,
 	dateCreate TIMESTAMP NOT NULL,
 	commentsQuantity INT NOT NULL,

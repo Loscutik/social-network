@@ -20,12 +20,12 @@ func main() {
 
 	// app keeps all dependences used by handlers
 
-	testDB, err := parseArgs() // parse arguments,  default testDB is false
+	testDB, versionDB, err := parseArgs() // parse arguments,  default testDB is false
 	if err != nil {
 		log.Fatalln(err)
 	}
 
-	dbModel, err := sqlite.InitDB(testDB)
+	dbModel, err := sqlite.InitDB(testDB,versionDB)
 	if err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
@@ -53,15 +53,18 @@ func main() {
 
 // Parses the program's arguments to obtain the server port. If no arguments found, it uses the 8000 port by default
 // Usage: go run . --testdb
-func parseArgs() (testDB bool, err error) {
+func parseArgs() (testDB bool, versionDB int, err error) {
 	usage := `wrong arguments
 	Usage: go run ./app [OPTIONS]
 	OPTIONS: 
-			--testdb drop the existing DB and start with the test DB`
-	flag.BoolVar(&testDB, "testdb", false, "--testdb if you want drop the existing DB and start with the test DB")
+			--testdb start with the test DB
+			--versiondb=desired version of DB
+			--migrpath=path to the migration folder`
+	flag.BoolVar(&testDB, "testdb", false, "--testdb if you want to start with the test DB")
+	flag.IntVar(&versionDB, "versiondb", 0, "--versiondb=desired version of DB")
 	flag.Parse()
 	if flag.NArg() > 0 {
-		return false, fmt.Errorf(usage)
+		return false, 0, fmt.Errorf(usage)
 	}
 
 	return

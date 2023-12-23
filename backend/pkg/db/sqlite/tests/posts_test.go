@@ -1,14 +1,30 @@
 package tests
 
 import (
+	"database/sql"
 	"errors"
 	"fmt"
+	"reflect"
 	"testing"
+	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
 )
+
+type postInDB struct {
+	id               string
+	theme            string
+	content          string
+	images           sql.NullString
+	category         sql.NullString
+	userID           string
+	dateCreate       time.Time
+	commentsQuantity int
+	groupID          sql.NullString
+}
 
 func TestInsertAndDeletePost(t *testing.T) {
 	db, err := sqlite.OpenDatabase(T_DBPath)
@@ -18,22 +34,49 @@ func TestInsertAndDeletePost(t *testing.T) {
 	defer db.Close()
 
 	f := queries.DBModel{DB: db}
+
+	loc1, _ := time.LoadLocation("Europe/Kyiv")
 	content := models.Content{
-		UserID: "1",
-		Text:   "it's content1",
-		Images: []string{},
+		UserID:     "1",
+		Text:       "it's content1",
+		Images:     []string{},
+		DateCreate: time.Date(2023, time.March, 1, 11, 11, 11, 0, loc1).UTC(),
 	}
 	post := &models.Post{
 		Content:    content,
 		Theme:      "theme1",
 		Categories: []string{"cat1", "cat2"},
 	}
+
+	var nullStr sql.NullString
+
+	exp := postInDB{
+		theme:            post.Theme,
+		content:          content.Text,
+		images:           nullStr,
+		category:         sql.NullString{String: "cat1" + helpers.SEPARATOR + "cat2", Valid: true},
+		userID:           content.UserID,
+		dateCreate:       content.DateCreate,
+		commentsQuantity: 0,
+		groupID:          nullStr,
+	}
 	post, err = f.AddPost(post)
 	if err != nil {
 		t.Fatal(err)
 	}
+	exp.id = post.ID
 
-	fmt.Printf("---post=-------\n%s", post)
+	var res postInDB
+	row := db.QueryRow("SELECT * FROM posts WHERE id=?", post.ID)
+	err = row.Scan(&res.id, &res.theme, &res.content, &res.images, &res.category, &res.userID, &res.dateCreate, &res.commentsQuantity, &res.groupID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(exp, res) {
+		t.Fatalf("expected \n%#v, \ngot \n%#v", exp, res)
+	}
+	fmt.Printf("---post=-------\n%s\n", post)
+	fmt.Printf("---res=-------\n%v\n", res)
 
 	f.DeletePost(post.ID)
 	if err != nil {
@@ -59,8 +102,27 @@ func TestInsertAndDeletePost(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	f.AddComment(post.ID, "comm1 from 2", []string{}, "2")
-	f.AddComment(post.ID, "comm2 from 1", []string{}, "1")
+	comm1, err := f.AddComment(post.ID, "comm1 from 2", []string{}, "2")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	comm2, err := f.AddComment(post.ID, "comm2 from 1", []string{}, "1")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	exp.id = post.ID
+	exp.commentsQuantity = 2
+	row = db.QueryRow("SELECT * FROM posts WHERE id=?", post.ID)
+	err = row.Scan(&res.id, &res.theme, &res.content, &res.images, &res.category, &res.userID, &res.dateCreate, &res.commentsQuantity, &res.groupID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !reflect.DeepEqual(exp, res) {
+		t.Fatalf("\nexpected %v\n, \ngot %v\n", exp, res)
+	}
 
 	post, err = f.GetPostByID(post.ID, "1")
 	fmt.Printf("---post=-------\n%s", post)
@@ -82,7 +144,57 @@ func TestInsertAndDeletePost(t *testing.T) {
 	} else {
 		t.Fatalf("the post was not deleted successfully. Got the post from DB %v", p)
 	}
+
+	// check if comments are deleted
+	row = db.QueryRow("SELECT * FROM comments WHERE id=?", comm1.ID)
+
+	err = row.Scan(&res.id, &res.content, &res.images, &res.userID, &res.groupID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			fmt.Println("no comments found")
+		} else {
+			t.Fatal(err)
+		}
+	} else {
+		t.Fatalf("the comment was not deleted successfully. Got the post from DB %v", res)
+	}
+
+	row = db.QueryRow("SELECT * FROM comments WHERE id=?", comm2.ID)
+	err = row.Scan(&res.id, &res.content, &res.images, &res.userID, &res.groupID)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			fmt.Println("no comments found")
+		} else {
+			t.Fatal(err)
+		}
+	} else {
+		t.Fatalf("the comment was not deleted successfully. Got the post from DB %v", res)
+	}
+
+	// add post to group
+	exp.commentsQuantity = 0
+	exp.groupID = sql.NullString{String: "1", Valid: true}
+	post.GroupID = "1"
+
+	post, err = f.AddPost(post)
+	if err != nil {
+		t.Fatal(err)
+	}
+	exp.id = post.ID
+
+	row = db.QueryRow("SELECT * FROM posts WHERE id=?", post.ID)
+	err = row.Scan(&res.id, &res.theme, &res.content, &res.images, &res.category, &res.userID, &res.dateCreate, &res.commentsQuantity, &res.groupID)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !reflect.DeepEqual(exp, res) {
+		t.Fatalf("expected %v, got %v", exp, res)
+	}
+	fmt.Printf("---post=-------\n%s\n", post)
+	fmt.Printf("---res=-------\n%v\n", res)
 }
+
 func TestGetPostsByCondition(t *testing.T) {
 	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
@@ -175,10 +287,10 @@ func TestGetPostsFilters(t *testing.T) {
 
 	filter := models.Filter{
 		AuthorID:      "",
-		CategoryID:    nil,
+		GroupID:       "",
 		LikedByUserID: "",
 	}
-	posts, err := f.GetPosts(filter, "0", 20, 0)
+	posts, err := f.GetFiltredPosts(filter, "0", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -189,10 +301,10 @@ func TestGetPostsFilters(t *testing.T) {
 	fmt.Println("--get posts author 2 (2,4,8)--")
 	filter = models.Filter{
 		AuthorID:      "2",
-		CategoryID:    nil,
+		GroupID:       "",
 		LikedByUserID: "",
 	}
-	posts, err = f.GetPosts(filter, "0", 20, 0)
+	posts, err = f.GetFiltredPosts(filter, "0", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -207,10 +319,10 @@ func TestGetPostsFilters(t *testing.T) {
 	fmt.Println("--get posts liked by user 1--")
 	filter = models.Filter{
 		AuthorID:      "",
-		CategoryID:    nil,
+		GroupID:       "",
 		LikedByUserID: "1",
 	}
-	posts, err = f.GetPosts(filter, "0", 20, 0)
+	posts, err = f.GetFiltredPosts(filter, "0", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -226,10 +338,10 @@ func TestGetPostsFilters(t *testing.T) {
 	fmt.Println("--get posts by author 1--")
 	filter = models.Filter{
 		AuthorID:      "1",
-		CategoryID:    nil,
+		GroupID:       "",
 		LikedByUserID: "",
 	}
-	posts, err = f.GetPosts(filter, "0", 20, 0)
+	posts, err = f.GetFiltredPosts(filter, "0", 20, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -253,13 +365,13 @@ func TestGetPostsNumberPosts(t *testing.T) {
 
 	filter := models.Filter{
 		AuthorID:      "",
-		CategoryID:    nil,
+		GroupID:       "",
 		LikedByUserID: "",
 	}
 
 	fmt.Println("--get posts offset 10 5posts--")
 	expRes := 0
-	posts, err := f.GetPosts(filter, "0", 5, 10)
+	posts, err := f.GetFiltredPosts(filter, "0", 5, 10)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -272,7 +384,7 @@ func TestGetPostsNumberPosts(t *testing.T) {
 
 	fmt.Println("--get posts offset 0 10posts expect 8--")
 	expRes = 8
-	posts, err = f.GetPosts(filter, "0", 10, 0)
+	posts, err = f.GetFiltredPosts(filter, "0", 10, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -285,7 +397,7 @@ func TestGetPostsNumberPosts(t *testing.T) {
 
 	fmt.Println("--get posts offset=6 5posts: must be 2 posts--")
 	expRes = 2
-	posts, err = f.GetPosts(filter, "0", 5, 6)
+	posts, err = f.GetFiltredPosts(filter, "0", 5, 6)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -298,7 +410,7 @@ func TestGetPostsNumberPosts(t *testing.T) {
 
 	fmt.Println("--get posts offset 0 (from the last one) 5 posts--")
 	expRes = 5
-	posts, err = f.GetPosts(filter, "0", 5, 0)
+	posts, err = f.GetFiltredPosts(filter, "0", 5, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -386,5 +498,52 @@ func TestGetPostByDI(t *testing.T) {
 	fmt.Printf("%s\n", post.String())
 	if post.ID != expRes {
 		t.Fatalf("expected post ID %s, got %s", expRes, post.ID)
+	}
+}
+
+func TestGetPosts(t *testing.T) {
+	db, err := sqlite.OpenDatabase(T_DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := queries.DBModel{DB: db}
+
+	testCases := []struct {
+		groupID string
+		exp     []string
+	}{
+		{
+			groupID: "",
+			exp:     []string{"1", "2", "3", "4", "5", "6", "7", "8"},
+		},
+		{
+			groupID: "1",
+			exp:     []string{"gr1", "gr2"},
+		},
+	}
+
+	for _, test := range testCases {
+		var posts []*models.Post
+		if test.groupID == "" {
+			posts, err = f.GetPostsNoGroup("1", 10, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+		} else {
+			posts, err = f.GetPostsInGroup(test.groupID, "1", 10, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		res := make([]string, len(posts))
+		for i, post := range posts {
+			res[i] = post.ID
+		}
+
+		if reflect.DeepEqual(res, test.exp) {
+			t.Fatalf("Expected %#v, got %#v", test.exp, res)
+		}
+
 	}
 }

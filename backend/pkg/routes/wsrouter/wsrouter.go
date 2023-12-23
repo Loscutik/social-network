@@ -16,19 +16,26 @@ import (
 //	}
 func CreateAPIwsrouters() {
 	wsconnection.Repliers = map[string]wsconnection.Replier{
-		webmodel.PostsPortion:           sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPosts)),
-		webmodel.FullPostAndComments:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFullPostAndComments)),
-		webmodel.NewPost:                sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyNewPost)),
-		webmodel.NewComment:             sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyNewComment)),
+		webmodel.PostsPortion:        sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPosts)),
+		webmodel.PostsPortionInGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPostsInGroup)),
+		webmodel.FullPostAndComments: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFullPostAndComments)),
+		webmodel.NewPost:             sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyNewPost)),
+		webmodel.DeletePost:          sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyDeletePost)),
+		webmodel.NewComment:          sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyNewComment)),
+
 		webmodel.OpenChat:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyOpenPrivateChat)),
 		webmodel.SendMessageToOpendChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToOpenedChat)),
 		webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
 		webmodel.ChatPortion:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
-		webmodel.CreateGroup:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
-		webmodel.AddUserToGroup:         sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAddUserToGroup)),
-		webmodel.GroupMembers:           sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
-		webmodel.UserProfile:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserProfile)),
-		webmodel.DeletePost:             sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyDeletePost)),
+
+		webmodel.CreateGroup:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
+		webmodel.AddUserToGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAddUserToGroup)),
+		webmodel.GroupMembers:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
+
+		webmodel.UserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserProfile)),
+
+		webmodel.UserFollowers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowers)),
+		webmodel.UserFollowing: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowing)),
 	}
 }
 

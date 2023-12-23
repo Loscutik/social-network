@@ -8,28 +8,38 @@ import (
 )
 
 const (
-	CurrentSession         = "currentSession"
-	ERROR                  = "ERROR"
-	Register               = "register"
-	Login                  = "login"
-	Logout                 = "logout"
-	PostsPortion           = "postsPortion"
-	FullPostAndComments    = "fullPostAndComments"
-	NewPost                = "newPost"
-	NewComment             = "newComment"
-	OnlineUsers            = "onlineUsers"
+	CurrentSession = "currentSession"
+	ERROR          = "ERROR"
+	Register       = "register"
+
+	Login  = "login"
+	Logout = "logout"
+
+	PostsPortion        = "postsPortion"
+	PostsPortionInGroup = "postsPortionInGroup"
+	FullPostAndComments = "fullPostAndComments"
+	NewPost             = "newPost"
+	DeletePost          = "deletePost"
+	NewComment          = "newComment"
+
 	OpenChat               = "openChat"
 	SendMessageToOpendChat = "sendMessageToOpendChat"
 	InputChatMessage       = "inputChatMessage"
 	CloseChat              = "closeChat"
 	ChatPortion            = "chatPortion"
-	NewOnlineUser          = "newOnlineUser"
-	OfflineUser            = "offlineUser"
-	CreateGroup            = "createGroup"
-	AddUserToGroup         = "addUserToGroup"
-	GroupMembers           = "groupMembers"
-	UserProfile            = "userProfile"
-	DeletePost             = "deletePost"
+
+	OnlineUsers   = "onlineUsers"
+	NewOnlineUser = "newOnlineUser"
+	OfflineUser   = "offlineUser"
+
+	CreateGroup    = "createGroup"
+	AddUserToGroup = "addUserToGroup"
+	GroupMembers   = "groupMembers"
+
+	UserProfile = "userProfile"
+
+	UserFollowers = "userFollowers"
+	UserFollowing = "userFollowing"
 )
 
 var ErrWarning = errors.New("Warning")

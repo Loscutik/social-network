@@ -10,9 +10,9 @@ import (
 /*
 inserts a new comment into DB, returns an ID for the comment
 */
-func (f *DBModel) GetCategories() ([]*models.Category, error) {
+func (dbm *DBModel) GetCategories() ([]*models.Category, error) {
 	q := `SELECT id, name FROM categories ORDER BY name`
-	rows, err := f.DB.Query(q)
+	rows, err := dbm.DB.Query(q)
 	if err != nil {
 		return nil, err
 	}
@@ -34,10 +34,10 @@ func (f *DBModel) GetCategories() ([]*models.Category, error) {
 	return categories, nil
 }
 
-func (f *DBModel) GetCategoryByID(id string) (*models.Category, error) {
+func (dbm *DBModel) GetCategoryByID(id string) (*models.Category, error) {
 	q := `SELECT id, name FROM categories WHERE id=?`
 	category := models.Category{}
-	row := f.DB.QueryRow(q, id)
+	row := dbm.DB.QueryRow(q, id)
 	err := row.Scan(&category.ID, &category.Name)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {

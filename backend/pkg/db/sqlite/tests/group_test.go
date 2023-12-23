@@ -110,17 +110,16 @@ func TestAddDelUserToGroup(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	err=f.DeletUserFromGroup(new.groupID, new.userID)
+	err = f.DeletUserFromGroup(new.groupID, new.userID)
 	if err != nil {
 		t.Fatal(err)
 	}
 
 	row = f.DB.QueryRow(q)
 	row.Scan(&rowsNumberAfter)
-	if rowsNumberAfter!=rowsNumberBefore {
+	if rowsNumberAfter != rowsNumberBefore {
 		t.Fatal(err)
 	}
-
 }
 
 func TestAddDelUserMessage(t *testing.T) {
@@ -232,16 +231,16 @@ func TestGetListOfMembers(t *testing.T) {
 		{
 			ID: "2",
 			Members: []models.UserBase{
-				{UserID: "1", UserName: "no"},
-				{UserID: "2", UserName: "test1"},
-				{UserID: "3", UserName: "test2"},
+				{ID: "1", UserName: "no"},
+				{ID: "2", UserName: "test1"},
+				{ID: "3", UserName: "test2"},
 			},
 		},
 		{
 			ID: "1",
 			Members: []models.UserBase{
-				{UserID: "2", UserName: "test1"},
-				{UserID: "3", UserName: "test2"},
+				{ID: "2", UserName: "test1"},
+				{ID: "3", UserName: "test2"},
 			},
 		},
 	}

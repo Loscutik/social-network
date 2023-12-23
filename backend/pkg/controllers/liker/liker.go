@@ -50,10 +50,10 @@ func NewLikeComment(user *models.User, reactData webmodel.Reaction) *LikeComment
 	return &lc
 }
 
-func NewLikePost(user *models.User, reactData webmodel.Reaction) *LikePost {
+func NewLikePost(userID, userName string, reactData webmodel.Reaction) *LikePost {
 	var pc LikePost
-	pc.UserID = user.ID
-	pc.UserName = user.UserName
+	pc.UserID = userID
+	pc.UserName = userName
 	pc.MessageID = reactData.MessageID
 	pc.Reaction = reactData.Reaction
 	return &pc

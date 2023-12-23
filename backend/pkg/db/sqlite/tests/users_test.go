@@ -88,13 +88,13 @@ func TestGetUserByUUID(t *testing.T) {
 	defer db.Close()
 	f := queries.DBModel{DB: db}
 
-	fmt.Println("---GetUserBySession(2472691e-d35d-47e4-8ed5-48c46345be6d)---")
-	u, err := f.GetUserBySession("2472691e-d35d-47e4-8ed5-48c46345be6d")
-	fmt.Printf("user= %v, \nerr= %v\n", u, err)
+	fmt.Println("---GetUserBySession(45f20c10-7d59-49cf-b512-fd27704f8436)---")
+	u, uuid,exp,err := f.GetUserBySession("45f20c10-7d59-49cf-b512-fd27704f8436")
+	fmt.Printf("user= %v, uuid=%v, exp: %v\nerr= %v\n", u, uuid,exp, err)
 
 	fmt.Println("---no that session- d8ce41bc-a504-4c4d-9285-c560a4b--")
-	u, err = f.GetUserBySession("d8ce41bc-a504-4c4d-9285-c560a4b")
-	fmt.Printf("user= %v, \nerr= %v\n", u, err)
+	u, uuid,exp,err = f.GetUserBySession("d8ce41bc-a504-4c4d-9285-c560a4b")
+	fmt.Printf("user= %v, uuid=%v, exp: %v\nerr= %v\n", u, uuid,exp, err)
 }
 
 func TestGetUserByID(t *testing.T) {
@@ -107,11 +107,11 @@ func TestGetUserByID(t *testing.T) {
 
 	fmt.Println("---id 2---")
 	u, err := f.GetUserByID("2")
-	fmt.Printf("user= %v, \nerr= %v\n", u, err)
+	fmt.Printf("user= %s, \nerr= %v\n", u.StringFull(), err)
 
 	fmt.Println("---id 4---")
 	u, err = f.GetUserByID("4")
-	fmt.Printf("user= %v, \nerr= %v\n", u, err)
+	fmt.Printf("user= %s, \nerr= %v\n", u.StringFull(), err)
 }
 
 func TestGetUserByName(t *testing.T) {

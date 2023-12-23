@@ -1,2 +1,4 @@
 ALTER TABLE posts
-ADD groupID TEXT REFERENCES groupNames(groupID);
+ADD groupID TEXT REFERENCES 'groups'(id)
+    ON DELETE CASCADE
+	ON UPDATE CASCADE;

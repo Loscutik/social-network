@@ -15,17 +15,18 @@ func ReplyPosts(app *application.Application, currConnection *wsconnection.Users
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
-	posts, err := getPosts(app, currConnection, POSTS_ON_POSTSVIEW, offset)
+	posts, err := app.DBModel.GetPostsNoGroup(currConnection.Session.User.ID, POSTS_ON_POSTSVIEW, offset)
 	if err != nil {
-		return nil, err
+		return nil, currConnection.ErrHelper(app, "getting posts from DB failed", err)
 	}
 
+	createPostsPreview(posts)
 	return posts, nil
 }
 
 func ReplyDeletePost(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	postID, err := parse.PayloadToString(message.Payload)
-	if err != nil || postID == "" {
+	if err != nil {
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
@@ -39,4 +40,24 @@ func ReplyDeletePost(app *application.Application, currConnection *wsconnection.
 	}
 
 	return postID, nil
+}
+
+func ReplyPostsInGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	postsInGroupPortion, err := parse.PayloadToPostsInGroupPortion(message.Payload)
+	if err != nil {
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+	}
+
+	errmessage := postsInGroupPortion.Validate()
+	if errmessage != "" {
+		return nil, currConnection.BadRequestHelper(app, message, errmessage)
+	}
+
+	posts, err := app.DBModel.GetPostsInGroup(postsInGroupPortion.GroupID, currConnection.Session.User.ID, POSTS_ON_POSTSVIEW, postsInGroupPortion.Offset)
+	if err != nil {
+		return nil, currConnection.ErrHelper(app, "getting posts from DB failed", err)
+	}
+
+	createPostsPreview(posts)
+	return posts, nil
 }

@@ -27,7 +27,7 @@ func GetAllPosts(app *application.Application) http.Handler {
 			return
 		}
 
-		posts, err := app.DBModel.GetPosts(models.Filter{}, userID, 20, 0)
+		posts, err := app.DBModel.GetFiltredPosts(models.Filter{}, userID, 20, 0)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "error getting posts from db", err)
 			return
@@ -106,7 +106,7 @@ func GetUserPosts(app *application.Application) http.Handler {
 			AuthorID: userID,
 		}
 
-		posts, err := app.DBModel.GetPosts(filter, userID, 10, 0)
+		posts, err := app.DBModel.GetFiltredPosts(filter, userID, 10, 0)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "GetUserPosts: getting posts from db failed", err)
 			return

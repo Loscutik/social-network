@@ -25,13 +25,13 @@ func routerMiddleware(app *application.Application, next http.Handler) http.Hand
 		req := fmt.Sprintf("%s %s", r.Method, r.URL)
 		app.InfoLog.Println(req)
 
-		sess, cookie, err := session.Get(app, r)
+		sess, respCookie, err := session.Get(app, r)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, fmt.Sprintf("func %s failed ", logger.GetCurrentFuncName()), err)
 			return
 		}
 
-		http.SetCookie(w, cookie)
+		http.SetCookie(w, respCookie)
 
 		if !sess.IsLoggedin() { // if user is not logged in(no cookie or session is expired), direct to main page
 			app.InfoLog.Println("User is not logged in")
@@ -68,5 +68,6 @@ func CreateAPIroutes(mux *http.ServeMux, app *application.Application) *http.Ser
 func passAuth() http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
+		w.Write(nil)
 	})
 }
