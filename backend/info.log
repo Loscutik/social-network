@@ -638,3 +638,43 @@ INFO - App:  2023/12/23 15:16:09.384873 GET /checkAuth
 INFO - App:  2023/12/23 15:16:09.385161 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
 INFO - App:  2023/12/23 15:16:09.426048 ReadPump is closing connection 0xc0000a4160  of client  'addr: 0xc000126420 || User: '9a233bfe-90a8-42b1-a399-b974f07e1447' (ID:'no') || connection: 0xc0000a4160 || channels: clientRegistered 0xc00002c420  |  ReceivedMessages 0xc000126480' : &websocket.CloseError{Code:1005, Text:""}
 INFO - App:  2023/12/23 15:16:09.426245 ReadPump closed connection 0xc0000a4160
+INFO - App:  2023/12/23 16:06:02.228249 The chat Hub is running...
+INFO - App:  2023/12/23 16:06:15.128569 GET /checkAuth
+INFO - App:  2023/12/23 16:06:15.128569 User is not logged in
+INFO - App:  2023/12/23 16:06:15.128569 session for user '<nil>' is added to the context
+INFO - App:  2023/12/23 16:06:20.423703 session tocken '95527348-d6a8-4f55-bf6f-a8371e2b4e3a' is added for the user ID '9a233bfe-90a8-42b1-a399-b974f07e1447'
+INFO - App:  2023/12/23 16:06:20.749406 GET /checkAuth
+INFO - App:  2023/12/23 16:06:20.749406 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:06:21.082181 GET /websocket
+INFO - App:  2023/12/23 16:06:21.082181 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:06:21.085310 connection 0xc0000b66e0 to '/websocket' is upgraded to the WebSocket protocol
+INFO - App:  2023/12/23 16:06:21.087564 registered new client: addr: 0xc0000884e0 || User: '9a233bfe-90a8-42b1-a399-b974f07e1447' (ID:'no') || connection: 0xc0000b66e0 || channels: clientRegistered 0xc000086240  |  ReceivedMessages 0xc000088540
+INFO - App:  2023/12/23 16:06:21.087564 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc0000884e0 || User: '9a233bfe-90a8-42b1-a399-b974f07e1447' (ID:'no') || connection: 0xc0000b66e0 || channels: clientRegistered 0xc000086240  |  ReceivedMessages 0xc000088540
+INFO - App:  2023/12/23 16:06:21.088072 Websocket: send message: '{"type":"currentSession","payload":{"result":"success","data":{"SessionUuid":"95527348-d6a8-4f55-......' to client addr: 0xc0000884e0 || User: '9a233bfe-90a8-42b1-a399-b974f07e1447' (ID:'no') || connection: 0xc0000b66e0 || channels: clientRegistered 0xc000086240  |  ReceivedMessages 0xc000088540
+INFO - App:  2023/12/23 16:06:21.088072 Websocket: send message: '{"type":"onlineUsers","payload":{"result":"success","data":null}}' to client addr: 0xc0000884e0 || User: '9a233bfe-90a8-42b1-a399-b974f07e1447' (ID:'no') || connection: 0xc0000b66e0 || channels: clientRegistered 0xc000086240  |  ReceivedMessages 0xc000088540
+INFO - App:  2023/12/23 16:06:21.093204 send message {"type":"postsPortion","payload":{"result":"success","data":[{"id":"2411c1cc-f105-44c2-975c-34a90...... to channel of client 0xc0000884e0
+INFO - App:  2023/12/23 16:06:21.093600 Websocket: send message: '{"type":"postsPortion","payload":{"result":"success","data":[{"id":"2411c1cc-f105-44c2-975c-34a90......' to client addr: 0xc0000884e0 || User: '9a233bfe-90a8-42b1-a399-b974f07e1447' (ID:'no') || connection: 0xc0000b66e0 || channels: clientRegistered 0xc000086240  |  ReceivedMessages 0xc000088540
+INFO - App:  2023/12/23 16:07:15.727229 GET /checkAuth
+INFO - App:  2023/12/23 16:07:15.727808 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:07:18.655752 GET /checkAuth
+INFO - App:  2023/12/23 16:07:18.656201 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:07:21.280422 GET /checkAuth
+INFO - App:  2023/12/23 16:07:21.280422 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:07:22.765899 GET /checkAuth
+INFO - App:  2023/12/23 16:07:22.766146 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:07:24.809394 GET /checkAuth
+INFO - App:  2023/12/23 16:07:24.810398 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:07:24.828771 send message {"type":"postsPortion","payload":{"result":"success","data":[{"id":"2411c1cc-f105-44c2-975c-34a90...... to channel of client 0xc0000884e0
+INFO - App:  2023/12/23 16:07:24.828771 Websocket: send message: '{"type":"postsPortion","payload":{"result":"success","data":[{"id":"2411c1cc-f105-44c2-975c-34a90......' to client addr: 0xc0000884e0 || User: '9a233bfe-90a8-42b1-a399-b974f07e1447' (ID:'no') || connection: 0xc0000b66e0 || channels: clientRegistered 0xc000086240  |  ReceivedMessages 0xc000088540
+INFO - App:  2023/12/23 16:18:06.480615 GET /checkAuth
+INFO - App:  2023/12/23 16:18:06.481241 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:19:18.098997 GET /checkAuth
+INFO - App:  2023/12/23 16:19:18.098997 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:19:18.125430 send message {"type":"postsPortion","payload":{"result":"success","data":[{"id":"2411c1cc-f105-44c2-975c-34a90...... to channel of client 0xc0000884e0
+INFO - App:  2023/12/23 16:19:18.125430 Websocket: send message: '{"type":"postsPortion","payload":{"result":"success","data":[{"id":"2411c1cc-f105-44c2-975c-34a90......' to client addr: 0xc0000884e0 || User: '9a233bfe-90a8-42b1-a399-b974f07e1447' (ID:'no') || connection: 0xc0000b66e0 || channels: clientRegistered 0xc000086240  |  ReceivedMessages 0xc000088540
+INFO - App:  2023/12/23 16:19:21.688236 GET /checkAuth
+INFO - App:  2023/12/23 16:19:21.688802 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:19:24.124257 GET /checkAuth
+INFO - App:  2023/12/23 16:19:24.125461 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
+INFO - App:  2023/12/23 16:19:24.140221 send message {"type":"postsPortion","payload":{"result":"success","data":[{"id":"2411c1cc-f105-44c2-975c-34a90...... to channel of client 0xc0000884e0
+INFO - App:  2023/12/23 16:19:24.140221 Websocket: send message: '{"type":"postsPortion","payload":{"result":"success","data":[{"id":"2411c1cc-f105-44c2-975c-34a90......' to client addr: 0xc0000884e0 || User: '9a233bfe-90a8-42b1-a399-b974f07e1447' (ID:'no') || connection: 0xc0000b66e0 || channels: clientRegistered 0xc000086240  |  ReceivedMessages 0xc000088540
