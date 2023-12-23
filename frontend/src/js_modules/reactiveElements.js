@@ -31,6 +31,32 @@ export const postsComponent = ref({
     } else {
       alert("Error deleting post")
     }
+  },
+  getMainPosts(offset) {
+    if (offset == 0) {
+      this.posts = [];
+    }
+    wsRequest("postsPortion", offset);
+  },
+  getUserPosts(userID, offset) {
+    if (offset == 0) {
+      this.posts = [];
+    }
+    const payload = {
+      userID: userID,
+      offset: offset
+    }
+    wsRequest("userPostsPortion", payload)
+  },
+  getGroupPosts(groupID, offset) {
+    if (offset==0) {
+      this.posts = []
+    }
+    const payload = {
+      groupID: groupID,
+      offset: offset
+    }
+    wsRequest("postsPortionInGroup", payload);
   }
 });
 
@@ -78,6 +104,9 @@ export const currentUser = ref({
   },
   addCurrentSession(payload) {
     Object.assign(this.userInfo, payload.data.User)
+  },
+  followUser(userID) {
+    wsRequest("followUser", userID)
   }
 })
 
@@ -107,7 +136,8 @@ export const groupListComponent = ref({
   },
   createGroup(formEvent) {
     wsRequest("createGroup", formToObj(formEvent));
-  }
+  },
+
 });
 
 export const groupMembersComponent = ref({

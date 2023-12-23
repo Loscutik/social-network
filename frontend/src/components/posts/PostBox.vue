@@ -12,7 +12,7 @@
         commentsVisible.value = !commentsVisible.value
     }
     onMounted(hook => {
-        console.log("loaded")
+        // TODO: perhaps load comments once post has loaded?
     })
 </script>
 

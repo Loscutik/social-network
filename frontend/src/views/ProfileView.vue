@@ -7,16 +7,17 @@
   import { chatComponent, postsComponent } from '../js_modules/reactiveElements';
   import ws from '../js_modules/ws';
   import { onMounted, ref } from 'vue';
-  import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
   import { useRoute } from 'vue-router';
-
-  const route = useRoute().params.id // the current id of the route
+import { currentUser } from '../js_modules/reactiveElements';
+  const route = ref(useRoute().params.id)
+  //const route =  // the current id of the route
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts
-    console.log(route)
+    console.log(route.value)
     //TODO: get posts only by current user
-    wsRequest("postsPortion", offset.value) // send ws message to get all posts
+    postsComponent.value.getUserPosts(route.value, offset.value)
   }
+
   ws.connection.addEventListener("open", (event) => {
       getNewPosts()
     });
@@ -25,6 +26,9 @@
       getNewPosts()
     }
   })
+  function followUser() {
+    currentUser.value.followUser(route.value)
+  }
 </script>
 
 <template>
@@ -36,7 +40,8 @@
       <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
 
       <div id="pageInfo" class="content-center flex flex-col">
-
+        
+        <button :key="route" v-if="currentUser.userInfo.id != route" @click="followUser">Follow User</button>
         <div class="posts items-center mr-3 text-sm text-gray-900 dark:text-white">
         <Post v-for="post in postsComponent.posts" :key="post.id" :title="post.theme" :body="post.content.text" :userName="post.userName" :postID="post.id" :comments="[]" :posts="postsComponent.posts"/>
         </div>

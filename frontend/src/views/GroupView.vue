@@ -6,7 +6,7 @@ import ChatButton from "../components/chat/ChatButton.vue";
 import Chat from "../components/chat/Chat.vue";
 import { onMounted, ref } from 'vue';
 import LeftGroupPageInfoBar from '../components/navbars/LeftGroupPageInfoBar.vue';
-import { chatComponent, postsComponent } from '../js_modules/reactiveElements';
+import { chatComponent, groupMembersComponent, postsComponent } from '../js_modules/reactiveElements';
 import ws from '../js_modules/ws';
 import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
 import { useRoute } from 'vue-router';
@@ -14,11 +14,11 @@ import { useRoute } from 'vue-router';
 
   const newPostText="Add post to group"
 
-  const route = useRoute().params.id // the current id of the route
+  const groupID = useRoute().params.id // the current group id of the route
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts
-    console.log(route)
-    wsRequest("postsPortion", offset.value) // send ws message to get all posts
+    console.log(groupID)
+    postsComponent.value.getGroupPosts(groupID, offset.value)
   }
   ws.connection.addEventListener("open", (event) => {
       getNewPosts()
@@ -26,10 +26,9 @@ import { useRoute } from 'vue-router';
   onMounted(hook  => {
     if (ws.connection.readyState == 1) {
       getNewPosts()
+      groupMembersComponent.value.getMembers(groupID)
     }
   })
-
-  
   
 
 

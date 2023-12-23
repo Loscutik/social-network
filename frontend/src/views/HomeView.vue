@@ -15,7 +15,7 @@ import { useRoute } from 'vue-router';
 const route = useRoute().params.id // the current id of the route
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts
-    wsRequest("postsPortion", offset.value) // send ws message to get all posts
+    postsComponent.value.getMainPosts(offset.value)
   }
   const newPostText="New Post"
 

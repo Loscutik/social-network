@@ -6,6 +6,7 @@ export const wsResponseRouter = {
     // currently working
     newPost(payload) { postsComponent.value.renderNewPost(payload) } , // handle post in the component
     postsPortion(payload) { postsComponent.value.renderPostsPortion(payload) } ,
+    postsPortionInGroup(payload) {postsComponent.value.renderPostsPortion(payload)},
     deletePost(payload) {postsComponent.value.deletePost(payload)},
     fullPostAndComments(payload) {commentsComponent.value.renderAllComments(payload)},
     currentSession(payload) {  currentUser.value.addCurrentSession(payload) },
@@ -14,7 +15,7 @@ export const wsResponseRouter = {
     
 
     // TODO
-    groupMembers(payload) {console.log("yes")},
+    groupMembers(payload) {console.log("groupmembers")},
     chatPortion(payload) {"handle chat in frontend"},
     onlineUsers(payload) {
     },
