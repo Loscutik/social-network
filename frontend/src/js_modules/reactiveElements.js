@@ -112,8 +112,8 @@ export const groupListComponent = ref({
 
 export const groupMembersComponent = ref({
   members: [],
-  getMembers(userID) {
-    wsRequest("groupMembers", userID);
+  getMembers(groupID) {
+    wsRequest("groupMembers", groupID);
   },
   renderMembers(payload) {
     this.members = payload.data; // displays the followers
