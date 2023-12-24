@@ -10,16 +10,18 @@ import { currentUser } from '../../js_modules/reactiveElements';
 
 <template>
   <header class="navbar flex items-center w-full sticky top-0 bg-purple-800 text-white text-m h-16">
-    <div class="navbar-items flex justify-between items-center pl-4 pr-6 w-full">
-      <router-link to="/">
-        <img src="/favicon.ico" alt="home" class="w-16">
+    <router-link to="/">
+        <img src="/favicon.ico" alt="home" class="w-16 ml-4">
       </router-link>
+    <div class="navbar-items flex justify-end items-center pl-4 pr-6 w-full">
       <!-- the v-if is so that the router doesn't crash when there is an empty string -->
+      <div class="flex justify-between mr-8">
       <router-link v-if="currentUser.userInfo.id!=''" :to="new routerParams('profile', currentUser.userInfo.id)">
-        Logged in as: {{ currentUser.userInfo.userName }}</router-link>
-      <CreateNewGroupBox />
+        {{ currentUser.userInfo.userName }} <i class="material-icons">account_circle</i></router-link>
+      <CreateNewGroupBox/>
       <NotificationBox/>
-      <LogoutButton />
+    </div>
+      <LogoutButton/>
     </div>
   </header>
 </template>

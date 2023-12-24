@@ -12,7 +12,7 @@ import { groupListComponent } from '../../../js_modules/reactiveElements';
 </script>
 
 <template>
-    <button @click="openNewGroupBox">Create New Group</button>
+    <button @click="openNewGroupBox"><i class="material-icons">group_add</i></button>
     <div v-if="showNewGroupBox" class="createGroupForm">
         <form @submit.prevent="groupListComponent.createGroup">
             <p>Title</p>

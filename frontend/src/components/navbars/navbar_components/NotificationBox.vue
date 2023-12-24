@@ -22,7 +22,7 @@ notificationsComponent.value.renderNotifications(fakeNotifications)
 
 
 <template>
-    <button @click="showNotifications.show">Notifications</button> <!-- TODO: will need to get current user notifications in a reactive object -->
+    <button @click="showNotifications.show"><i class="material-icons">notifications</i></button> <!-- TODO: will need to get current user notifications in a reactive object -->
     <div v-if="showNotifications.visible" class="notification-list">
         <div v-for="notification in notificationsComponent.notifications">{{ notification }}</div>
     </div>
