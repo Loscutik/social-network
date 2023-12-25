@@ -33,28 +33,15 @@ const route = useRoute().params.id // the current id of the route
 </script>
 
 <template>
-  <Navbar></Navbar>
-  <div class="main">
-    <div class="page-content bg-[#faf7f2] flex flex-row">
-
-      <LeftInfoBar class="w-1/6"></LeftInfoBar>
-
-      <div id="pageInfo" class="content-center items-center w-4/6">
-    
+  <div class="page-content bg-[#faf7f2] grid grid-cols-10">
+      <Navbar class="col-span-10"></Navbar>
+      <LeftInfoBar class="col-span-2"></LeftInfoBar>
+      <div id="postArea" class="col-span-6 content-center items-center">
         <NewPostBox :new-post-text="newPostText"/>
-
         <div class="posts items-center text-sm text-gray-900 dark:text-white">
           <Post v-for="post in postsComponent.posts" :key="post.id" :title="post.theme" :body="post.content.text" :userName="post.content.userName" :postID="post.id" :comments="[]"/>
         </div>
-      
       </div>
-
-      <Chatlist class="w-1/6"/>
-    </div>
-
-    <!--<Chatlist/> -->
-    <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/> -->
-    <!-- <Chat v-if="chatComponent.isChatOpen"/> -->
-  
+      <Chatlist class="col-span-2"></Chatlist>
   </div>
 </template>
