@@ -30,20 +30,38 @@ export default {
 </script>
 
 <template>
-    <div class="bg-gray-100 fixed right-0 border-l border-gray-200">
+  <div class="bg-gray-100 border-gray-200 fixed right-0 mt-16">
         <!-- Friends List -->
-        <div class="overflow-y-auto bg-[#ffffff]">
+        <div class="bg-[#ffffff]">
         <!-- Header -->
-        <div class="flex bg-[#4a1eb3] items-center shadow-md pl-6 font-merriweather text-white h-16">
-            <p class="font-medium">Friends</p>
+          <div class="flex bg-[#4a1eb3] items-center shadow-md pl-4 font-merriweather text-white h-12">
+              <p class="font-medium">Friends</p>
+          </div>
+          <ul class="p-3 overflow-y-auto h-screen">
+            <li v-for="(friend, index) in friends" :key="index" class="mb-2 flex items-center hover:bg-gray-300 transition duration-300 cursor-pointer">
+              <img :src="friend.avatar" :alt="friend.name" class="mr-2 h-8 w-8 rounded-full" />
+              <p class="text-sm font-medium">{{ friend.name }}</p>
+            </li>
+          </ul>
         </div>
-        <div class="p-4 overflow-auto h-screen">
-            <!-- Sample Friends List (replace with your data) -->
-            <div v-for="(friend, index) in friends" :key="index" class="mb-2 flex items-center">
-            <img :src="friend.avatar" :alt="friend.name" class="mr-2 h-8 w-8 rounded-full" />
-            <p class="text-sm font-medium">{{ friend.name }}</p>
-            </div>
-        </div>
-        </div>
-    </div>
+  </div>
 </template>
+
+<style scoped>
+::-webkit-scrollbar {
+    width: 10px;
+}
+ 
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
+</style>
