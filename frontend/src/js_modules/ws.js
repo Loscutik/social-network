@@ -1,6 +1,6 @@
 import { ref } from "vue";
 import {wsResponseRouter} from "./ws_router";
-
+import { payloadModel } from "./models/payloadModel";
 class Socket {
     constructor() {
         this.connection = new WebSocket('ws://temp'); // to prevent some errors in components
@@ -37,11 +37,19 @@ class Socket {
         });
     }
     emit(event, data) {
-        console.log(event, data)
-        wsResponseRouter[event](data) // routes the data to a handler based on the event
+        console.log("Type: ",event," Payload:", data)
+        if (data.result == "success") {
+          wsResponseRouter[event](data); // routes the data to a handler based on the event
+        } else {
+            throw new Error("Failed to complete operation: ", data.data)
+        }
     }
     closeWebsocket() {
         this.connection.close()
+    }
+    request(type, payload) { // handles the websocket message and converts to json as well
+        const init = JSON.stringify(new payloadModel(type, payload));
+        this.connection.send(init);
     }
 }
 

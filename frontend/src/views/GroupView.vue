@@ -11,7 +11,6 @@ import { useRoute } from 'vue-router';
 import { chatComponent } from '../js_modules/reactive_elements/chatComponent';
 import { postsComponent } from '../js_modules/reactive_elements/postComponent';
 import { groupMembersComponent } from '../js_modules/reactive_elements/groupsComponent';
-import { followersComponent } from '../js_modules/reactive_elements/followerComponent'
 
 
   const newPostText="Add post to group"

@@ -64,7 +64,11 @@ func ReplyGroupMembers(app *application.Application, currConnection *wsconnectio
 		return nil, currConnection.ErrHelper(app, "getting list of members from DB failed", err)
 	}
 
-	return members, nil 
+	return members, nil
+}
+
+func ReplyGroupsList(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	return "yes", nil
 }
 
 /* saves new group in DB and returns its ID */

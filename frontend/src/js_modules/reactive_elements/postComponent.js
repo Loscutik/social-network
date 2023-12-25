@@ -1,13 +1,16 @@
-import { wsRequest } from "../ws_requests/wsReqModel";
 import { ref } from "vue";
+import ws from "../ws";
+import { formToObj } from "../helpers";
+
 export const postsComponent = ref({
   posts: [],
+  //awaitPayload: any, // perhaps have it update this in the request and if the req is sucessful, then use it in response/rendering
   renderPostsPortion(payload) {
     if (payload.data != null && payload.result == "success") {
-      const postMap = new Map();
+      const postMap = new Map(); // checks id of posts to prevent adding double
       this.posts.forEach((post) => {
         postMap.set(post.id, post);
-      }); // this is so that it doesn't add double posts
+      });
       payload.data.forEach((post) => {
         postMap.set(post.id, post);
       });
@@ -15,11 +18,19 @@ export const postsComponent = ref({
       this.posts.sort((a, b) => a.content.dateCreate < b.content.dateCreate); // sort posts based on creation time
     }
   },
+  // new post
+  submitNewPost(event) {
+    ws.request("newPost", formToObj(event));
+  },
+  submitNewGroupPost(event) {
+    ws.request("newGroupPost", formToObj(event));
+  },
   renderNewPost(payload) {
     this.posts.unshift(payload.data);
   },
+  // delete post
   deletePostReq(postID) {
-    wsRequest("deletePost", postID); // Handle post deletion logic with the backend
+    ws.request("deletePost", postID); // Handle post deletion logic with the backend
   },
   deletePost(payload) {
     // If the request is successful, remove the post locally
@@ -30,11 +41,12 @@ export const postsComponent = ref({
       alert("Error deleting post");
     }
   },
+  // request different types of posts
   getMainPosts(offset) {
     if (offset == 0) {
       this.posts = [];
     }
-    wsRequest("postsPortion", offset);
+    ws.request("postsPortion", offset);
   },
   getUserPosts(userID, offset) {
     if (offset == 0) {
@@ -44,7 +56,7 @@ export const postsComponent = ref({
       userID: userID,
       offset: offset,
     };
-    wsRequest("userPostsPortion", payload);
+    ws.request("userPostsPortion", payload);
   },
   getGroupPosts(groupID, offset) {
     if (offset == 0) {
@@ -54,6 +66,6 @@ export const postsComponent = ref({
       groupID: groupID,
       offset: offset,
     };
-    wsRequest("postsPortionInGroup", payload);
+    ws.request("postsPortionInGroup", payload);
   },
 });

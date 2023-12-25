@@ -1,27 +1,50 @@
 import { commentsComponent } from "./reactive_elements/commentsComponent"
+import { groupMembersComponent } from "./reactive_elements/groupsComponent"
 import { postsComponent } from "./reactive_elements/postComponent"
 import { currentUser } from "./reactive_elements/userComponent"
 
 // routes the response from websocket to various functions for components
 
 export const wsResponseRouter = {
-    // currently working
-    newPost(payload) { postsComponent.value.renderNewPost(payload) } , // handle post in the component
-    postsPortion(payload) { postsComponent.value.renderPostsPortion(payload) } ,
-    postsPortionInGroup(payload) {postsComponent.value.renderPostsPortion(payload)},
-    deletePost(payload) {postsComponent.value.deletePost(payload)},
-    fullPostAndComments(payload) {commentsComponent.value.renderAllComments(payload)},
-    currentSession(payload) {  currentUser.value.addCurrentSession(payload) },
+  // currently working
+  newPost(payload) {
+    postsComponent.value.renderNewPost(payload);
+  },
+  postsPortion(payload) {
+    postsComponent.value.renderPostsPortion(payload);
+  },
+  postsPortionInGroup(payload) {
+    postsComponent.value.renderPostsPortion(payload);
+  },
+  deletePost(payload) {
+    postsComponent.value.deletePost(payload);
+  },
+  fullPostAndComments(payload) {
+    commentsComponent.value.renderAllComments(payload);
+  },
+  currentSession(payload) {
+    currentUser.value.addCurrentSession(payload);
+  },
+  groupMembers(payload) {
+    groupMembersComponent.value.renderMembers(payload);
+  },
+  //followers
 
-    // WIP
-    
+  // WIP
+  userFollowers(payload) {},
+  userFollowing(payload) {},
+  createGroup(payload) {},
+  // TODO
 
-    // TODO
-    groupMembers(payload) {console.log("groupmembers")},
-    chatPortion(payload) {"handle chat in frontend"},
-    onlineUsers(payload) {
-    },
-    
-    newComment(payload) {commentsComponent.value.renderNewComment(payload)},
-    sendMessageToOpendChat(payload) {"sends a message from another user to current client"}
-}
+  chatPortion(payload) {
+    "handle chat in frontend";
+  },
+  onlineUsers(payload) {},
+
+  newComment(payload) {
+    commentsComponent.value.renderNewComment(payload);
+  },
+  sendMessageToOpendChat(payload) {
+    "sends a message from another user to current client";
+  },
+};

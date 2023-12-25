@@ -1,10 +1,11 @@
-import { wsRequest } from "../ws_requests/wsReqModel";
+
 import { ref } from "vue";
+import ws from "../ws";
 
 export const notificationsComponent = ref({
   notifications: [],
   getNotifications(userID) {
-    wsRequest("userNotifications", userID);
+    ws.request("userNotifications", userID);
   },
   renderNotifications(payload) {
     this.notifications = payload.data;

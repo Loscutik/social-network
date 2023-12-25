@@ -1,9 +1,9 @@
 import { computed, ref } from "vue";
-import { wsRequest } from "../ws_requests/wsReqModel";
+import ws from "../ws";
 export const commentsComponent = ref({
   comments: new Map("", []),
   getAllComments(postID) {
-    wsRequest("fullPostAndComments", postID);
+    ws.request("fullPostAndComments", postID);
   },
   renderAllComments(payload) {
     if (payload.data != null && payload.result == "success") {
@@ -11,7 +11,7 @@ export const commentsComponent = ref({
     }
   },
   submitComment(event) {
-    wsRequest("newComment", formToObj(event));
+    ws.request("newComment", formToObj(event));
   },
   renderNewComment(payload) {
     console.log(payload);

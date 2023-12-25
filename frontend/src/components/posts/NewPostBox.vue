@@ -1,14 +1,12 @@
 <script setup>
-    import { formToObj } from '../../js_modules/helpers';
-    import { wsRequest } from '../../js_modules/ws_requests/wsReqModel';
-
+import { postsComponent } from '../../js_modules/reactive_elements/postComponent';
     const props = defineProps(
             {
                 newPostText: String,
             }
         )
     async function handleSubmitPost(e) {
-        wsRequest("newPost", formToObj(e))
+        postsComponent.value.submitNewPost(e)
     }
 </script>
 
