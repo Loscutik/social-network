@@ -638,3 +638,4 @@ INFO - App:  2023/12/23 15:16:09.384873 GET /checkAuth
 INFO - App:  2023/12/23 15:16:09.385161 session for user 'no (id: 9a233bfe-90a8-42b1-a399-b974f07e1447)' is added to the context
 INFO - App:  2023/12/23 15:16:09.426048 ReadPump is closing connection 0xc0000a4160  of client  'addr: 0xc000126420 || User: '9a233bfe-90a8-42b1-a399-b974f07e1447' (ID:'no') || connection: 0xc0000a4160 || channels: clientRegistered 0xc00002c420  |  ReceivedMessages 0xc000126480' : &websocket.CloseError{Code:1005, Text:""}
 INFO - App:  2023/12/23 15:16:09.426245 ReadPump closed connection 0xc0000a4160
+INFO - App:  2023/12/23 15:42:52.282839 The chat Hub is running...

@@ -1,9 +1,11 @@
 <script setup>
 import { ref } from 'vue';
 import { sendRegister } from '../js_modules/requests.js';
+import { formToObj } from '../js_modules/helpers';
     let error = ref()
     async function handleRegister(e) {
-        error.value = await sendRegister(e)
+        console.log(formToObj(e))
+        //error.value = await sendRegister(e)
     }
 </script>
 
