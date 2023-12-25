@@ -30,14 +30,14 @@ export default {
 </script>
 
 <template>
-    <div class="bg-gray-100">
+    <div class="bg-gray-100 fixed right-0 border-l border-gray-200">
         <!-- Friends List -->
-        <div class="overflow-y-auto bg-gray-200 shadow">
+        <div class="overflow-y-auto bg-[#ffffff]">
         <!-- Header -->
-        <div class="bg-blue-500 p-4 text-white">
-            <p class="font-bold">Friends</p>
+        <div class="flex bg-[#4a1eb3] items-center shadow-md pl-6 font-merriweather text-white h-16">
+            <p class="font-medium">Friends</p>
         </div>
-        <div class="p-4">
+        <div class="p-4 overflow-auto h-screen">
             <!-- Sample Friends List (replace with your data) -->
             <div v-for="(friend, index) in friends" :key="index" class="mb-2 flex items-center">
             <img :src="friend.avatar" :alt="friend.name" class="mr-2 h-8 w-8 rounded-full" />

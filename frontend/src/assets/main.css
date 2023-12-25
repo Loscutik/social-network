@@ -12,3 +12,8 @@ body {
     border: solid 1px;
     left: 0;
 }
+
+.gradient-container {
+    background: rgb(74,30,179);
+    background: linear-gradient(196deg, rgba(228,183,96,1) 0%, rgba(214,136,134,1) 29%, rgba(201,95,161,1) 50%, rgba(146,67,169,1) 72%, rgba(74,26,186,1) 100%);
+}

@@ -21,7 +21,7 @@
             <div class="row m-20">
                 <button @click="postsComponent.deletePostReq(postID)" class="m-8 text-center p-3 text-lg shadow-xl w-1/6 mx-auto rounded">Delete post X</button>
                 <h1 class="font-bold m-5 text-2xl">{{ userName }}</h1>
-                <h1 class="font-bold m-8 text-3xl">{{ title }}</h1>
+                <h1 class="font-bold m-8 text-3xl font-merriweather">{{ title }}</h1>
                 <p class="m-8">{{ body }}</p>
                 
                 <form @submit.prevent="commentsComponent.submitComment">

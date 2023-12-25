@@ -17,7 +17,7 @@ const route = useRoute().params.id // the current id of the route
   function getNewPosts() { // have this activate when at the bottom of posts
     postsComponent.value.getMainPosts(offset.value)
   }
-  const newPostText="New Post"
+  const newPostText="Add new post"
 
   ws.connection.addEventListener("open", (event) => {
       getNewPosts()
@@ -36,7 +36,7 @@ const route = useRoute().params.id // the current id of the route
 <template>
   <Navbar></Navbar>
   <div class="main">
-    <div class="page-content bg-blue-200 flex flex-row">
+    <div class="page-content bg-[#faf7f2] flex flex-row">
 
       <LeftInfoBar class="w-1/6"></LeftInfoBar>
 
