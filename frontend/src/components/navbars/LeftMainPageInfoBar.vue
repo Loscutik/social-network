@@ -1,6 +1,6 @@
 <script setup>
 import { routerParams } from '../../js_modules/models/routeParamModel';
-import { groupListComponent } from '../../js_modules/reactiveElements';
+import { groupListComponent } from '../../js_modules/reactive_elements/groupsComponent';
 const fakeGroups = {
     data:
         [

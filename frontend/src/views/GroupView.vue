@@ -6,10 +6,12 @@ import ChatButton from "../components/chat/ChatButton.vue";
 import Chat from "../components/chat/Chat.vue";
 import { onMounted, ref } from 'vue';
 import LeftGroupPageInfoBar from '../components/navbars/LeftGroupPageInfoBar.vue';
-import { chatComponent, groupMembersComponent, postsComponent } from '../js_modules/reactiveElements';
 import ws from '../js_modules/ws';
-import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
 import { useRoute } from 'vue-router';
+import { chatComponent } from '../js_modules/reactive_elements/chatComponent';
+import { postsComponent } from '../js_modules/reactive_elements/postComponent';
+import { groupMembersComponent } from '../js_modules/reactive_elements/groupsComponent';
+import { followersComponent } from '../js_modules/reactive_elements/followerComponent'
 
 
   const newPostText="Add post to group"

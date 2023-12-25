@@ -1,6 +1,8 @@
-// routes the response from websocket to various functions for components
-import {currentUser, commentsComponent, postsComponent } from "./reactiveElements"
+import { commentsComponent } from "./reactive_elements/commentsComponent"
+import { postsComponent } from "./reactive_elements/postComponent"
+import { currentUser } from "./reactive_elements/userComponent"
 
+// routes the response from websocket to various functions for components
 
 export const wsResponseRouter = {
     // currently working

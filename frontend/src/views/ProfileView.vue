@@ -4,30 +4,30 @@
   import ChatButton from "../components/chat/ChatButton.vue";
   import Chat from "../components/chat/Chat.vue";
   import LeftProfileFollowerInfoBar from '../components/navbars/LeftProfileFollowerInfoBar.vue';
-  import { chatComponent, postsComponent } from '../js_modules/reactiveElements';
+  //import { chatComponent, followersComponent, postsComponent } from '../js_modules/reactiveElements';
   import ws from '../js_modules/ws';
   import { onMounted, ref } from 'vue';
   import { useRoute } from 'vue-router';
-import { currentUser } from '../js_modules/reactiveElements';
-  const route = ref(useRoute().params.id)
-  //const route =  // the current id of the route
+import { chatComponent } from '../js_modules/reactive_elements/chatComponent';
+import { postsComponent } from '../js_modules/reactive_elements/postComponent';
+import { followersComponent } from '../js_modules/reactive_elements/followerComponent'
+import { currentUser } from '../js_modules/reactive_elements/userComponent';
+  const route = useRoute().params.id
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts
-    console.log(route.value)
     //TODO: get posts only by current user
-    postsComponent.value.getUserPosts(route.value, offset.value)
+    postsComponent.value.getUserPosts(route, offset.value)
   }
-
   ws.connection.addEventListener("open", (event) => {
       getNewPosts()
     });
-  onMounted(hook  => {
+  onMounted(()  => {
     if (ws.connection.readyState == 1) {
       getNewPosts()
     }
   })
   function followUser() {
-    currentUser.value.followUser(route.value)
+    followersComponent.value.followUser(route)
   }
 </script>
 

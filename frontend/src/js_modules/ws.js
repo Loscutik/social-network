@@ -1,9 +1,10 @@
+import { ref } from "vue";
 import {wsResponseRouter} from "./ws_router";
 
 class Socket {
     constructor() {
         this.connection = new WebSocket('ws://temp'); // to prevent some errors in components
-        this.loaded = false
+        this.loaded = ref(false)
     }
     launchWebsocket() {
         this.connection = new WebSocket('ws://localhost:8000/websocket');

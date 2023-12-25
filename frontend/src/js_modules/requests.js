@@ -1,5 +1,4 @@
 import ws from "./ws"
-import {wsResponseRouter} from "./ws_router"
 
 export async function sendLogin(event) {
     const loginObj = {}

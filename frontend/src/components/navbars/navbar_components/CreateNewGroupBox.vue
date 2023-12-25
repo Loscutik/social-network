@@ -1,8 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { formToObj } from '../../../js_modules/helpers';
-import { wsRequest } from '../../../js_modules/ws_requests/wsReqModel';
-import { groupListComponent } from '../../../js_modules/reactiveElements';
+import { groupListComponent } from '../../../js_modules/reactive_elements/groupsComponent';
     
     
     let showNewGroupBox = ref(false)
@@ -12,7 +10,7 @@ import { groupListComponent } from '../../../js_modules/reactiveElements';
 </script>
 
 <template>
-    <button @click="openNewGroupBox">Create New Group</button>
+    <button class="mr-4" @click="openNewGroupBox"><i class="material-icons">group_add</i></button>
     <div v-if="showNewGroupBox" class="createGroupForm">
         <form @submit.prevent="groupListComponent.createGroup">
             <p>Title</p>

@@ -4,7 +4,7 @@
 
 
 <template>
-    <router-link to="/logout">Log out</router-link>
+    <router-link to="/logout"><i class="material-icons">logout</i></router-link>
 </template>
   
 <style scoped>

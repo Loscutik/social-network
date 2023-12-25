@@ -1,8 +1,6 @@
 <script setup>
   import { onMounted, ref } from 'vue';
-  import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
   import ws from "../js_modules/ws";
-  import { postsComponent, chatComponent } from '../js_modules/reactiveElements';
 import Post from '../components/posts/PostBox.vue';
 import NewPostBox from '../components/posts/NewPostBox.vue';
 import Navbar from "../components/navbars/Navbar.vue";
@@ -11,13 +9,14 @@ import Navbar from "../components/navbars/Navbar.vue";
 import Chatlist from "../components/chat/Chatlist.vue";
 import LeftInfoBar from '../components/navbars/LeftMainPageInfoBar.vue';
 import { useRoute } from 'vue-router';
+import { postsComponent } from '../js_modules/reactive_elements/postComponent';
 
 const route = useRoute().params.id // the current id of the route
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts
     postsComponent.value.getMainPosts(offset.value)
   }
-  const newPostText="New Post"
+  const newPostText="Add new post"
 
   ws.connection.addEventListener("open", (event) => {
       getNewPosts()
@@ -36,7 +35,7 @@ const route = useRoute().params.id // the current id of the route
 <template>
   <Navbar></Navbar>
   <div class="main">
-    <div class="page-content bg-blue-200 flex flex-row">
+    <div class="page-content bg-[#faf7f2] flex flex-row">
 
       <LeftInfoBar class="w-1/6"></LeftInfoBar>
 
