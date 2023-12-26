@@ -61,7 +61,7 @@ func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnect
 			fmt.Sprintf("user (id '%s') to group (id '%s')", userGroup.UserID, userGroup.GroupID), err)
 	}
 
-	return models.UserBase{ID: userGroup.UserID, UserName: userGroup.UserName}, nil // TODO: perhaps return group members instead
+	return userGroup, nil // TODO: perhaps return group members instead
 }
 
 func ReplyGroupMembers(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
