@@ -10,22 +10,24 @@ import (
 type Client struct {
 	UserID   string
 	UserName string
+	Room     *Room
 
 	// The websocket connection.
 	Conn *websocket.Conn
 	// Buffered channel of received messages.
 	ReceivedMessages chan []byte
+	//TODO chan for hub errors
 
-	ClientRegistered chan struct{}
-	// OnlineUsers      chan  MapID
+	Registered chan struct{}
 
-	OpenedChatWith struct {
-		ChatID     string
-		ChatName   string
-		UserClient *Client
-	}
+	// OpenedChatWith struct { // TODO get rid off this
+	// 	ChatID     string
+	// 	ChatName   string
+	// 	UserClient *Client
+	// }
 }
 
+// TODO use this in the correct place
 func NewClient(hub *Hub, userID, userName string, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{}) *Client {
 	client := &Client{
 		UserID:   userID,
@@ -41,14 +43,14 @@ func NewClient(hub *Hub, userID, userName string, conn *websocket.Conn, received
 	}
 
 	if clientRegistered == nil {
-		client.ClientRegistered = make(chan struct{})
+		client.Registered = make(chan struct{})
 	} else {
-		client.ClientRegistered = clientRegistered
+		client.Registered = clientRegistered
 	}
 
-	hub.RegisterToHub(client)
+	hub.RegisterClientToHub(client)
 	// Wait for client registration to complete
-	<-client.ClientRegistered
+	<-client.Registered
 	return client
 }
 
@@ -57,5 +59,5 @@ func (c *Client) WriteMessage(message []byte) {
 }
 
 func (c *Client) String() string {
-	return fmt.Sprintf("addr: %p || User: '%s' (ID:'%s') || connection: %p || channels: clientRegistered %p  |  ReceivedMessages %p", c, c.UserID, c.UserName, c.Conn, c.ClientRegistered, c.ReceivedMessages)
+	return fmt.Sprintf("addr: %p || User: '%s' (ID:'%s') || connection: %p || channels: clientRegistered %p  |  ReceivedMessages %p", c, c.UserID, c.UserName, c.Conn, c.Registered, c.ReceivedMessages)
 }

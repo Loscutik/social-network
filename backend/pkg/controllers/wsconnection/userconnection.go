@@ -30,7 +30,9 @@ func (uc *UsersConnection) CheckLoggedStatus(app *application.Application, reque
 
 	return nil
 }
-
+/*
+sends to uc.Client a successful reply to the requestMessage with the data as payload 
+*/
 func (uc *UsersConnection) SendReply(app *application.Application, requestMessage webmodel.WSMessage, data any) error {
 	message, err := requestMessage.CreateReplyToRequestMessage("success", data)
 	if err != nil {

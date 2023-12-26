@@ -106,14 +106,14 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		sess, ok := r.Context().Value(CTX_USER).(*session.Session)
 		if !ok {
 			app.ErrLog.Println("error getting session from request context")
-			w.Header().Add("Access-Control-Allow-Origin", "*")
+			//w.Header().Add("Access-Control-Allow-Origin", "*")
 			errorhandle.Forbidden(app, w, r)
 			return
 		}
 
 		if !sess.IsLoggedin() {
 			app.ErrLog.Println("unauthorized session in request context")
-			w.Header().Add("Access-Control-Allow-Origin", "*")
+			//w.Header().Add("Access-Control-Allow-Origin", "*") //TODO check it (the row is in middlware)
 			errorhandle.Forbidden(app, w, r)
 			return
 		}
@@ -172,5 +172,23 @@ func logErrorAndCloseConn(app *application.Application, conn *websocket.Conn, er
 	err = conn.Close()
 	if err != nil {
 		app.ErrLog.Printf("error closing connection: %v", err)
+	}
+}
+
+func CreateChat(app *application.Application) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// create chat and join current user to it
+		// send message to correspondent online user(s) "chatStaretd {chatID (G<groupID>||P<chatID>), currentUserID}"
+		// go readPump
+		// go WritePump
+	}
+}
+
+func JoinChat(app *application.Application) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// create client and register it to the hub
+		// send message to the room {"userJoinChat" userID}
+		// go readPump
+		// go WritePump
 	}
 }

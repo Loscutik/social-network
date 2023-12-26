@@ -187,9 +187,9 @@ func writeMessage(app *application.Application, w io.WriteCloser, message []byte
 }
 
 func DeleteClientAndSendUserOffline(app *application.Application, uc *UsersConnection, client *chat.Client) error {
-	app.Hub.UnRegisterFromHub(client)
+	app.Hub.UnRegisterClientFromHub(client)
 	if client.UserID != "" {
-		return SendOfflineUserToUsers(app, uc, client.UserID, client.UserName)
+		return SendOfflineUserToUsers(app, uc, client.UserID, client.UserName) //TODO make it use broadcasting
 	}
 	return nil
 }
