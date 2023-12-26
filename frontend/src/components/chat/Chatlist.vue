@@ -30,7 +30,7 @@ export default {
 </script>
 
 <template>
-  <div class="bg-gray-100 border-gray-200 fixed right-0 mt-16">
+  <div class="bg-gray-100 border-gray-200 fixed right-0 mt-16 w-60">
         <!-- Friends List -->
         <div class="bg-[#ffffff]">
         <!-- Header -->
@@ -38,7 +38,7 @@ export default {
               <p class="font-medium">Friends</p>
           </div>
           <ul class="p-3 overflow-y-auto h-screen">
-            <li v-for="(friend, index) in friends" :key="index" class="mb-2 flex items-center hover:bg-gray-300 transition duration-300 cursor-pointer">
+            <li v-for="(friend, index) in friends" :key="index" class="mb-2 flex items-center chatlist cursor-pointer">
               <img :src="friend.avatar" :alt="friend.name" class="mr-2 h-8 w-8 rounded-full"/>
               <p class="text-sm font-medium">{{ friend.name }}</p>
             </li>

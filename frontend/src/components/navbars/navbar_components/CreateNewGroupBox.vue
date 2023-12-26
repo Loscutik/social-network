@@ -10,7 +10,7 @@ import { groupListComponent } from '../../../js_modules/reactive_elements/groups
 </script>
 
 <template>
-    <button class="mr-4" @click="openNewGroupBox"><i class="material-icons">group_add</i></button>
+    <button class="mr-4" title="Add new group" @click="openNewGroupBox"><i class="material-icons">group_add</i></button>
     <div v-if="showNewGroupBox" class="createGroupForm">
         <form @submit.prevent="groupListComponent.createGroup">
             <p>Title</p>
