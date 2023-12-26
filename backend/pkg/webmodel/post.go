@@ -36,7 +36,23 @@ func (p *PostsInGroupPortion) Validate() string {
 	if IsEmpty(p.GroupID) {
 		return "GroupID missing"
 	}
-	if p.Offset <0{
+	if p.Offset < 0 {
+		return "negative offset"
+	}
+
+	return ""
+}
+
+type UserPosts struct {
+	UserID string `json:"userID"`
+	Offset int    `json:"offset"`
+}
+
+func (p *UserPosts) Validate() string {
+	if IsEmpty(p.UserID) {
+		return "GroupID missing"
+	}
+	if p.Offset < 0 {
 		return "negative offset"
 	}
 
