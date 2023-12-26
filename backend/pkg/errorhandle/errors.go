@@ -1,7 +1,6 @@
 package errorhandle
 
 import (
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"runtime/debug"
@@ -50,15 +49,9 @@ func Forbidden(app *application.Application, w http.ResponseWriter, r *http.Requ
 func WebSocketError(app *application.Application, client *chat.Client, errmessage string, err error) {
 	app.ErrLog.Output(2, fmt.Sprintf("websocket:: ERROR: %s: %v\nDebug Stack:  %s", errmessage, err, debug.Stack()))
 
-	message, err := webmodel.CreateMessage(webmodel.ERROR, "serverError", errmessage)
+	wsMessage, err := webmodel.CreateJSONMessage(webmodel.ERROR, "serverError", errmessage)
 	if err != nil {
-		app.ErrLog.Output(2, fmt.Sprintf("websocket:: can't serialize error message to JSON: %v\nDebug Stack:  %s", err, debug.Stack()))
-		return
-	}
-
-	wsMessage, err := json.Marshal(message)
-	if err != nil {
-		errText := fmt.Sprintf("websocket:: can't serialize the message to JSON: %#v : %v", message, err)
+		errText := fmt.Sprintf("websocket:: can't create serverError WSmessage: %v", err)
 		client.WriteMessage([]byte(errText))
 		app.ErrLog.Output(2, fmt.Sprintf("%s\nDebug Stack:  %s", errText, debug.Stack()))
 		return
@@ -70,15 +63,9 @@ func WebSocketError(app *application.Application, client *chat.Client, errmessag
 func WebSocketBadRequest(app *application.Application, client *chat.Client, messageRequest webmodel.WSMessage, messageText string) {
 	app.InfoLog.Printf("websocket:: send reply '%s' to: '%s'\n", messageText, messageRequest.Type)
 
-	message, err := messageRequest.CreateReplyToRequestMessage("error", messageText)
+	wsMessage, err := messageRequest.CreateReplyToRequestMessage("error", messageText)
 	if err != nil {
-		app.ErrLog.Output(2, fmt.Sprintf("websocket:: can't serialize error message to JSON: %v\nDebug Stack:  %s", err, debug.Stack()))
-		return
-	}
-
-	wsMessage, err := json.Marshal(message)
-	if err != nil {
-		errText := fmt.Sprintf("websocket:: can't serialize the message to JSON: %#v : %v", message, err)
+		errText := fmt.Sprintf("websocket:: can't create BadRequest WSmessage to '%s': %v", messageRequest.Type, err)
 		client.WriteMessage([]byte(errText))
 		app.ErrLog.Output(2, fmt.Sprintf("%s\nDebug Stack:  %s", errText, debug.Stack()))
 		return

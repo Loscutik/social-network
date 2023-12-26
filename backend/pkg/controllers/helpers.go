@@ -6,12 +6,9 @@ import (
 	"strings"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
-	"github.com/gorilla/websocket"
 )
 
 // All functions of this package send an error message to the websocket connection given in 'currConnection' parameter,
@@ -62,34 +59,11 @@ func createPostsPreview(posts []*models.Post) {
 	}
 }
 
-func renewClientForUser(app *application.Application, uc *wsconnection.UsersConnection, session *session.Session) error {
-	oldClient := uc.Client
-	err := createNewClientAndSendUserOnline(app, uc, uc.Client.Conn, uc.Client.ReceivedMessages, uc.Client.ClientRegistered)
-	if err != nil {
-		return err
-	}
-	app.InfoLog.Printf("registered new client: %s", uc.Client)
 
-	err = wsconnection.DeleteClientAndSendUserOffline(app, uc, oldClient) // TODO this func shouldn't be in wsconnection, but wsconnection uses it. consider this logic after creating broadcast in the hub after
-	if err != nil {
-		return err
-	}
-	app.InfoLog.Printf("send client %s to unregister", oldClient)
-	return nil
-}
-
-func createNewClientAndSendUserOnline(app *application.Application, uc *wsconnection.UsersConnection, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{}) error {
-	uc.Client = chat.NewClient(app.Hub, uc.Session.User.ID, uc.Session.User.UserName, conn, receivedMessages, clientRegistered)
-	if uc.Session.IsLoggedin() {
-		return SendOnlineUsers(app, uc)
-	}
-	return nil
-}
-
-func handleErrAddToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, description string, err error) error {
+func handleErrAddToDB(app *application.Application,uc *wsconnection.UsersConnection, requestMessage webmodel.WSMessage, description string, err error) error {
 	errmessage := fmt.Sprintf("save %s in DB failed", description)
 	if strings.Contains(err.Error(), "constraint") {
-		return currConnection.BadRequestHelper(app, message, fmt.Sprintf("%s: %v", errmessage, err))
+		return uc.BadRequestHelper(app, requestMessage, fmt.Sprintf("%s: %v", errmessage, err))
 	}
-	return currConnection.ErrHelper(app, errmessage, err)
+	return uc.ErrHelper(app, errmessage, err)
 }

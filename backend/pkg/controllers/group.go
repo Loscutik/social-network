@@ -6,6 +6,7 @@ import (
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
@@ -21,12 +22,26 @@ func ReplyCreateGroup(app *application.Application, currConnection *wsconnection
 		return nil, currConnection.BadRequestHelper(app, message, errmessage)
 	}
 
+	groupData.DateCreate = time.Now() //TODO get date from FrontEnd
 	id, err := saveGroupToDB(app, currConnection, message, groupData)
 	if err != nil {
 		return nil, err
 	}
 
-	return id, nil // TODO: perhaps return group struct instead
+	group := models.Group{
+		ID: id,
+		Name: groupData.Title,
+		Description: groupData.Description,
+		CreatorID: currConnection.Session.User.ID ,
+		DateCreate: groupData.DateCreate,
+		Members: []models.UserBase{
+			*currConnection.Session.User,
+		},
+		Posts: nil,
+
+	}
+
+	return group, nil // TODO: perhaps return group struct instead
 }
 
 func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
@@ -46,7 +61,7 @@ func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnect
 			fmt.Sprintf("user (id '%s') to group (id '%s')", userGroup.UserID, userGroup.GroupID), err)
 	}
 
-	return "success", nil // TODO: perhaps return group members instead
+	return userGroup, nil // TODO: perhaps return group members instead
 }
 
 func ReplyGroupMembers(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
@@ -85,9 +100,8 @@ func ReplyUserGroups(app *application.Application, currConnection *wsconnection.
 
 /* saves new group in DB and returns its ID */
 func saveGroupToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, groupData webmodel.Group) (string, error) {
-	// dateCreate := groupData.DateCreate //TODO get date from FrontEnd
 	var err error
-	id, err := app.DBModel.CreateGroup(groupData.Title, groupData.Description, currConnection.Session.User.ID, time.Now())
+	id, err := app.DBModel.CreateGroup(groupData.Title, groupData.Description, currConnection.Session.User.ID, groupData.DateCreate)
 	if err != nil {
 		return "", handleErrAddToDB(app, currConnection, message,
 			fmt.Sprintf("a new group '%s' created by userID '%s'", groupData.Title, currConnection.Session.User.ID), err)

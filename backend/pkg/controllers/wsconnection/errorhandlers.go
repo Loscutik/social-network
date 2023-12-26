@@ -18,10 +18,6 @@ func (uc *UsersConnection) ErrCreateMessage(app *application.Application, err er
 	return uc.ErrHelper(app, "creating message to websocket failed", err)
 }
 
-func (uc *UsersConnection) ErrMarshalJSON(app *application.Application, err error) error {
-	return uc.ErrHelper(app, "Marshaling to JSON failed", err)
-}
-
 func (uc *UsersConnection) BadRequestHelper(app *application.Application, requestMessage webmodel.WSMessage, errMessage string) error {
 	errorhandle.WebSocketBadRequest(app, uc.Client, requestMessage, errMessage)
 	return errors.Join(webmodel.ErrWarning, errors.New(errMessage))

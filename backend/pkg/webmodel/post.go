@@ -50,7 +50,7 @@ type UserPosts struct {
 
 func (p *UserPosts) Validate() string {
 	if IsEmpty(p.UserID) {
-		return "GroupID missing"
+		return "UserID missing"
 	}
 	if p.Offset < 0 {
 		return "negative offset"

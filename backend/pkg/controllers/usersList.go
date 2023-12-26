@@ -7,46 +7,8 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
-
-/*
-sends list of online users
-*/
-func sendOnlineUsersToCurrentUser(app *application.Application, currConnection *wsconnection.UsersConnection, onlineUsers chat.MapID) error {
-	users, err := app.DBModel.GetFilteredUsersOrderedByMessagesToGivenUser(onlineUsers, currConnection.Session.User.ID)
-	if err != nil {
-		return currConnection.ErrHelper(app, "get the users from DB failed", err)
-	}
-
-	return currConnection.SendSuccessMessage(app, webmodel.OnlineUsers, users)
-}
-
-/*
-sends current user to the given client's user
-with the date of the last message sent from the current user to the client's user
-*/
-func sendNewOnlineUserToClient(app *application.Application, currConnection *wsconnection.UsersConnection, recipient *chat.Client) error {
-	user := webmodel.UserOnline{ID: currConnection.Session.User.ID, UserName: currConnection.Session.User.UserName}
-
-	date, err := app.DBModel.GetLastMessageDateFromUserToRecipient(currConnection.Session.User.ID, recipient.UserID)
-	if err != nil && !errors.Is(err, models.ErrNoRecords) {
-		return currConnection.ErrHelper(app, fmt.Sprintf("failed get from DB the date of the last message from '%s' to '%s'", currConnection.Session.User.UserName, recipient.UserName), err)
-	}
-	if err == nil {
-		user.LastMessageDate = date
-	} else { // if errors.Is(err, models.ErrNoRecords)
-		user.LastMessageDate = ""
-	}
-
-	err = currConnection.SendMessageToOtherClient(app, recipient, webmodel.NewOnlineUser, user)
-	if err != nil {
-		return err
-	}
-
-	return nil
-}
 
 /*
 sends the list of online users to the current user
@@ -60,20 +22,50 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 		return currConnection.ErrHelper(app, fmt.Sprintf("send list of online users to the user %s faild", currConnection.Session.User), err)
 	}
 
-	// send the new online user to the other users
-	var errs error
+	// send the new online user to the them followers/ings
 
-	for userID, client := range onlineUsers {
-		if userID != currConnection.Session.User.ID {
-			err = sendNewOnlineUserToClient(app, currConnection, client)
-			if err != nil {
-				errs = errors.Join(errs, currConnection.ErrHelper(app, fmt.Sprintf("send new online user to the client %s faild\n", client), err))
-			}
-		}
+	err = sendNewOnlineUserToClients(app, currConnection)
+	if err != nil {
+		return errors.Join(webmodel.ErrWarning, err)
 	}
-	if errs != nil {
-		return errors.Join(webmodel.ErrWarning, errs)
+
+	return nil
+}
+
+/*
+sends list of online users
+*/
+func sendOnlineUsersToCurrentUser(app *application.Application, currConnection *wsconnection.UsersConnection, onlineUsers chat.MapID) error {
+	users, err := app.DBModel.GetFilteredUsersOrderedByMessagesToGivenUser(onlineUsers, currConnection.Session.User.ID) // TODO: change it to followers/ingest
+	if err != nil {
+		return currConnection.ErrHelper(app, "get the users from DB failed", err)
 	}
+
+	return currConnection.SendSuccessMessage(app, webmodel.OnlineUsers, users)
+}
+
+/*
+sends current user to the given client's user
+with the date of the last message sent from the current user to the client's user
+*/
+func sendNewOnlineUserToClients(app *application.Application, currConnection *wsconnection.UsersConnection) error {
+	user := webmodel.UserOnline{ID: currConnection.Session.User.ID, UserName: currConnection.Session.User.UserName}
+
+	wsMessage, err := webmodel.CreateJSONMessage(webmodel.NewOnlineUser, "success", user)
+	if err != nil {
+		return currConnection.ErrCreateMessage(app, err)
+	}
+
+	users, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
+	if err != nil {
+		return currConnection.ErrHelper(app, "getFollows from DB failed", err)
+	}
+	usersID := make([]string, len(users))
+	for i, u := range users {
+		usersID[i] = u.ID
+	}
+
+	app.Hub.SendMessageToUsers(wsMessage, usersID)
 
 	return nil
 }

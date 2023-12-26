@@ -63,6 +63,21 @@ func (dbm *DBModel) GetFollowing(userID string) ([]models.UserBase, error) {
 	return users, nil
 }
 
+func (dbm *DBModel) GetFollows(userID string) ([]models.UserBase, error) {
+	users, err:= dbm.GetFollowers(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	followings, err:= dbm.GetFollowing(userID)
+	if err != nil {
+		return nil, err
+	}
+
+	users = append(users, followings...)
+	return users, nil
+}
+
 func (dbm *DBModel) AddFollowing(followerID, followingID string) error {
 	q := `INSERT INTO followers (followerID, followingID) VALUES (?,?)`
 	_, err := dbm.DB.Exec(q, followerID, followingID)

@@ -1,14 +1,36 @@
 package wsconnection
 
 import (
-	"encoding/json"
-
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
+
+type Replier interface {
+	SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error
+}
+
+type (
+	FuncReplyCreator func(*application.Application, *UsersConnection, webmodel.WSMessage) (any, error)
+	FuncReplier      func(*application.Application, *UsersConnection, webmodel.WSMessage) error
+)
+
+var Repliers map[string]Replier
+
+func (fRC FuncReplyCreator) SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error {
+	replyData, err := fRC(app, currConnection, wsMessage)
+	if err != nil {
+		return err
+	}
+
+	return currConnection.SendReply(app, wsMessage, replyData)
+}
+
+func (fR FuncReplier) SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error {
+	return fR(app, currConnection, wsMessage)
+}
 
 type UsersConnection struct {
 	Session *session.Session
@@ -31,15 +53,13 @@ func (uc *UsersConnection) CheckLoggedStatus(app *application.Application, reque
 	return nil
 }
 
+/*
+sends to uc.Client a successful reply to the requestMessage with the data as payload
+*/
 func (uc *UsersConnection) SendReply(app *application.Application, requestMessage webmodel.WSMessage, data any) error {
-	message, err := requestMessage.CreateReplyToRequestMessage("success", data)
+	wsMessage, err := requestMessage.CreateReplyToRequestMessage("success", data)
 	if err != nil {
 		return uc.ErrCreateMessage(app, err)
-	}
-
-	wsMessage, err := json.Marshal(message)
-	if err != nil {
-		return uc.ErrMarshalJSON(app, err)
 	}
 
 	uc.Client.WriteMessage(wsMessage)
@@ -48,14 +68,9 @@ func (uc *UsersConnection) SendReply(app *application.Application, requestMessag
 }
 
 func (uc *UsersConnection) SendSuccessMessage(app *application.Application, messageType string, data any) error {
-	message, err := webmodel.CreateMessage(messageType, "success", data)
+	wsMessage, err := webmodel.CreateJSONMessage(messageType, "success", data)
 	if err != nil {
 		return uc.ErrCreateMessage(app, err)
-	}
-
-	wsMessage, err := json.Marshal(message)
-	if err != nil {
-		return uc.ErrMarshalJSON(app, err)
 	}
 
 	uc.Client.WriteMessage(wsMessage)
@@ -63,14 +78,9 @@ func (uc *UsersConnection) SendSuccessMessage(app *application.Application, mess
 }
 
 func (uc *UsersConnection) SendMessageToOtherClient(app *application.Application, recipient *chat.Client, messageType string, data any) error {
-	message, err := webmodel.CreateMessage(messageType, "success", data)
+	wsMessage, err := webmodel.CreateJSONMessage(messageType, "success", data)
 	if err != nil {
 		return uc.ErrCreateMessage(app, err)
-	}
-
-	wsMessage, err := json.Marshal(message)
-	if err != nil {
-		return uc.ErrMarshalJSON(app, err)
 	}
 
 	recipient.WriteMessage(wsMessage)
