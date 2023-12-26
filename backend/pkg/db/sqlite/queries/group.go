@@ -133,6 +133,7 @@ func (dbm *DBModel) GetListOfUserGroups(userID string) ([]models.Group, error) {
 	return groups, nil
 }
 
+
 func (dbm *DBModel) GetPrivateGroup(usrID1, usrID2 string) (string, string, error) {
 	groupID := ""
 	var groupName string

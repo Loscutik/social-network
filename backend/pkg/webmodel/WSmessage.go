@@ -73,14 +73,27 @@ func (m *WSMessage) IsAuthentification() bool {
 	return strings.HasPrefix(m.Type, "login") || strings.HasPrefix(m.Type, "logout") || strings.HasPrefix(m.Type, "register")
 }
 
-func (m *WSMessage) CreateReplyToRequestMessage(result string, data any) (WSMessage, error) {
-	return CreateMessage(m.Type, result, data)
+func (m *WSMessage) CreateReplyToRequestMessage(result string, data any) (json.RawMessage, error) {
+	return CreateJSONMessage(m.Type, result, data)
 }
 
-func CreateMessage(messageType string, result string, data any) (WSMessage, error) {
+func CreateJSONMessage(messageType string, result string, data any) (json.RawMessage, error) {
+	wsMessage, err :=createWSMessage(messageType , result , data )
+	if err != nil {
+		return nil, fmt.Errorf("CreateJSONMessage failed: %v", err)
+	}
+	
+	jsonMessage, err := json.Marshal(wsMessage)
+	if err != nil {
+		return nil, fmt.Errorf("CreateJSONMessage failed: %v", err)
+	}
+	return jsonMessage, nil
+}
+
+func createWSMessage(messageType string, result string, data any) (WSMessage, error) {
 	payload, err := json.Marshal(Payload{Result: result, Data: data})
 	if err != nil {
-		return WSMessage{}, err
+		return WSMessage{}, fmt.Errorf("createWSMessage failed: %v", err)
 	}
 	message := WSMessage{
 		Type:    messageType,

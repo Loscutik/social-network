@@ -5,55 +5,41 @@ import (
 	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
-func ReplyOpenPrivateChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	recepientID, err := parse.PayloadToString(message.Payload)
-	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Can't open a chat: can't parse userID '%s'", message.Payload), err)
-	}
+// func ReplyOpenPrivateChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+// 	recepientID, err := parse.PayloadToString(message.Payload)
+// 	if err != nil {
+// 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Can't open a chat: can't parse userID '%s'", message.Payload), err)
+// 	}
 
-	if webmodel.IsEmpty(recepientID) {
-		return nil, currConnection.BadRequestHelper(app, message, "recepientID is empty")
-	}
+// 	if webmodel.IsEmpty(recepientID) {
+// 		return nil, currConnection.BadRequestHelper(app, message, "recepientID is empty")
+// 	}
 
-	// check if the user is still online
-	recepientClient, ok := app.Hub.GetUsersClient(recepientID)
-	if !ok {
-		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("user with id %s is offline", recepientID))
-	}
+// 	// check if the user is still online
+// 	recepientClient, ok := app.Hub.GetUsersClient(recepientID)
+// 	if !ok {
+// 		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("user with id %s is offline", recepientID))
+// 	}
 
-	chat, err := getPrivateChat(app, currConnection, recepientClient.UserID, message)
-	if err != nil {
-		return nil, err
-	}
+// 	chat, err := getPrivateChat(app, currConnection, recepientClient.UserID, message)
+// 	if err != nil {
+// 		return nil, err
+// 	}
 
-	setClientOpenedChatWith(currConnection, chat.ID, recepientClient.UserName, recepientClient)
+// 	setClientOpenedChatWith(currConnection, chat.ID, recepientClient.UserName, recepientClient)
 
-	app.InfoLog.Printf("Chat with '%s' is opened.", currConnection.Client.OpenedChatWith.UserClient.UserName)
+// 	app.InfoLog.Printf("Chat with '%s' is opened.", currConnection.Client.OpenedChatWith.UserClient.UserName)
 
-	return createPrivateChatForReply(chat, currConnection.Client.OpenedChatWith.UserClient.UserID, currConnection.Client.OpenedChatWith.UserClient.UserName), nil
-}
+// 	return createPrivateChatForReply(chat, currConnection.Client.OpenedChatWith.UserClient.UserID, currConnection.Client.OpenedChatWith.UserClient.UserName), nil
+// }
 
-func ReplyCloseChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	app.InfoLog.Printf("Chat with '%s' is closed.", currConnection.Client.OpenedChatWith.UserClient.UserName)
-	setClientOpenedChatWith(currConnection, "", "", nil)
-
-	return nil, nil
-}
-
-func setClientOpenedChatWith(currConnection *wsconnection.UsersConnection, chatID, chatName string, recepientClient *chat.Client) {
-	currConnection.Client.OpenedChatWith.ChatID = chatID
-	currConnection.Client.OpenedChatWith.ChatName = chatName
-	currConnection.Client.OpenedChatWith.UserClient = recepientClient
-}
-
-func ReplySendMessageToOpenedChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+func ReplySendMessageToChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	chatMessage, err := parse.PayloadToChatMessage(message.Payload)
 	if err != nil {
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for a chat message: '%s'", message.Payload), err)

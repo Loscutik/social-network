@@ -213,3 +213,12 @@ func (h *Hub) BroadcastMessageInRoom(content json.RawMessage, room *Room) {
 
 	h.broadcast <- message
 }
+
+func (h *Hub) SendMessageToUsers(content json.RawMessage, usersID []string) {
+	message := &messageToListOfUsers{
+		content: content,
+		usersID:    usersID,
+	}
+
+	h.sendToListOfUsers <- message
+}

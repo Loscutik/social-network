@@ -15,29 +15,7 @@ import (
 	"github.com/gorilla/websocket"
 )
 
-type Replier interface {
-	SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error
-}
 
-type (
-	FuncReplyCreator func(*application.Application, *UsersConnection, webmodel.WSMessage) (any, error)
-	FuncReplier      func(*application.Application, *UsersConnection, webmodel.WSMessage) error
-)
-
-var Repliers map[string]Replier
-
-func (fRC FuncReplyCreator) SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error {
-	replyData, err := fRC(app, currConnection, wsMessage)
-	if err != nil {
-		return err
-	}
-
-	return currConnection.SendReply(app, wsMessage, replyData)
-}
-
-func (fR FuncReplier) SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error {
-	return fR(app, currConnection, wsMessage)
-}
 
 const (
 	// Time allowed to write a message to the peer.
@@ -209,7 +187,7 @@ func SendOfflineUserToUsers(app *application.Application, currConnection *UsersC
 	for _, client := range onlineUsers {
 		err := currConnection.SendMessageToOtherClient(app, client, webmodel.OfflineUser, userOff)
 		if err != nil {
-			errs = errors.Join(errs, currConnection.ErrMarshalJSON(app, err))
+			errs = errors.Join(errs, currConnection.ErrHelper(app,"SendOfflineUserToUsers failed", err))
 		}
 	}
 	if errs != nil {
