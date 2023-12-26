@@ -24,9 +24,9 @@ func CreateAPIwsrouters() {
 		webmodel.DeletePost:          sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyDeletePost)),
 		webmodel.NewComment:          sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyNewComment)),
 
-		webmodel.OpenChat:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyOpenPrivateChat)),
+		//webmodel.OpenChat:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyOpenPrivateChat)),
 		webmodel.SendMessageToOpendChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToChat)),
-		webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
+		//webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
 		webmodel.ChatPortion:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
 
 		webmodel.CreateGroup:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),

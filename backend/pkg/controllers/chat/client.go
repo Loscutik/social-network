@@ -20,18 +20,14 @@ type Client struct {
 
 	Registered chan struct{}
 
-	// OpenedChatWith struct { // TODO get rid off this
-	// 	ChatID     string
-	// 	ChatName   string
-	// 	UserClient *Client
-	// }
 }
 
 // TODO use this in the correct place
-func NewClient(hub *Hub, userID, userName string, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{}) *Client {
+func NewClient(hub *Hub, userID, userName string, room *Room, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{}) *Client {
 	client := &Client{
 		UserID:   userID,
 		UserName: userName,
+		Room: room,
 		Conn:     conn,
 		// OnlineUsers:      make(chan  MapID),
 	}

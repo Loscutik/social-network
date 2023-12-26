@@ -2,8 +2,6 @@ package webmodel
 
 import (
 	"time"
-
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
 type ChatMessage struct {
@@ -24,12 +22,4 @@ func (m *ChatMessage) Validate() string {
 	}
 
 	return ""
-}
-
-type PrivatChat struct {
-	ID                string                `json:"id"`
-	Name              string                `json:"name"`
-	RecipientUserID   string                `json:"recipientUserID"`
-	RecipientUserName string                `json:"recipientUserName"`
-	Messages          []*models.ChatMessage `json:"message"` // used *models.ChatMessage to avoid copying arrays of messages
 }

@@ -13,7 +13,7 @@ const (
 type Hub struct {
 	// Registered rooms.
 	rooms   *SafeRoomsMap
-	uniRoom *Room
+	UniRoom *Room
 
 	// Inbound messages from a client.
 	broadcast chan *message
@@ -45,7 +45,7 @@ func NewHub() *Hub {
 	}
 	uniRoom := createRoom(hub, UNIVERSAL_ROOM, "universal")
 	hub.rooms.Set("universal", uniRoom)
-	hub.uniRoom = uniRoom
+	hub.UniRoom = uniRoom
 
 	return hub
 }
@@ -120,14 +120,14 @@ func (h *Hub) Run() {
 		case message := <-h.sendToListOfUsers:
 			// h.rooms.Lock()
 			for _, userID := range message.usersID {
-				if client, ok := h.uniRoom.Clients.Get(userID); ok {
+				if client, ok := h.UniRoom.Clients.Get(userID); ok {
 					select {
 					case client.ReceivedMessages <- message.content:
 					default:
 						// If the client's send buffer is full, then the hub assumes that the client is dead or stuck.
 						// In this case, the hub unregisters the client.
 						close(client.ReceivedMessages)
-						h.uniRoom.DeleteClient(client)
+						h.UniRoom.DeleteClient(client)
 					}
 				}
 			}
@@ -166,10 +166,10 @@ func (h *Hub) UnRegisterClientFromHub(c *Client) {
 }
 
 func (h *Hub) GetOnlineUsers() MapID {
-	usersID := make(MapID, h.uniRoom.Clients.Len())
-	h.uniRoom.Clients.RLock()
-	defer h.uniRoom.Clients.RUnlock()
-	for userID, client := range h.uniRoom.Clients.items {
+	usersID := make(MapID, h.UniRoom.Clients.Len())
+	h.UniRoom.Clients.RLock()
+	defer h.UniRoom.Clients.RUnlock()
+	for userID, client := range h.UniRoom.Clients.items {
 		if userID != "" {
 			usersID[userID] = client
 		}
@@ -181,16 +181,16 @@ func (h *Hub) GetOnlineUsers() MapID {
 func (h *Hub) IsUserOnline(userID string) bool {
 	h.rooms.RLock()
 	defer h.rooms.RUnlock()
-	_, ok := h.uniRoom.Clients.Get(userID)
+	_, ok := h.UniRoom.Clients.Get(userID)
 	return ok
 }
 
 func (h *Hub) GetUsersClient(userID string) (*Client, bool) { // todo get rid of this
 	h.rooms.RLock()
 	defer h.rooms.RUnlock()
-	h.uniRoom.Clients.RLock()
-	defer h.uniRoom.Clients.RUnlock()
-	for clientUserID, client := range h.uniRoom.Clients.items {
+	h.UniRoom.Clients.RLock()
+	defer h.UniRoom.Clients.RUnlock()
+	for clientUserID, client := range h.UniRoom.Clients.items {
 		if clientUserID == userID {
 			return client, true
 		}

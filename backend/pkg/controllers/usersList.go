@@ -57,6 +57,9 @@ func sendNewOnlineUserToClients(app *application.Application, currConnection *ws
 	}
 
 	users, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
+	if err != nil {
+		return currConnection.ErrHelper(app, "getFollows from DB failed", err)
+	}
 	usersID := make([]string, len(users))
 	for i, u := range users {
 		usersID[i] = u.ID

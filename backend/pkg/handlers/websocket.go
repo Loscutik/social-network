@@ -129,7 +129,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 
 		currentConnection := &wsconnection.UsersConnection{
 			Session: sess,
-			Client:  chat.NewClient(app.Hub, sess.User.ID, sess.User.UserName, conn, nil, nil),
+			Client:  chat.NewClient(app.Hub, sess.User.ID, sess.User.UserName, app.Hub.UniRoom, conn, nil, nil),
 		}
 
 		if currentConnection.Session.IsLoggedin() {
@@ -147,15 +147,6 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		if err != nil && !errors.Is(err, webmodel.ErrWarning) {
 			logErrorAndCloseConn(app, conn, "send session failed", err)
 			return
-		}
-
-		//(online changes)
-		if currentConnection.Session.IsLoggedin() {
-			err = controllers.SendOnlineUsers(app, currentConnection)
-			if err != nil && !errors.Is(err, webmodel.ErrWarning) {
-				logErrorAndCloseConn(app, conn, "send online users list failed", err)
-				return
-			}
 		}
 
 		go currentConnection.ReadPump(app, w)

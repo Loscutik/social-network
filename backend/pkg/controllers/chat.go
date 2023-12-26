@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 
@@ -50,32 +51,20 @@ func ReplySendMessageToChat(app *application.Application, currConnection *wsconn
 		return nil, currConnection.BadRequestHelper(app, message, errmessage)
 	}
 
-	// check if the user is still online, if the user is still online but reconnected, get his new client connection
-	if !app.Hub.IsThereClient(currConnection.Client.OpenedChatWith.UserClient) {
-		var ok bool
-		currConnection.Client.OpenedChatWith.UserClient, ok = app.Hub.GetUsersClient(currConnection.Client.OpenedChatWith.UserClient.UserID)
-		if !ok {
-			return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("user with id %s is offline", currConnection.Client.OpenedChatWith.UserClient.UserID))
-		}
-	}
-
-	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.OpenedChatWith.ChatID, currConnection.Session.User.ID, chatMessage.Content, nil, chatMessage.DateCreate)
+	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.Room.ID, currConnection.Session.User.ID, chatMessage.Content, nil, chatMessage.DateCreate)
 	if err != nil {
 		return nil, handleErrAddToDB(app, currConnection, message,
 			fmt.Sprintf("chat message ('%s') from userID '%s'", chatMessage.Content, currConnection.Session.User.ID), err)
 	}
 
-	chatMessage.ID = id
-	err = sendMessageToRecipient(app, currConnection, chatMessage)
+	wsMessage, err := createWsMessage(app, currConnection, chatMessage, id)
 	if err != nil {
-		errDel := app.DBModel.DeletePrivateChatMessage(id)
-		if errDel != nil {
-			app.ErrLog.Printf("DeletePrivateChatMessage failed: %v\n", errDel)
-		}
-		return nil, err
+		return nil, currConnection.ErrCreateMessage(app, err)
 	}
 
-	return "delivered", nil
+	app.Hub.BroadcastMessageInRoom(wsMessage, currConnection.Client.Room)
+
+	return "sent", nil // reply to current user
 }
 
 func ReplyChatPortion(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
@@ -85,19 +74,19 @@ func ReplyChatPortion(app *application.Application, currConnection *wsconnection
 	}
 
 	chat := models.Chat{
-		ID:   currConnection.Client.OpenedChatWith.ChatID,
-		Name: currConnection.Client.OpenedChatWith.ChatName,
-		Type: 0, // TODO so far only for private chat
+		ID:   currConnection.Client.Room.ID,
+		Name: "Private Chat",
+		Type: 0,
 	}
 
-	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(currConnection.Client.OpenedChatWith.ChatID, CHAT_MESSAGES_PORTION, offset)
+	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(currConnection.Client.Room.ID, CHAT_MESSAGES_PORTION, offset)
 	if err != nil {
 		return nil, currConnection.ErrHelper(app, "get the next portion of chat messages from DB failed", err)
 	}
 
-	app.InfoLog.Printf("Send the next portion of messages to chat '%s-%s'.", currConnection.Client.OpenedChatWith.UserClient.UserName, currConnection.Client.UserName)
+	app.InfoLog.Printf("Send the next portion of messages to private chat id: '%s'.", currConnection.Client.Room.ID)
 
-	return createPrivateChatForReply(chat, currConnection.Client.OpenedChatWith.UserClient.UserID, currConnection.Client.OpenedChatWith.UserClient.UserName), nil
+	return chat, nil
 }
 
 /*
@@ -140,20 +129,10 @@ func createChat(app *application.Application, currConnection *wsconnection.Users
 sends a chat message to the user stored in OpenedChatWith
 used in replySendMessageToOpendChat
 */
-func sendMessageToRecipient(app *application.Application, currConnection *wsconnection.UsersConnection, chatMessage webmodel.ChatMessage) error {
-	recipientConnection := &wsconnection.UsersConnection{Client: currConnection.Client.OpenedChatWith.UserClient}
+func createWsMessage(app *application.Application, currConnection *wsconnection.UsersConnection, chatMessage webmodel.ChatMessage, messageID string) (json.RawMessage, error) {
+	chatMessage.ID = messageID
 	chatMessage.UserID = currConnection.Client.UserID
 	chatMessage.UserName = currConnection.Client.UserName
-	return recipientConnection.SendSuccessMessage(app, webmodel.InputChatMessage, chatMessage)
+	return webmodel.CreateJSONMessage(webmodel.InputChatMessage, "success", chatMessage)
 }
 
-func createPrivateChatForReply(chat models.Chat, recipientID, recipientUserName string) webmodel.PrivatChat {
-	privateChat := webmodel.PrivatChat{
-		ID:                chat.ID,
-		Name:              chat.Name,
-		RecipientUserID:   recipientID,
-		RecipientUserName: recipientUserName,
-		Messages:          chat.Messages,
-	}
-	return privateChat
-}

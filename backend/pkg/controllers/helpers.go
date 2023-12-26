@@ -59,10 +59,11 @@ func createPostsPreview(posts []*models.Post) {
 	}
 }
 
-func handleErrAddToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, description string, err error) error {
+
+func handleErrAddToDB(app *application.Application,uc *wsconnection.UsersConnection, requestMessage webmodel.WSMessage, description string, err error) error {
 	errmessage := fmt.Sprintf("save %s in DB failed", description)
 	if strings.Contains(err.Error(), "constraint") {
-		return currConnection.BadRequestHelper(app, message, fmt.Sprintf("%s: %v", errmessage, err))
+		return uc.BadRequestHelper(app, requestMessage, fmt.Sprintf("%s: %v", errmessage, err))
 	}
-	return currConnection.ErrHelper(app, errmessage, err)
+	return uc.ErrHelper(app, errmessage, err)
 }
