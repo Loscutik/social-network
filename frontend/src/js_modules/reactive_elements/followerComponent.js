@@ -5,6 +5,7 @@ import { ref } from "vue";
 export const followersComponent = ref({
   followers: [],
   following: [],
+  followStatus: "Not following",
   getFollowers(userID) {
     ws.request("userFollowers", userID);
   },
@@ -14,8 +15,16 @@ export const followersComponent = ref({
   renderFollowers(payload) {
     this.followers = payload.data; // displays the followers
   },
+  renderFollowing(payload) {
+    this.following = payload.data; // displays the followers
+  },
   followUser(userID) {
     console.log(userID);
     //ws.request("followUser", userID)
   },
+  isFollowingUser(userID) {
+    console.log(userID);
+    //ws.request("isFollowingUser", userID)
+  },
+  renderFollowStatus(payload) {},
 });

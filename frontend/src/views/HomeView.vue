@@ -16,13 +16,15 @@ const route = useRoute().params.id // the current id of the route
   function getNewPosts() { // have this activate when at the bottom of posts
     postsComponent.value.getMainPosts(offset.value)
   }
-  ws.connection.addEventListener("open", (event) => {
-      getNewPosts()
-    });
+  
     
-  onMounted(hook  => {
+  onMounted(()  => {
     if (ws.connection.readyState == 1) {
       getNewPosts()
+    } else {
+      ws.connection.addEventListener("open", (event) => {
+        getNewPosts()
+      });
     }
   })
   // add check if websocket is loaded

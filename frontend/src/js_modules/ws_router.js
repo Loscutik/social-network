@@ -1,4 +1,5 @@
 import { commentsComponent } from "./reactive_elements/commentsComponent"
+import { followersComponent } from "./reactive_elements/followerComponent";
 import { groupListComponent, groupMembersComponent } from "./reactive_elements/groupsComponent"
 import { postsComponent } from "./reactive_elements/postComponent"
 import { currentUser } from "./reactive_elements/userComponent"
@@ -34,17 +35,20 @@ export const wsResponseRouter = {
   userGroups(payload) {
     groupListComponent.value.renderGroups(payload);
   },
+  newComment(payload) {
+    commentsComponent.value.renderNewComment(payload);
+  },
   //followers
-
+  userFollowers(payload) {
+    followersComponent.value.renderFollowers(payload);
+  },
   // WIP
-  userFollowers(payload) {},
+
   userFollowing(payload) {},
   createGroup(payload) {
     groupListComponent.value.renderGroups(payload);
   },
-  newComment(payload) {
-    commentsComponent.value.renderNewComment(payload);
-  },
+
   // TODO
 
   chatPortion(payload) {

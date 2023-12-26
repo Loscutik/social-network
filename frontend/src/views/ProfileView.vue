@@ -10,23 +10,26 @@ import { currentUser } from '../js_modules/reactive_elements/userComponent';
 import Chatlist from '../components/chat/Chatlist.vue';
 import PostList from '../components/posts/PostList.vue';
 
+  function getNewPosts() { // have this activate when at the bottom of posts
+      postsComponent.value.getUserPosts(route, offset.value)
+    }
   const route = useRoute().params.id
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
-  function getNewPosts() { // have this activate when at the bottom of posts
-    //TODO: get posts only by current user
-    postsComponent.value.getUserPosts(route, offset.value)
+  function loadPage() {
+    followersComponent.value.getFollowers(route)
+    getNewPosts()
   }
-  ws.connection.addEventListener("open", (event) => {
-      getNewPosts()
-    });
+  
   onMounted(()  => {
     if (ws.connection.readyState == 1) {
-      getNewPosts()
+      loadPage()
+    } else {
+      ws.connection.addEventListener("open", (event) => {
+        loadPage()
+      });
     }
   })
-  function followUser() {
-    followersComponent.value.followUser(route)
-  }
+  
 </script>
 
 <template>
@@ -39,9 +42,9 @@ import PostList from '../components/posts/PostList.vue';
 
       <div id="pageInfo" class="content-center flex flex-col">
         
-        <button :key="route" v-if="currentUser.userInfo.id != route" @click="followUser">Follow User</button>
+        
         <PostList></PostList>
-    </div>
+      </div>
       <Chatlist class="col-span-2"></Chatlist>
       <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>
         <Chat v-if="chatComponent.isChatOpen"/> -->

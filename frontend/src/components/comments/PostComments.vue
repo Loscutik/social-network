@@ -1,13 +1,13 @@
 <script setup>
-import { onMounted, ref } from 'vue';
-import { commentsComponent } from '../../js_modules/reactive_elements/commentsComponent';
-const props = defineProps({
-    postID: String
-})
-let commentsVisible= ref(false) // this needs to be inside this components because we don't want a single source of truth for it
-onMounted(() => {
-    commentsComponent.value.getAllComments(props.postID)
-})
+    import { onMounted, ref } from 'vue';
+    import { commentsComponent } from '../../js_modules/reactive_elements/commentsComponent';
+    const props = defineProps({
+        postID: String
+    })
+    let commentsVisible= ref(false) // this needs to be inside this components because we don't want a single source of truth for it
+    onMounted(() => {
+        commentsComponent.value.getAllComments(props.postID)
+    })
 
     const showComments = () => {
         commentsVisible.value = !commentsVisible.value

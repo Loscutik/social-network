@@ -17,13 +17,17 @@ import PostList from '../components/posts/PostList.vue';
   function getNewPosts() { // have this activate when at the bottom of posts
     postsComponent.value.getGroupPosts(groupID, offset.value)
   }
-  ws.connection.addEventListener("open", (event) => {
-      getNewPosts()
-    });
-  onMounted(hook  => {
-    if (ws.connection.readyState == 1) {
+  function loadPageData() {
       getNewPosts()
       groupMembersComponent.value.getMembers(groupID)
+  }
+  onMounted(()  => {
+    if (ws.connection.readyState == 1) {
+      loadPageData()
+    } else {
+      ws.connection.addEventListener("open", (event) => {
+        loadPageData()
+      });
     }
   })
   

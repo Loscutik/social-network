@@ -1,8 +1,7 @@
 <script setup>
-    import { computed, onMounted, ref } from 'vue';
-import { commentsComponent } from '../../js_modules/reactive_elements/commentsComponent';
 import { postsComponent } from '../../js_modules/reactive_elements/postComponent';
 import PostComments from '../comments/PostComments.vue';
+import PostLikes from '../reactions/PostLikes.vue';
     const props = defineProps({
         title: String,
         body: String,
@@ -10,9 +9,6 @@ import PostComments from '../comments/PostComments.vue';
         postID: String,
     })
     
-    onMounted(hook => {
-        // TODO: perhaps load comments once post has loaded?
-    })
 </script>
 
 <template>
@@ -23,6 +19,7 @@ import PostComments from '../comments/PostComments.vue';
                 <h1 class="font-bold m-8 text-3xl font-merriweather">{{ title }}</h1>
                 <p class="m-8">{{ body }}</p>
             </div>
+            <PostLikes></PostLikes>
             <PostComments :post-i-d="postID"></PostComments>
         </div>
 </template>

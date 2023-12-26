@@ -1,16 +1,6 @@
 <script setup>
 import { routerParams } from '../../js_modules/models/routeParamModel';
 import { groupMembersComponent } from '../../js_modules/reactive_elements/groupsComponent';
-const fakeGroupMembers = {
-  data:
-    [
-      { id: "1122334", userName: "aiiii" },
-      { id: "1122yrety", userName: "aooooo" },
-      { id: "112erty", userName: "auuuu" },
-      { id: "112wert", userName: "aeeeee" },
-    ]
-};
-groupMembersComponent.value.renderMembers(fakeGroupMembers)
 </script>
 
 <template>
