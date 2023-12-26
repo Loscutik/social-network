@@ -17,6 +17,7 @@ const (
 
 	PostsPortion        = "postsPortion"
 	PostsPortionInGroup = "postsPortionInGroup"
+	UserPostsPortion    = "userPostsPortion"
 	FullPostAndComments = "fullPostAndComments"
 	NewPost             = "newPost"
 	DeletePost          = "deletePost"
@@ -35,6 +36,7 @@ const (
 	CreateGroup    = "createGroup"
 	AddUserToGroup = "addUserToGroup"
 	GroupMembers   = "groupMembers"
+	UserGroups     = "userGroups"
 
 	UserProfile = "userProfile"
 

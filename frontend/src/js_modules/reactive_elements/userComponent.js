@@ -12,7 +12,9 @@ export const currentUser = ref({
     sessionUuid: "",
     userName: "",
   },
+  loaded: false,
   addCurrentSession(payload) {
     Object.assign(this.userInfo, payload.data.User);
+    this.loaded = true
   },
 });

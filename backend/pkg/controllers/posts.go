@@ -61,3 +61,23 @@ func ReplyPostsInGroup(app *application.Application, currConnection *wsconnectio
 	createPostsPreview(posts)
 	return posts, nil
 }
+
+func ReplyUserPostsPortion(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	postsInGroupPortion, err := parse.PayloadToPostsInGroupPortion(message.Payload)
+	if err != nil {
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+	}
+
+	errmessage := postsInGroupPortion.Validate()
+	if errmessage != "" {
+		return nil, currConnection.BadRequestHelper(app, message, errmessage)
+	}
+
+	posts, err := app.DBModel.GetPostsInGroup(postsInGroupPortion.GroupID, currConnection.Session.User.ID, POSTS_ON_POSTSVIEW, postsInGroupPortion.Offset)
+	if err != nil {
+		return nil, currConnection.ErrHelper(app, "getting posts from DB failed", err)
+	}
+
+	createPostsPreview(posts)
+	return posts, nil
+}

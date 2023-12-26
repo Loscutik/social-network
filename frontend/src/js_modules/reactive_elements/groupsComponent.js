@@ -5,7 +5,7 @@ import { formToObj } from "../helpers";
 
 export const groupListComponent = ref({
   groups: [],
-  getGroups() {
+  getGroups(userID) {
     ws.request("userGroups", userID);
   },
   renderGroups(payload) {

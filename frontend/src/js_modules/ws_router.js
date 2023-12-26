@@ -1,5 +1,5 @@
 import { commentsComponent } from "./reactive_elements/commentsComponent"
-import { groupMembersComponent } from "./reactive_elements/groupsComponent"
+import { groupListComponent, groupMembersComponent } from "./reactive_elements/groupsComponent"
 import { postsComponent } from "./reactive_elements/postComponent"
 import { currentUser } from "./reactive_elements/userComponent"
 
@@ -16,6 +16,9 @@ export const wsResponseRouter = {
   postsPortionInGroup(payload) {
     postsComponent.value.renderPostsPortion(payload);
   },
+  userPostsPortion(payload) {
+    postsComponent.value.renderPostsPortion(payload)
+  },
   deletePost(payload) {
     postsComponent.value.deletePost(payload);
   },
@@ -27,6 +30,9 @@ export const wsResponseRouter = {
   },
   groupMembers(payload) {
     groupMembersComponent.value.renderMembers(payload);
+  },
+  userGroups(payload) {
+    groupListComponent.value.renderGroups(payload)
   },
   //followers
 

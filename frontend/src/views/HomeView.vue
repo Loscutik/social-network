@@ -10,14 +10,12 @@ import Chatlist from "../components/chat/Chatlist.vue";
 import LeftInfoBar from '../components/navbars/LeftMainPageInfoBar.vue';
 import { useRoute } from 'vue-router';
 import { postsComponent } from '../js_modules/reactive_elements/postComponent';
-
+import PostList from '../components/posts/PostList.vue';
 const route = useRoute().params.id // the current id of the route
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts
     postsComponent.value.getMainPosts(offset.value)
   }
-  const newPostText="Add new post"
-
   ws.connection.addEventListener("open", (event) => {
       getNewPosts()
     });
@@ -26,10 +24,9 @@ const route = useRoute().params.id // the current id of the route
     if (ws.connection.readyState == 1) {
       getNewPosts()
     }
-    
   })
   // add check if websocket is loaded
-  
+  const newPostText="Add new post"
 </script>
 
 <template>
@@ -38,9 +35,7 @@ const route = useRoute().params.id // the current id of the route
       <LeftInfoBar class="col-span-2"></LeftInfoBar>
       <div id="postArea" class="col-span-6 content-center items-center">
         <NewPostBox :new-post-text="newPostText"/>
-        <div class="posts items-center text-sm text-gray-900 dark:text-white">
-          <Post v-for="post in postsComponent.posts" :key="post.id" :title="post.theme" :body="post.content.text" :userName="post.content.userName" :postID="post.id" :comments="[]"/>
-        </div>
+        <PostList></PostList>
       </div>
       <Chatlist class="col-span-2"></Chatlist>
   </div>

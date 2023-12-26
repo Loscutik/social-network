@@ -39,7 +39,7 @@ export default {
           </div>
           <ul class="p-3 overflow-y-auto h-screen">
             <li v-for="(friend, index) in friends" :key="index" class="mb-2 flex items-center hover:bg-gray-300 transition duration-300 cursor-pointer">
-              <img :src="friend.avatar" :alt="friend.name" class="mr-2 h-8 w-8 rounded-full" />
+              <img :src="friend.avatar" :alt="friend.name" class="mr-2 h-8 w-8 rounded-full"/>
               <p class="text-sm font-medium">{{ friend.name }}</p>
             </li>
           </ul>
@@ -48,6 +48,9 @@ export default {
 </template>
 
 <style scoped>
+li:last-child {
+    margin-bottom: 7rem;
+}
 ::-webkit-scrollbar {
     width: 10px;
 }
