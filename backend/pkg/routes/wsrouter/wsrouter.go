@@ -18,6 +18,7 @@ func CreateAPIwsrouters() {
 	wsconnection.Repliers = map[string]wsconnection.Replier{
 		webmodel.PostsPortion:        sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPosts)),
 		webmodel.PostsPortionInGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPostsInGroup)),
+		webmodel.UserPostsPortion:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserPostsPortion)), // WIP
 		webmodel.FullPostAndComments: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFullPostAndComments)),
 		webmodel.NewPost:             sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyNewPost)),
 		webmodel.DeletePost:          sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyDeletePost)),
@@ -31,6 +32,7 @@ func CreateAPIwsrouters() {
 		webmodel.CreateGroup:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
 		webmodel.AddUserToGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAddUserToGroup)),
 		webmodel.GroupMembers:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
+		webmodel.UserGroups:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
 
 		webmodel.UserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserProfile)),
 

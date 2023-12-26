@@ -1,6 +1,6 @@
 <script setup>
 import { ref } from 'vue';
-import { currentUser, notificationsComponent } from '../../../js_modules/reactiveElements';
+import { notificationsComponent } from '../../../js_modules/reactive_elements/notificationComponent';
 const showNotifications = ref({
     visible: false,
     show() {
@@ -22,7 +22,7 @@ notificationsComponent.value.renderNotifications(fakeNotifications)
 
 
 <template>
-    <button @click="showNotifications.show">Notifications</button> <!-- TODO: will need to get current user notifications in a reactive object -->
+    <button class="mr-4" @click="showNotifications.show"><i class="material-icons">notifications</i></button> <!-- TODO: will need to get current user notifications in a reactive object -->
     <div v-if="showNotifications.visible" class="notification-list">
         <div v-for="notification in notificationsComponent.notifications">{{ notification }}</div>
     </div>

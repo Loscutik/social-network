@@ -1,0 +1,20 @@
+import ws from "../ws";
+import { ref } from "vue";
+
+
+export const followersComponent = ref({
+  followers: [],
+  getFollowers(userID) {
+    ws.request("userFollowers", userID);
+  },
+  getFollowing(userID) {
+    ws.request("userFollowing", userID);
+  },
+  renderFollowers(payload) {
+    this.followers = payload.data; // displays the followers
+  },
+  followUser(userID) {
+    console.log(userID);
+    //ws.request("followUser", userID)
+  },
+});

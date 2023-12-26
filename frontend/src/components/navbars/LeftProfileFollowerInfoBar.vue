@@ -1,6 +1,6 @@
 <script setup>
 import { routerParams } from '../../js_modules/models/routeParamModel';
-import { followersComponent } from '../../js_modules/reactiveElements';
+import { followersComponent } from '../../js_modules/reactive_elements/followerComponent'
 const fakeFollowers = {
     data: 
         [

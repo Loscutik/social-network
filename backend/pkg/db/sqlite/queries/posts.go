@@ -168,6 +168,13 @@ func (dbm *DBModel) GetPostsInGroup(groupID string, userIDForReaction string, li
 	return dbm.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
 }
 
+func (dbm *DBModel) GetUserPosts(userID string, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
+	condition := ` WHERE p.userID=? `
+	arguments := []any{userID}
+
+	return dbm.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
+}
+
 /*
 addes the condition to a query and run it. Returnes found posts
 */

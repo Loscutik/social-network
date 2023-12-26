@@ -1,30 +1,32 @@
 <script setup>
-  import Post from '../components/posts/PostBox.vue';
   import Navbar from "../components/navbars/Navbar.vue";
-  import ChatButton from "../components/chat/ChatButton.vue";
-  import Chat from "../components/chat/Chat.vue";
   import LeftProfileFollowerInfoBar from '../components/navbars/LeftProfileFollowerInfoBar.vue';
-  import { chatComponent, postsComponent } from '../js_modules/reactiveElements';
   import ws from '../js_modules/ws';
   import { onMounted, ref } from 'vue';
-  import { wsRequest } from '../js_modules/ws_requests/wsReqModel';
   import { useRoute } from 'vue-router';
+import { postsComponent } from '../js_modules/reactive_elements/postComponent';
+import { followersComponent } from '../js_modules/reactive_elements/followerComponent'
+import { currentUser } from '../js_modules/reactive_elements/userComponent';
+import Chatlist from '../components/chat/Chatlist.vue';
+import PostList from '../components/posts/PostList.vue';
 
-  const route = useRoute().params.id // the current id of the route
+  const route = useRoute().params.id
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts
-    console.log(route)
     //TODO: get posts only by current user
-    wsRequest("postsPortion", offset.value) // send ws message to get all posts
+    postsComponent.value.getUserPosts(route, offset.value)
   }
   ws.connection.addEventListener("open", (event) => {
       getNewPosts()
     });
-  onMounted(hook  => {
+  onMounted(()  => {
     if (ws.connection.readyState == 1) {
       getNewPosts()
     }
   })
+  function followUser() {
+    followersComponent.value.followUser(route)
+  }
 </script>
 
 <template>
@@ -36,14 +38,13 @@
       <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
 
       <div id="pageInfo" class="content-center flex flex-col">
-
-        <div class="posts items-center mr-3 text-sm text-gray-900 dark:text-white">
-        <Post v-for="post in postsComponent.posts" :key="post.id" :title="post.theme" :body="post.content.text" :userName="post.userName" :postID="post.id" :comments="[]" :posts="postsComponent.posts"/>
-        </div>
+        
+        <button :key="route" v-if="currentUser.userInfo.id != route" @click="followUser">Follow User</button>
+        <PostList></PostList>
     </div>
-
-    <ChatButton @open-chat="chatComponent.openChatWindow"/>
-      <Chat v-if="chatComponent.isChatOpen"/>
-      </div>
+      <Chatlist class="col-span-2"></Chatlist>
+      <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>
+        <Chat v-if="chatComponent.isChatOpen"/> -->
+    </div>
   </div>
 </template>

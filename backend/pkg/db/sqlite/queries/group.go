@@ -108,6 +108,31 @@ func (dbm *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) 
 	return members, nil
 }
 
+func (dbm *DBModel) GetListOfUserGroups(userID string) ([]models.Group, error) {
+	groups := []models.Group{}
+	q := `SELECT groupID, groups.title
+			FROM group_members
+			LEFT JOIN  groups ON group_members.groupID = groups.id
+			WHERE userID = ?
+	`
+	rows, err := dbm.DB.Query(q, userID)
+	if err != nil {
+		return groups, err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var group models.Group
+		err := rows.Scan(&group.ID, &group.Name)
+		if err != nil {
+			return groups, fmt.Errorf("GetListOfUserGroups row scan failed: %w", err)
+		}
+
+		groups = append(groups, group)
+	}
+
+	return groups, nil
+}
+
 func (dbm *DBModel) GetPrivateGroup(usrID1, usrID2 string) (string, string, error) {
 	groupID := ""
 	var groupName string

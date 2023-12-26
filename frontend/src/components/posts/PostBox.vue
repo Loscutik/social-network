@@ -1,6 +1,7 @@
 <script setup>
-    import { commentsComponent, postsComponent } from '../../js_modules/reactiveElements';
     import { computed, onMounted, ref } from 'vue';
+import { commentsComponent } from '../../js_modules/reactive_elements/commentsComponent';
+import { postsComponent } from '../../js_modules/reactive_elements/postComponent';
     const props = defineProps({
         title: String,
         body: String,
@@ -12,7 +13,7 @@
         commentsVisible.value = !commentsVisible.value
     }
     onMounted(hook => {
-        console.log("loaded")
+        // TODO: perhaps load comments once post has loaded?
     })
 </script>
 
@@ -21,7 +22,7 @@
             <div class="row m-20">
                 <button @click="postsComponent.deletePostReq(postID)" class="m-8 text-center p-3 text-lg shadow-xl w-1/6 mx-auto rounded">Delete post X</button>
                 <h1 class="font-bold m-5 text-2xl">{{ userName }}</h1>
-                <h1 class="font-bold m-8 text-3xl">{{ title }}</h1>
+                <h1 class="font-bold m-8 text-3xl font-merriweather">{{ title }}</h1>
                 <p class="m-8">{{ body }}</p>
                 
                 <form @submit.prevent="commentsComponent.submitComment">
