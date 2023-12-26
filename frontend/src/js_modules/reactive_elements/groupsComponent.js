@@ -15,7 +15,7 @@ export const groupListComponent = ref({
     ws.request("createGroup", formToObj(formEvent));
   },
   renderNewGroup(payload) {
-    this.groups.unshift("yes")
+    this.groups.unshift(payload)
   }
 });
 

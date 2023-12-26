@@ -44,10 +44,7 @@ export async function sendRegister(event) {
         } else {
             loginObj[key] = formEntry
         }
-        
-        
     })
-    console.log(loginObj)
     const init = {
         method: "POST",
         body: JSON.stringify(loginObj), 
@@ -59,8 +56,9 @@ export async function sendRegister(event) {
         if (resp.ok) {
             sendLogin(event) // if registering user went fine, then we log the user in
         } else {
-            throw new Error(parsedResp)
+            
             const parsedResp = await resp.json()
+            throw new Error(parsedResp);
             console.log(parsedResp)
             return parsedResp.Errors
             
@@ -80,11 +78,10 @@ export async function sendLogout() {
         const resp = await fetch("http://localhost:8000/logout", init)
         if (resp.ok) {
             
-            // TODO: import ws variable and close websocket connection
             ws.closeWebsocket()
             document.cookie = "userLoggedIn=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"; 
-            window.location.href = "/";
-            console.log("ws after logout ", ws.connection)
+            window.location.href = "/login";
+            console.log("ws readyState: ", ws.connection.readyState)
             console.log("logout ok");
         } else {
             

@@ -4,6 +4,7 @@ import { ref } from "vue";
 
 export const followersComponent = ref({
   followers: [],
+  following: [],
   getFollowers(userID) {
     ws.request("userFollowers", userID);
   },

@@ -17,7 +17,7 @@ export const wsResponseRouter = {
     postsComponent.value.renderPostsPortion(payload);
   },
   userPostsPortion(payload) {
-    postsComponent.value.renderPostsPortion(payload)
+    postsComponent.value.renderPostsPortion(payload);
   },
   deletePost(payload) {
     postsComponent.value.deletePost(payload);
@@ -32,14 +32,19 @@ export const wsResponseRouter = {
     groupMembersComponent.value.renderMembers(payload);
   },
   userGroups(payload) {
-    groupListComponent.value.renderGroups(payload)
+    groupListComponent.value.renderGroups(payload);
   },
   //followers
 
   // WIP
   userFollowers(payload) {},
   userFollowing(payload) {},
-  createGroup(payload) {},
+  createGroup(payload) {
+    groupListComponent.value.renderGroups(payload);
+  },
+  newComment(payload) {
+    commentsComponent.value.renderNewComment(payload);
+  },
   // TODO
 
   chatPortion(payload) {
@@ -47,9 +52,6 @@ export const wsResponseRouter = {
   },
   onlineUsers(payload) {},
 
-  newComment(payload) {
-    commentsComponent.value.renderNewComment(payload);
-  },
   sendMessageToOpendChat(payload) {
     "sends a message from another user to current client";
   },
