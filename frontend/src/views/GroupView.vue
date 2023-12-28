@@ -34,11 +34,11 @@ import PostList from '../components/posts/PostList.vue';
 </script>
 
 <template>
-  <div id="mainPage" class="content-center flex flex-col">
+  <div id="mainPage" class="content-center flex flex-col bg-[#faf7f2] h-screen">
 
     <Navbar></Navbar>
 
-    <div class="flex flex-row bg-blue-100">
+    <div class="flex flex-row bg-[#faf7f2]">
 
       <LeftGroupPageInfoBar></LeftGroupPageInfoBar>
 
@@ -49,7 +49,7 @@ import PostList from '../components/posts/PostList.vue';
       </div>
     </div>
     
-    <Chatlist class="col-span-2"></Chatlist>
+    <Chatlist></Chatlist>
     <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>
     <Chat v-if="chatComponent.isChatOpen"/> -->
 
