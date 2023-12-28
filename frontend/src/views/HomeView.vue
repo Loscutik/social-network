@@ -37,6 +37,6 @@ const route = useRoute().params.id // the current id of the route
         <NewPostBox :new-post-text="newPostText"/>
         <PostList></PostList>
       </div>
-      <Chatlist class="col-span-2"></Chatlist>
+      <Chatlist></Chatlist>
   </div>
 </template>

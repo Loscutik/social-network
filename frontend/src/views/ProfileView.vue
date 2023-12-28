@@ -30,21 +30,23 @@ import PostList from '../components/posts/PostList.vue';
 </script>
 
 <template>
-    <div class="main flex flex-col">
-    <Navbar></Navbar>
-
-    <div class="flex flex-row bg-blue-100">
-
-      <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
-
-      <div id="pageInfo" class="content-center flex flex-col">
-        
-        <button :key="route" v-if="currentUser.userInfo.id != route" @click="followUser">Follow User</button>
-        <PostList></PostList>
+  <div class="main bg-[#faf7f2] flex flex-col">
+  <Navbar></Navbar>
+  <Chatlist></Chatlist>
+  <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
+    <div id="pageInfo" class="centerContent flex flex-col bg-blue-100 rounded mt-16 w-20 h-100">
+      <div class="flex flex-col bg-[#423955] h-30 w-50"> <!-- Avatar -->
+        <img src="/favicon.ico" class="flex bg-[#ffffff] w-40 mt-10 ml-60">
+      </div> 
+        <p class="mt-10">First Name <span> Nickname </span> Last Name</p>
+        <p>Email</p>
+        <p>Password</p>
+        <p>Date of Birth</p>
+        <p>About Me</p>
+        <button :key="route" v-if="currentUser.userInfo.id != route" @click="followUser" class="flex hoverButton items-center justify-center text-center font-bold w-50 ml-40 mr-40 mt-8 gradient-container rounded cursor-pointer h-10 text-white">Follow User</button>
     </div>
-      <Chatlist class="col-span-2"></Chatlist>
+    <PostList></PostList>
       <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>
         <Chat v-if="chatComponent.isChatOpen"/> -->
     </div>
-  </div>
 </template>
