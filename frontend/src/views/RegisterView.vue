@@ -5,7 +5,7 @@ import { formToObj } from '../js_modules/helpers';
     let error = ref()
     async function handleRegister(e) {
         console.log(formToObj(e))
-        //error.value = await sendRegister(e)
+        error.value = await sendRegister(e)
     }
 </script>
 

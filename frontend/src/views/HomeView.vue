@@ -23,6 +23,7 @@ const route = useRoute().params.id // the current id of the route
       getNewPosts()
     } else {
       ws.connection.addEventListener("open", (event) => {
+        console.log(ws.connection.readyState)
         getNewPosts()
       });
     }
