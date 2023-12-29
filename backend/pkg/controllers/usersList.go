@@ -5,8 +5,8 @@ import (
 	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wshub"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
@@ -35,7 +35,7 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 /*
 sends list of online users
 */
-func sendOnlineUsersToCurrentUser(app *application.Application, currConnection *wsconnection.UsersConnection, onlineUsers chat.MapID) error {
+func sendOnlineUsersToCurrentUser(app *application.Application, currConnection *wsconnection.UsersConnection, onlineUsers wshub.MapID) error {
 	users, err := app.DBModel.GetFilteredUsersOrderedByMessagesToGivenUser(onlineUsers, currConnection.Session.User.ID) // TODO: change it to followers/ingest
 	if err != nil {
 		return currConnection.ErrHelper(app, "get the users from DB failed", err)

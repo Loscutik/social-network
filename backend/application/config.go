@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/logger"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wshub"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
 
 	"github.com/gorilla/websocket"
@@ -16,7 +16,7 @@ type Application struct {
 	ErrLog  *log.Logger
 	InfoLog *log.Logger
 	// View      *view.View
-	Hub      *chat.Hub
+	Hub      *wshub.Hub
 	DBModel  *queries.DBModel
 	Upgrader websocket.Upgrader
 	Server   *http.Server
@@ -32,7 +32,7 @@ func New(dbModel *queries.DBModel, serverAddress string) *Application {
 	// 	return &application, err
 	// }
 
-	application.Hub = chat.NewHub()
+	application.Hub = wshub.NewHub()
 
 	application.DBModel = dbModel
 

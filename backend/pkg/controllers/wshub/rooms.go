@@ -1,6 +1,7 @@
-package chat
+package wshub
 
 import (
+	"fmt"
 	"sync"
 )
 
@@ -16,10 +17,10 @@ func NewSafeClientsMap() *SafeClientsMap {
 }
 
 type Room struct {
-	ID         string          `json:"id"`
-	Name       string          `json:"name,omitempty"` // TODO: may be not needed
+	ID string `json:"id"`
+	// TODO del Name       string          `json:"name,omitempty"`
 	Clients    *SafeClientsMap `json:"-"`
-	Registered chan struct{}
+	Registered chan bool
 }
 
 type SafeRoomsMap struct {
@@ -101,25 +102,24 @@ func (sm *SafeRoomsMap) RRange(act func(key string, value *Room)) {
 	}
 }
 
-// TODO: use this
 /*
 creates a new room and registers it in the hub
 */
-func NewRoom(hub *Hub, ID, roomName string) *Room {
-	room := createRoom(hub, ID, roomName)
+func NewRoom(hub *Hub, ID string) (*Room, bool ){
+	room := createRoom(hub, ID)
 
 	hub.RegisterRoomToHub(room)
 	// Wait for client registration to complete
-	<-room.Registered
-	return room
+	ok:=<-room.Registered
+	return room, ok
 }
 
-func createRoom(hub *Hub, ID, roomName string) *Room {
+func createRoom(hub *Hub, ID string) *Room {
 	return &Room{
-		ID:         ID,
-		Name:       roomName,
+		ID: ID,
+		// TODO del Name:       roomName,
 		Clients:    NewSafeClientsMap(),
-		Registered: make(chan struct{}),
+		Registered: make(chan bool),
 	}
 }
 
@@ -132,4 +132,8 @@ func (r *Room) DeleteClient(client *Client) {
 	if r.isThereClient(client) {
 		r.Clients.Delete(client.UserID)
 	}
+}
+
+func (r *Room) String() string {
+	return fmt.Sprintf("id: %s", r.ID)
 }

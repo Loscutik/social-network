@@ -1,4 +1,4 @@
-package chat
+package wshub
 
 import (
 	"fmt"
@@ -16,18 +16,17 @@ type Client struct {
 	Conn *websocket.Conn
 	// Buffered channel of received messages.
 	ReceivedMessages chan []byte
-	//TODO chan for hub errors
+	// TODO chan for hub errors
 
-	Registered chan struct{}
-
+	Registered chan bool
 }
 
 // TODO use this in the correct place
-func NewClient(hub *Hub, userID, userName string, room *Room, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan struct{}) *Client {
+func NewClient(hub *Hub, userID, userName string, room *Room, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan bool)( *Client, bool) {
 	client := &Client{
 		UserID:   userID,
 		UserName: userName,
-		Room: room,
+		Room:     room,
 		Conn:     conn,
 		// OnlineUsers:      make(chan  MapID),
 	}
@@ -39,15 +38,15 @@ func NewClient(hub *Hub, userID, userName string, room *Room, conn *websocket.Co
 	}
 
 	if clientRegistered == nil {
-		client.Registered = make(chan struct{})
+		client.Registered = make(chan bool)
 	} else {
 		client.Registered = clientRegistered
 	}
 
 	hub.RegisterClientToHub(client)
 	// Wait for client registration to complete
-	<-client.Registered
-	return client
+	ok:=<-client.Registered
+	return client, ok
 }
 
 func (c *Client) WriteMessage(message []byte) {

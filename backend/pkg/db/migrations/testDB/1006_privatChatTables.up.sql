@@ -1,7 +1,7 @@
-INSERT INTO 'chat_members'(id, chatID, userID) VALUES (1, '1', '1');
-INSERT INTO 'chat_members'(id, chatID, userID) VALUES (2, '1', '2');
-INSERT INTO 'chat_members'(id, chatID, userID) VALUES (3, '2', '1');
-INSERT INTO 'chat_members'(id, chatID, userID) VALUES (4, '2', '3');
+INSERT INTO 'chat_members'(id, chatID, userID) VALUES (1, 'chat1', '1');
+INSERT INTO 'chat_members'(id, chatID, userID) VALUES (2, 'chat1', '2');
+INSERT INTO 'chat_members'(id, chatID, userID) VALUES (3, 'chat2', '1');
+INSERT INTO 'chat_members'(id, chatID, userID) VALUES (4, 'chat2', '3');
 
 INSERT INTO 'chat_messages' (id, content, chat_membersID, dateCreate) VALUES ('1', 'hello from 1 to 2', '1', '2023-11-22 10:41:23.656479916+00:00');
 INSERT INTO 'chat_messages' (id, content, chat_membersID, dateCreate) VALUES ('2', 'hello from 2 to 1', '2', '2023-11-22 10:55:23.656479916+00:00');

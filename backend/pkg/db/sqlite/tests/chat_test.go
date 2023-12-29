@@ -37,11 +37,11 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 
 	fmt.Println("chat=", chat)
 	expRes := models.Chat{
-		ID:   "1",
+		ID:   "chat1",
 		Type: 0,
 	}
 	if !reflect.DeepEqual(expRes, chat) {
-		t.Fatalf("expected %#v, got %#v", expRes.Messages, chat.Messages)
+		t.Fatalf("expected \n%#v\n got \n%#v", expRes.Messages, chat.Messages)
 	}
 
 	chat.Messages, err = f.GetPrivateChatMessagesByChatId(chat.ID, 3, 0)
@@ -126,7 +126,7 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 
 	fmt.Println("id=", chat)
 	expRes = models.Chat{
-		ID:   "2",
+		ID:   "chat2",
 		Type: 0,
 	}
 	if !reflect.DeepEqual(expRes, chat) {

@@ -27,7 +27,7 @@ func (dbm *DBModel) CreatePrivateChat(userID1, userID2 string) (models.Chat, err
 	}
 
 	chat.ID = chatID
-	chat.Type = 0
+	chat.Type = models.PRIVATE_CHAT
 	return chat, nil
 }
 
@@ -50,7 +50,7 @@ func (dbm *DBModel) AddPrivateChatMessage(chatID string, authorID string, conten
 	q := `INSERT INTO chat_messages (id, content, images, chat_membersID, dateCreate) VALUES (?,?,?,?)`
 	_, err = dbm.DB.Exec(q, id, content, strOfImages, chatMembersID, dateCreate)
 	if err != nil {
-		return "", err
+		return "",  fmt.Errorf("AddPrivateChatMessage exec query failed: %w", err)
 	}
 
 	return id, nil
@@ -86,7 +86,7 @@ func (dbm *DBModel) GetLastMessageDateFromUserToRecipient(userId string, recipie
 
 func (dbm *DBModel) GetPrivateChat(usrID1, usrID2 string) (models.Chat, error) {
 	var chat models.Chat
-	chat.Type = 0
+	chat.Type = models.PRIVATE_CHAT
 
 	q := `SELECT chatID 
 			FROM chat_members mb
@@ -120,7 +120,7 @@ func (dbm *DBModel) GetPrivateChatMessagesByChatId(chatID string, limit, offset 
 		" chat_messages.id, chat_messages.content, chat_messages.images, chat_messages.dateCreate, chat_members.userID, users.userName ",
 		condition,
 	)
-	chatMessages, err := dbm.execQuerySelectMessages(query, arguments, scanRowToChatMessage)
+	chatMessages, err := dbm.execQuerySelectChatMessages(query, arguments, scanRowToChatMessage)
 	if err != nil {
 		return nil, err
 	}
@@ -180,9 +180,9 @@ func createQuerySelectPrivateChatMessages(fields, condition string) (query strin
 
 /*
 executes a query to select chat messages.
-Used in the GetChatMessage function.
+Used in the Get...ChatMessages... functions.
 */
-func (dbm *DBModel) execQuerySelectMessages(query string, arguments []any, scanRowToChat func(*sql.Rows) (*models.ChatMessage, error)) ([]*models.ChatMessage, error) {
+func (dbm *DBModel) execQuerySelectChatMessages(query string, arguments []any, scanRowToChat func(*sql.Rows) (*models.ChatMessage, error)) ([]*models.ChatMessage, error) {
 	var chatMessages []*models.ChatMessage
 
 	rows, err := dbm.DB.Query(query, arguments...)
@@ -192,7 +192,6 @@ func (dbm *DBModel) execQuerySelectMessages(query string, arguments []any, scanR
 	defer rows.Close()
 
 	for rows.Next() {
-		fmt.Println("in next")
 		message, err := scanRowToChat(rows)
 		if err != nil {
 			return nil, err
@@ -219,7 +218,7 @@ func scanRowToChatMessage(rows *sql.Rows) (*models.ChatMessage, error) {
 	var images sql.NullString
 
 	// parse the row with fields:
-	// SELECT  chat_messages.id, chat_messages.content, chat_messages.images, chat_messages.dateCreate, chat_members.userID, users.userName
+	// SELECT  .id, .content, .images, .dateCreate, _members.userID, users.userName
 	err := rows.Scan(&message.ID, &message.Content, &images, &message.DateCreate, &message.UserID, &message.UserName)
 	message.Images = helpers.SplitNullString(images)
 	return message, err

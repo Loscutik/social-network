@@ -61,7 +61,7 @@ func (u *User) StringFull() string {
 		u.ID, u.UserName, u.Email, "****", u.DateCreate.String(), u.DateBirth, u.Gender, u.FirstName, u.LastName, u.ProfileType, u.Followers, u.Followings)
 }
 
-func (ub UserBase) String() string {
+func (ub *UserBase) String() string {
 	return fmt.Sprintf(`%s (id: %s)`, ub.UserName, ub.ID)
 }
 

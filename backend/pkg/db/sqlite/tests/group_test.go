@@ -149,7 +149,7 @@ func TestAddDelUserMessage(t *testing.T) {
 		images:          nil,
 		dateCreate:      time.Date(2023, time.March, 1, 11, 11, 11, 0, loc1),
 	}
-	id, err := f.AddGroupMessage(exp.groupID, exp.authorID, exp.text, exp.images, exp.dateCreate)
+	id, err := f.AddGroupChatMessage(exp.groupID, exp.authorID, exp.text, exp.images, exp.dateCreate)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -193,7 +193,7 @@ func TestAddDelUserMessage(t *testing.T) {
 	fmt.Println("selected.group_membersID: ", selected.group_membersID)
 
 	// ----- delete the message -------
-	err = f.DeleteGroupMessage(id)
+	err = f.DeleteGroupChatMessage(id)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -212,7 +212,7 @@ func TestAddDelUserMessage(t *testing.T) {
 		images:     nil,
 		dateCreate: time.Date(2023, time.March, 1, 11, 11, 11, 0, loc1),
 	}
-	_, err = f.AddGroupMessage(exp.groupID, exp.authorID, exp.text, exp.images, exp.dateCreate)
+	_, err = f.AddGroupChatMessage(exp.groupID, exp.authorID, exp.text, exp.images, exp.dateCreate)
 	if err == nil {
 		t.Fatal("must throw an error")
 	}
@@ -252,6 +252,189 @@ func TestGetListOfMembers(t *testing.T) {
 		}
 		if !reflect.DeepEqual(members, group.Members) {
 			t.Fatalf("Expected %v, got %v", members, group.Members)
+		}
+	}
+}
+
+func TestGetListOfUserGroups(t *testing.T) {
+	db, err := sqlite.OpenDatabase(T_DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := queries.DBModel{DB: db}
+
+	testCases := []struct {
+		userID string
+		groups []models.Group
+	}{
+		{
+			userID: "1",
+			groups: []models.Group{
+				{ID: "2", Name: "group2"},
+				{ID: "3", Name: "group3"},
+			},
+		},
+		{
+			userID: "2",
+			groups: []models.Group{
+				{ID: "1", Name: "group1"},
+				{ID: "2", Name: "group2"},
+			},
+		},
+	}
+
+	for _, test := range testCases {
+		groups, err := f.GetListOfUserGroups(test.userID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(groups, test.groups) {
+			t.Fatalf("Expected %v, got %v", test.groups, groups)
+		}
+	}
+}
+
+func TestGetGroupChatMessagesByGroupId(t *testing.T) {
+	db, err := sqlite.OpenDatabase(T_DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := queries.DBModel{DB: db}
+	testCases := []struct {
+		groupID       string
+		limit, offset int
+		messages      []*models.ChatMessage
+	}{
+		{
+			groupID: "1",
+			limit:   10,
+			offset:  0,
+			messages: []*models.ChatMessage{
+				{ID: "7", UserID: "3", UserName: "test2", Content: "mess1 from 3 in 1", DateCreate: time.Date(2023, time.November, 22, 10, 59, 33, 656479916, time.UTC)},
+				{ID: "4", UserID: "2", UserName: "test1", Content: "mess3 from 2 in 1", DateCreate: time.Date(2023, time.November, 22, 10, 35, 23, 656479916, time.UTC)},
+				{ID: "3", UserID: "2", UserName: "test1", Content: "mess2 from 2 in 1", DateCreate: time.Date(2023, time.November, 22, 10, 25, 23, 656479916, time.UTC)},
+				{ID: "2", UserID: "3", UserName: "test2", Content: "hello from 3 in 1", DateCreate: time.Date(2023, time.November, 22, 10, 15, 23, 656479916, time.UTC)},
+				{ID: "1", UserID: "2", UserName: "test1", Content: "hello from 2 in 1", DateCreate: time.Date(2023, time.November, 22, 10, 0o5, 23, 656479916, time.UTC)},
+			},
+		},
+		{
+			groupID: "1",
+			limit:   10,
+			offset:  3,
+			messages: []*models.ChatMessage{
+				{ID: "2", UserID: "3", UserName: "test2", Content: "hello from 3 in 1", DateCreate: time.Date(2023, time.November, 22, 10, 15, 23, 656479916, time.UTC)},
+				{ID: "1", UserID: "2", UserName: "test1", Content: "hello from 2 in 1", DateCreate: time.Date(2023, time.November, 22, 10, 0o5, 23, 656479916, time.UTC)},
+			},
+		},
+		{
+			groupID: "1",
+			limit:   2,
+			offset:  0,
+			messages: []*models.ChatMessage{
+				{ID: "7", UserID: "3", UserName: "test2", Content: "mess1 from 3 in 1", DateCreate: time.Date(2023, time.November, 22, 10, 59, 33, 656479916, time.UTC)},
+				{ID: "4", UserID: "2", UserName: "test1", Content: "mess3 from 2 in 1", DateCreate: time.Date(2023, time.November, 22, 10, 35, 23, 656479916, time.UTC)},
+			},
+		},
+		{
+			groupID: "2",
+			limit:   10,
+			offset:  0,
+			messages: []*models.ChatMessage{
+				{ID: "6", UserID: "1", UserName: "no", Content: "mess1 from 1 in 2", DateCreate: time.Date(2023, time.November, 22, 10, 55, 33, 656479916, time.UTC)},
+				{ID: "5", UserID: "2", UserName: "test1", Content: "mess1 from 2 in 2", DateCreate: time.Date(2023, time.November, 22, 10, 45, 23, 656479916, time.UTC)},
+			},
+		},
+		{
+			groupID:  "3",
+			limit:    10,
+			offset:   0,
+			messages: nil,
+		},
+	}
+
+	for i, test := range testCases {
+		messages, err := f.GetGroupChatMessagesByGroupId(test.groupID, test.limit, test.offset)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(test.messages, messages) {
+			t.Fatalf("test#%d: Expected %v, got %v", i, test.messages, messages)
+		}
+		if len(test.messages) != len(messages) {
+			t.Fatalf("test#%d: Expected %d messages, got  %d messages", i, len(test.messages), len(messages))
+		}
+		for j, message := range test.messages {
+			if !reflect.DeepEqual(test.messages[j], message) {
+				t.Fatalf("test#%d: Expected %v, got %v", i, test.messages[j], message)
+			}
+		}
+	}
+}
+
+func TestGetGroupByID(t *testing.T) {
+	db, err := sqlite.OpenDatabase(T_DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := queries.DBModel{DB: db}
+
+	testCases := []struct {
+		groupID string
+		group   models.Group
+	}{
+		{
+			groupID: "1",
+			group: models.Group{
+				ID: "1", Name: "group1", Description: "group1 by user 2, id 1", CreatorID: "2", 
+				DateCreate: time.Date(2023, time.November, 23, 10, 55, 23, 656479916, time.UTC),
+				Members: []models.UserBase{
+					{ID: "2", UserName: "test1"},
+					{ID: "3", UserName: "test2"},
+				},
+			},
+		},
+		{
+			groupID: "2",
+			group: models.Group{
+				ID: "2", Name: "group2", Description: "group2 by user 2, id 2", CreatorID: "2", 
+				DateCreate: time.Date(2023, time.November, 24, 10, 55, 23, 656479916, time.UTC),
+				Members: []models.UserBase{
+					{ID: "1", UserName: "no"},
+					{ID: "2", UserName: "test1"},
+					{ID: "3", UserName: "test2"},
+				},
+			},
+		},
+		{
+			groupID: "3",
+			group: models.Group{
+				ID: "3", Name: "group3", Description: "group3 by user 1, id 3", CreatorID: "1", 
+				DateCreate: time.Date(2023, time.November, 25, 10, 55, 23, 656479916, time.UTC),
+				Members: []models.UserBase{
+					{ID: "1", UserName: "no"},
+				},
+			},
+		},
+	}
+
+	for i, test := range testCases {
+		group, err := f.GetGroupByID(test.groupID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(group, test.group) {
+			t.Fatalf("test#%d, get group: Expected %v, got %v", i, &test.group, &group)
+		}
+
+		groupName, err := f.GetGroupNameByID(test.groupID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if groupName != test.group.Name {
+			t.Fatalf("test#%d, get group name: Expected %v, got %v", i, test.group.Name, groupName)
 		}
 	}
 }
