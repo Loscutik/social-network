@@ -93,7 +93,7 @@ func (h *Hub) Run() {
 					// TODO: if client.Room.Clients.Len() != 0 send a message fmt.Sprintf("user %s left the chat", client.UserName)
 				}
 
-				if client.Room.Clients.Len() == 0 {
+				if client.Room.ID!=UNIVERSAL_ROOM && client.Room.Clients.Len() == 0 {
 					h.rooms.Delete(client.Room.ID)
 				}
 			}
