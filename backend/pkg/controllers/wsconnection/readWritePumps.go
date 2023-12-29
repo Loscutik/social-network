@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/http"
 	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
@@ -36,7 +35,7 @@ var NewLine = []byte("\n")
 // The application runs readPump in a per-connection goroutine. The application
 // ensures that there is at most one reader on a connection by executing all
 // reads from this goroutine.
-func (uc *UsersConnection) ReadPump(app *application.Application, w http.ResponseWriter) {
+func (uc *UsersConnection) ReadPump(app *application.Application) {
 	defer func() {
 		// (online changes)app.Hub.UnRegisterFromHub(uc.Client)
 		err := DeleteClientAndSendUserOffline(app, uc, uc.Client)
@@ -66,29 +65,18 @@ func (uc *UsersConnection) ReadPump(app *application.Application, w http.Respons
 			app.InfoLog.Printf("ReadPump is closing connection %p  of client  '%s' : %#v", uc.Client.Conn, uc.Client, err)
 			break
 		}
-		if message.IsAuthentification() {
-			// (online changes) oldUser := uc.Client.User
-			// err = replierAuthenticators[message.Type](app, w, uc, message)
-			// if err != nil {
-			// 	if errors.Is(err, webmodel.ErrWarning) {
-			// 		continue
-			// 	} else {
-			// 		break
-			// 	}
-			// }
-		} else {
-			replier, ok := Repliers[message.Type]
-			if !ok {
-				app.ErrLog.Printf("unknown type message received: %s", message.Type)
-				continue
-			}
 
-			err := replier.SendReply(app, uc, message)
-			if err != nil && !errors.Is(err, webmodel.ErrWarning) {
-				break
-			}
-
+		replier, ok := Repliers[message.Type]
+		if !ok {
+			app.ErrLog.Printf("unknown type message received: %s", message.Type)
+			continue
 		}
+
+		err = replier.SendReply(app, uc, message)
+		if err != nil && !errors.Is(err, webmodel.ErrWarning) {
+			break
+		}
+
 	}
 }
 
@@ -185,7 +173,7 @@ func SendOfflineUserToUsers(app *application.Application, currConnection *UsersC
 	for _, client := range onlineUsers {
 		err := currConnection.SendMessageToOtherClient(app, client, webmodel.OfflineUser, userOff)
 		if err != nil {
-			errs = errors.Join(errs, currConnection.ErrHelper(app, "SendOfflineUserToUsers failed", err))
+			errs = errors.Join(errs, currConnection.WSError(app, "SendOfflineUserToUsers failed", err))
 		}
 	}
 	if errs != nil {

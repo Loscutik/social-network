@@ -14,23 +14,23 @@ import (
 func ReplyUserProfile(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid userID '%s'", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid userID '%s'", message.Payload), err)
 	}
 
 	if webmodel.IsEmpty(userID) {
-		return nil, currConnection.BadRequestHelper(app, message, "userID is empty")
+		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
 	}
 
 	user, err := app.DBModel.GetUserByID(userID)
 	fmt.Printf("user: %s\n", user.StringFull())
 	if errors.Is(err, models.ErrNoRecords) {
-		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
 	}
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "get user from DB failed", err)
+		return nil, currConnection.WSError(app, "get user from DB failed", err)
 	}
 	if user == nil {
-		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
 	}
 	return user, nil
 }

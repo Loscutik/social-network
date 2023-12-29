@@ -9,13 +9,13 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
-//	replierAuthenticators = map[string]replierAuthenticator{
-//		webmodel.Register: replyRegister,
-//		webmodel.Login:    replyLogin,
-//		webmodel.Logout:   replyLogout,
-//	}
-func CreateAPIwsrouters() {
-	wsconnection.Repliers = map[string]wsconnection.Replier{
+const (
+	WS_REPLYERS_UNI = iota
+	WS_REPLYERS_CHAT
+)
+
+func CreateAPIwsrouters() map[string]wsconnection.Replier {
+	return map[string]wsconnection.Replier{
 		webmodel.PostsPortion:        sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPosts)),
 		webmodel.PostsPortionInGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPostsInGroup)),
 		webmodel.UserPostsPortion:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserPostsPortion)), // WIP

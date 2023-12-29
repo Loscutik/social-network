@@ -6,8 +6,6 @@ import (
 	"runtime/debug"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wshub"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
 func NotFound(app *application.Application, w http.ResponseWriter, r *http.Request) {
@@ -47,32 +45,4 @@ func Forbidden(app *application.Application, w http.ResponseWriter, r *http.Requ
 
 	w.WriteHeader(http.StatusForbidden) // Sets status code at 403
 	w.Write([]byte("Forbiddent: Access denied"))
-}
-
-// WebSocketError sends to the front-end side websocket connection `conn` a message of  type 'ERROR'  with the Payload= `errmessage`. It also logs the `errmessage` and `err` to the app.ErrLog logger.
-func WebSocketError(app *application.Application, client *wshub.Client, errmessage string, err error) {
-	app.ErrLog.Output(2, fmt.Sprintf("websocket:: ERROR: %s: %v\nDebug Stack:  %s", errmessage, err, debug.Stack()))
-
-	wsMessage, err := webmodel.CreateJSONMessage(webmodel.ERROR, "serverError", errmessage)
-	if err != nil {
-		errText := fmt.Sprintf("websocket:: can't create serverError WSmessage: %v", err)
-		client.WriteMessage([]byte(errText))
-		app.ErrLog.Output(2, fmt.Sprintf("%s\nDebug Stack:  %s", errText, debug.Stack()))
-		return
-	}
-	client.WriteMessage(wsMessage)
-}
-
-// WebSocketBadRequest sends to the front-end side websocket connection `conn` a message of `messageType` with the result = "error" and Data= `messageText`. It also logs the messageText to the app.InfoLog logger.
-func WebSocketBadRequest(app *application.Application, client *wshub.Client, messageRequest webmodel.WSMessage, messageText string) {
-	app.InfoLog.Printf("websocket:: send reply '%s' to: '%s'\n", messageText, messageRequest.Type)
-
-	wsMessage, err := messageRequest.CreateReplyToRequestMessage("error", messageText)
-	if err != nil {
-		errText := fmt.Sprintf("websocket:: can't create BadRequest WSmessage to '%s': %v", messageRequest.Type, err)
-		client.WriteMessage([]byte(errText))
-		app.ErrLog.Output(2, fmt.Sprintf("%s\nDebug Stack:  %s", errText, debug.Stack()))
-		return
-	}
-	client.WriteMessage(wsMessage)
 }

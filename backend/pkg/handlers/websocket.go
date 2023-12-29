@@ -163,7 +163,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		go currentConnection.ReadPump(app, w)
+		go currentConnection.ReadPump(app)
 	}
 }
 
@@ -234,7 +234,7 @@ func OpenChat(app *application.Application) http.HandlerFunc {
 
 		go currentConnection.WritePump(app)
 
-		go currentConnection.ReadPump(app, w)
+		go currentConnection.ReadPump(app)
 
 		app.InfoLog.Printf("User '%s' opened %s chat id '%s'.", sess.User, chatType, chat.ID)
 
@@ -359,7 +359,7 @@ func JoinGroupChat(app *application.Application) http.HandlerFunc {
 
 		go currentConnection.WritePump(app)
 
-		go currentConnection.ReadPump(app, w)
+		go currentConnection.ReadPump(app)
 
 		app.InfoLog.Printf("User '%s' joined to chat id '%s'.", sess.User, chatRoom.ID)
 

@@ -13,12 +13,12 @@ import (
 func ReplyNewComment(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	comment, err := parse.PayloadToComment(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a new comment: %s", message.Payload), err)
 	}
 
 	errmessage := comment.Validate()
 	if errmessage != "" {
-		return nil, currConnection.BadRequestHelper(app, message, errmessage)
+		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
 	err = saveCommentToDB(app, currConnection, message, comment, currConnection.Session.User.ID)
@@ -39,7 +39,7 @@ func saveCommentToDB(app *application.Application, currConnection *wsconnection.
 
 	id, err := app.DBModel.AddComment(comment.PostID, comment.Content, nil, authorID)
 	if err != nil {
-		return handleErrAddToDB(app, currConnection, message, 
+		return handleErrAddToDB(app, currConnection, message,
 			fmt.Sprintf("a new comment to post '%s' from userID '%s'", comment.PostID, authorID), err)
 	}
 

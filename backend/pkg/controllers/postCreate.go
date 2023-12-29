@@ -15,15 +15,15 @@ import (
 func ReplyNewPost(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	postData, err := parse.PayloadToPost(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
 	}
 
 	errmessage := postData.Validate()
 	if errmessage != "" {
-		return nil, currConnection.BadRequestHelper(app, message, errmessage)
+		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
-	post,err := savePostToDB(app, currConnection, message, postData)
+	post, err := savePostToDB(app, currConnection, message, postData)
 	if err != nil {
 		return nil, err
 	}
@@ -45,7 +45,7 @@ func savePostToDB(app *application.Application, currConnection *wsconnection.Use
 	var err error
 	post, err = app.DBModel.AddPost(post)
 	if err != nil {
-		return nil, handleErrAddToDB(app, currConnection, message, 
+		return nil, handleErrAddToDB(app, currConnection, message,
 			fmt.Sprintf("a new post from userID '%s'", post.Content.UserID), err)
 	}
 

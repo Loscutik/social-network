@@ -12,11 +12,11 @@ import (
 func ReplyFullPostAndComments(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	postID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid postID '%s'", message.Payload), err)
 	}
 
 	if webmodel.IsEmpty(postID) {
-		return nil, currConnection.BadRequestHelper(app, message, "postID is empty")
+		return nil, currConnection.WSBadRequest(app, message, "postID is empty")
 	}
 
 	post, err := getPost(app, currConnection, postID, message)

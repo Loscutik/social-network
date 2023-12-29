@@ -19,7 +19,7 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 
 	err := sendOnlineUsersToCurrentUser(app, currConnection, onlineUsers)
 	if err != nil && !errors.Is(err, webmodel.ErrWarning) {
-		return currConnection.ErrHelper(app, fmt.Sprintf("send list of online users to the user %s faild", currConnection.Session.User), err)
+		return currConnection.WSError(app, fmt.Sprintf("send list of online users to the user %s faild", currConnection.Session.User), err)
 	}
 
 	// send the new online user to the them followers/ings
@@ -38,7 +38,7 @@ sends list of online users
 func sendOnlineUsersToCurrentUser(app *application.Application, currConnection *wsconnection.UsersConnection, onlineUsers wshub.MapID) error {
 	users, err := app.DBModel.GetFilteredUsersOrderedByMessagesToGivenUser(onlineUsers, currConnection.Session.User.ID) // TODO: change it to followers/ingest
 	if err != nil {
-		return currConnection.ErrHelper(app, "get the users from DB failed", err)
+		return currConnection.WSError(app, "get the users from DB failed", err)
 	}
 
 	return currConnection.SendSuccessMessage(app, webmodel.OnlineUsers, users)
@@ -53,12 +53,12 @@ func sendNewOnlineUserToClients(app *application.Application, currConnection *ws
 
 	wsMessage, err := webmodel.CreateJSONMessage(webmodel.NewOnlineUser, "success", user)
 	if err != nil {
-		return currConnection.ErrCreateMessage(app, err)
+		return currConnection.WSErrCreateMessage(app, err)
 	}
 
 	users, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
 	if err != nil {
-		return currConnection.ErrHelper(app, "getFollows from DB failed", err)
+		return currConnection.WSError(app, "getFollows from DB failed", err)
 	}
 	usersID := make([]string, len(users))
 	for i, u := range users {

@@ -12,12 +12,12 @@ import (
 func ReplyPosts(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	offset, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
 	posts, err := app.DBModel.GetPostsNoGroup(currConnection.Session.User.ID, POSTS_ON_POSTSVIEW, offset)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "getting posts from DB failed", err)
+		return nil, currConnection.WSError(app, "getting posts from DB failed", err)
 	}
 
 	createPostsPreview(posts)
@@ -27,16 +27,16 @@ func ReplyPosts(app *application.Application, currConnection *wsconnection.Users
 func ReplyDeletePost(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	postID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
 	if webmodel.IsEmpty(postID) {
-		return nil, currConnection.BadRequestHelper(app, message, "postID is empty")
+		return nil, currConnection.WSBadRequest(app, message, "postID is empty")
 	}
 
 	err = app.DBModel.DeletePost(postID)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "delete posts from DB failed", err)
+		return nil, currConnection.WSError(app, "delete posts from DB failed", err)
 	}
 
 	return postID, nil
@@ -45,17 +45,17 @@ func ReplyDeletePost(app *application.Application, currConnection *wsconnection.
 func ReplyPostsInGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	postsInGroupPortion, err := parse.PayloadToPostsInGroupPortion(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
 	errmessage := postsInGroupPortion.Validate()
 	if errmessage != "" {
-		return nil, currConnection.BadRequestHelper(app, message, errmessage)
+		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
 	posts, err := app.DBModel.GetPostsInGroup(postsInGroupPortion.GroupID, currConnection.Session.User.ID, POSTS_ON_POSTSVIEW, postsInGroupPortion.Offset)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "getting posts from DB failed", err)
+		return nil, currConnection.WSError(app, "getting posts from DB failed", err)
 	}
 
 	createPostsPreview(posts)
@@ -65,17 +65,17 @@ func ReplyPostsInGroup(app *application.Application, currConnection *wsconnectio
 func ReplyUserPostsPortion(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userPostsPortion, err := parse.PayloadToUserPostsPortion(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
 	errmessage := userPostsPortion.Validate()
 	if errmessage != "" {
-		return nil, currConnection.BadRequestHelper(app, message, errmessage)
+		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
 	posts, err := app.DBModel.GetUserPosts(userPostsPortion.UserID, currConnection.Session.User.ID, POSTS_ON_POSTSVIEW, userPostsPortion.Offset)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "getting posts from DB failed", err)
+		return nil, currConnection.WSError(app, "getting posts from DB failed", err)
 	}
 
 	createPostsPreview(posts)

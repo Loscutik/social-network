@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"time"
 
-	//"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/logger"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"

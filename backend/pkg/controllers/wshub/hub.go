@@ -6,7 +6,7 @@ import (
 )
 
 const (
-	UNIVERSAL_ROOM = "UniversalRoom"
+	UNIVERSAL_ROOM_ID = "UniversalRoom"
 )
 
 // Hub maintains the set of active clients and broadcasts messages to the clients.
@@ -20,10 +20,7 @@ type Hub struct {
 
 	sendToListOfUsers chan *messageToListOfUsers
 
-	// clientRegister requests from the clients.
 	clientRegister chan *Client
-
-	// Unregister requests from clients.
 	clientUnregister chan *Client
 
 	roomRegister   chan *Room
@@ -43,8 +40,8 @@ func NewHub() *Hub {
 		roomUnregister:    make(chan *Room),
 		// OnlineUsersRequest: make(chan *Client),
 	}
-	uniRoom := createRoom(hub, UNIVERSAL_ROOM)
-	hub.rooms.Set(UNIVERSAL_ROOM, uniRoom)
+	uniRoom := createRoom(hub, UNIVERSAL_ROOM_ID)
+	hub.rooms.Set(UNIVERSAL_ROOM_ID, uniRoom)
 	hub.UniRoom = uniRoom
 
 	return hub
@@ -93,7 +90,7 @@ func (h *Hub) Run() {
 					// TODO: if client.Room.Clients.Len() != 0 send a message fmt.Sprintf("user %s left the chat", client.UserName)
 				}
 
-				if client.Room.ID!=UNIVERSAL_ROOM && client.Room.Clients.Len() == 0 {
+				if client.Room.ID!=UNIVERSAL_ROOM_ID && client.Room.Clients.Len() == 0 {
 					h.rooms.Delete(client.Room.ID)
 				}
 			}
