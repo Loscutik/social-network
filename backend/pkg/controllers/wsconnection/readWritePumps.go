@@ -66,7 +66,7 @@ func (uc *UsersConnection) ReadPump(app *application.Application) {
 			break
 		}
 
-		replier, ok := Repliers[message.Type]
+		replier, ok := uc.Repliers[message.Type]
 		if !ok {
 			app.ErrLog.Printf("unknown type message received: %s", message.Type)
 			continue

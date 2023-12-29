@@ -9,6 +9,7 @@ import (
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/logger"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/handlers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
@@ -47,7 +48,7 @@ func routerMiddleware(app *application.Application, next http.Handler) http.Hand
 	})
 }
 
-func CreateAPIroutes(mux *http.ServeMux, app *application.Application) *http.ServeMux {
+func CreateAPIroutes(mux *http.ServeMux, app *application.Application, wsHandlers [2]wsconnection.WSmux) *http.ServeMux {
 	// no auth stuff
 	mux.Handle("/logout", handlers.LogoutUser(app))
 	mux.Handle("/loginUser", handlers.LoginUser(app))
@@ -58,9 +59,9 @@ func CreateAPIroutes(mux *http.ServeMux, app *application.Application) *http.Ser
 	mux.Handle("/submitPost", routerMiddleware(app, handlers.SubmitPost(app)))
 	mux.Handle("/getAllPosts", routerMiddleware(app, handlers.GetAllPosts(app)))
 	mux.Handle("/submitComment", routerMiddleware(app, handlers.SubmitComment(app)))
-	mux.Handle("/websocket", routerMiddleware(app, handlers.IndexWs(app)))                 // websocket stuff here
-	mux.Handle(handlers.CREATE_CHAT_URL, routerMiddleware(app, handlers.OpenChat(app)))    // websocket stuff here
-	mux.Handle(handlers.JOIN_CHAT_URL, routerMiddleware(app, handlers.JoinGroupChat(app))) // websocket stuff here
+	mux.Handle("/websocket", routerMiddleware(app, handlers.IndexWs(app,wsHandlers[WS_REPLYERS_UNI])))                 // websocket stuff here
+	mux.Handle(handlers.CREATE_CHAT_URL, routerMiddleware(app, handlers.OpenChat(app,wsHandlers[WS_REPLYERS_CHAT])))    // websocket stuff here
+	mux.Handle(handlers.JOIN_CHAT_URL, routerMiddleware(app, handlers.JoinGroupChat(app,wsHandlers[WS_REPLYERS_CHAT]))) // websocket stuff here
 	mux.Handle("/checkAuth", routerMiddleware(app, passAuth()))                            // for initial page loading to check if a user is logged in
 	return mux
 }

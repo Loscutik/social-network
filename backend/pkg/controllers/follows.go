@@ -44,3 +44,21 @@ func ReplyUserFollowing(app *application.Application, currConnection *wsconnecti
 
 	return followings, nil
 }
+
+func ReplyFollowRequest(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	userID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(userID) {
+		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
+	}
+
+	followings, err := app.DBModel.GetFollowing(userID)
+	if err != nil {
+		return nil, currConnection.WSError(app, "getting list of followings from DB failed", err)
+	}
+
+	return followings, nil
+}
