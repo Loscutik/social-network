@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -22,26 +23,25 @@ func ReplyCreateGroup(app *application.Application, currConnection *wsconnection
 		return nil, currConnection.BadRequestHelper(app, message, errmessage)
 	}
 
-	groupData.DateCreate = time.Now() //TODO get date from FrontEnd
+	groupData.DateCreate = time.Now() // TODO get date from FrontEnd
 	id, err := saveGroupToDB(app, currConnection, message, groupData)
 	if err != nil {
 		return nil, err
 	}
 
 	group := models.Group{
-		ID: id,
-		Name: groupData.Title,
+		ID:          id,
+		Name:        groupData.Title,
 		Description: groupData.Description,
-		CreatorID: currConnection.Session.User.ID ,
-		DateCreate: groupData.DateCreate,
+		CreatorID:   currConnection.Session.User.ID,
+		DateCreate:  groupData.DateCreate,
 		Members: []models.UserBase{
 			*currConnection.Session.User,
 		},
 		Posts: nil,
-
 	}
 
-	return group, nil // TODO: perhaps return group struct instead
+	return group, nil
 }
 
 func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
@@ -61,7 +61,7 @@ func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnect
 			fmt.Sprintf("user (id '%s') to group (id '%s')", userGroup.UserID, userGroup.GroupID), err)
 	}
 
-	return userGroup, nil // TODO: perhaps return group members instead
+	return userGroup, nil
 }
 
 func ReplyGroupMembers(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
@@ -109,4 +109,22 @@ func saveGroupToDB(app *application.Application, currConnection *wsconnection.Us
 
 	app.InfoLog.Printf("New Group '%s' is created. id: '%s'", groupData.Title, id)
 	return id, nil
+}
+
+func OpenGroupChat(app *application.Application, groupID string) (models.Chat, error) {
+	groupChat:=models.Chat{ID: groupID, Type: models.GROUP_CHAT}
+	var err error
+	groupChat.Name, err = app.DBModel.GetGroupNameByID(groupID)
+	if errors.Is(err, models.ErrNoRecords) {
+		return models.Chat{}, fmt.Errorf("no group with id %s", groupID)
+	}
+	if err != nil {
+		return models.Chat{}, fmt.Errorf("get the group id from DB failed: %v", err)
+	}
+
+	groupChat.Messages, err = app.DBModel.GetGroupChatMessagesByGroupId(groupID, CHAT_MESSAGES_PORTION, 0)
+	if err != nil {
+		return groupChat, fmt.Errorf("get the group chat messages from DB failed: %v", err)
+	}
+	return groupChat, nil
 }

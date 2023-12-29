@@ -1,4 +1,4 @@
-package chat
+package wshub
 
 import (
 	"encoding/json"
@@ -43,7 +43,7 @@ func NewHub() *Hub {
 		roomUnregister:    make(chan *Room),
 		// OnlineUsersRequest: make(chan *Client),
 	}
-	uniRoom := createRoom(hub, UNIVERSAL_ROOM, "universal")
+	uniRoom := createRoom(hub, UNIVERSAL_ROOM)
 	hub.rooms.Set("universal", uniRoom)
 	hub.UniRoom = uniRoom
 
@@ -64,32 +64,30 @@ func (h *Hub) Run() {
 	for { // TODO does it need to use locking here? (the other hub methods use locking)
 		select {
 		case room := <-h.roomRegister:
-			if !h.IsThereRoom(room) {
+			if !h.isThereRoom(room) {
 				h.rooms.Set(room.ID, room)
-				room.Registered <- struct{}{}
+				room.Registered <- true
 			} else {
-				fmt.Printf("room %s is already registered", room.Name)
+				fmt.Printf("room id %s is already registered", room.ID)
+				room.Registered <- false
 			}
 
-			room.Registered <- struct{}{}
 		case room := <-h.roomUnregister:
-			if h.IsThereRoom(room) {
+			if h.isThereRoom(room) {
 				h.rooms.Delete(room.ID)
 			}
 
 		case client := <-h.clientRegister:
-			if h.IsThereRoom(client.Room) {
-				if !client.Room.isThereClient(client) {
-					client.Room.Clients.Set(client.UserID, client)
-				} else {
-					fmt.Printf("client for user %s in room %s is already registered", client.UserName, client.Room.Name)
-				}
+			if h.isThereRoom(client.Room) {
+				client.Room.Clients.Set(client.UserID, client)
 
-				client.Registered <- struct{}{}
+				client.Registered <- true
+			} else {
+				client.Registered <- false
 			}
 
 		case client := <-h.clientUnregister:
-			if h.IsThereRoom(client.Room) {
+			if h.isThereRoom(client.Room) {
 				if client.Room.isThereClient(client) {
 					client.Room.DeleteClient(client)
 					// TODO: if client.Room.Clients.Len() != 0 send a message fmt.Sprintf("user %s left the chat", client.UserName)
@@ -102,7 +100,7 @@ func (h *Hub) Run() {
 
 		case message := <-h.broadcast:
 			// h.rooms.Lock()
-			if h.IsThereRoom(message.room) {
+			if h.isThereRoom(message.room) {
 				for _, client := range message.room.Clients.items {
 					select {
 					case client.ReceivedMessages <- message.content:
@@ -198,11 +196,16 @@ func (h *Hub) GetUsersClient(userID string) (*Client, bool) { // todo get rid of
 	return nil, false
 }
 
-func (h *Hub) IsThereRoom(room *Room) bool {
-	h.rooms.RLock()
-	defer h.rooms.RUnlock()
+func (h *Hub) isThereRoom(room *Room) bool {
 	_, ok := h.rooms.items[room.ID]
 	return ok
+}
+
+func (h *Hub) GetRoom(id string) (*Room, bool) {
+	h.rooms.RLock()
+	defer h.rooms.RUnlock()
+	room, ok := h.rooms.items[id]
+	return room, ok
 }
 
 func (h *Hub) BroadcastMessageInRoom(content json.RawMessage, room *Room) {
@@ -217,7 +220,7 @@ func (h *Hub) BroadcastMessageInRoom(content json.RawMessage, room *Room) {
 func (h *Hub) SendMessageToUsers(content json.RawMessage, usersID []string) {
 	message := &messageToListOfUsers{
 		content: content,
-		usersID:    usersID,
+		usersID: usersID,
 	}
 
 	h.sendToListOfUsers <- message

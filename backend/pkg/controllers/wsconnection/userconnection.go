@@ -2,7 +2,7 @@ package wsconnection
 
 import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wshub"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
@@ -34,7 +34,7 @@ func (fR FuncReplier) SendReply(app *application.Application, currConnection *Us
 
 type UsersConnection struct {
 	Session *session.Session
-	Client  *chat.Client
+	Client  *wshub.Client
 }
 
 /*
@@ -77,7 +77,7 @@ func (uc *UsersConnection) SendSuccessMessage(app *application.Application, mess
 	return nil
 }
 
-func (uc *UsersConnection) SendMessageToOtherClient(app *application.Application, recipient *chat.Client, messageType string, data any) error {
+func (uc *UsersConnection) SendMessageToOtherClient(app *application.Application, recipient *wshub.Client, messageType string, data any) error {
 	wsMessage, err := webmodel.CreateJSONMessage(messageType, "success", data)
 	if err != nil {
 		return uc.ErrCreateMessage(app, err)

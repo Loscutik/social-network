@@ -50,7 +50,7 @@ func JoinToNullString(slice []string) (nullStr sql.NullString) {
 }
 
 /*
-convert string containing a list of images file names to an array
+converts string containing a list of images file names to an array
 */
 func SplitNullString(imagesStr sql.NullString) []string {
 	if imagesStr.Valid {

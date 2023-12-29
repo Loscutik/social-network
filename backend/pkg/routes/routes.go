@@ -44,7 +44,6 @@ func routerMiddleware(app *application.Application, next http.Handler) http.Hand
 		ctx := context.WithValue(r.Context(), handlers.CTX_USER, sess)
 		// Call the next handler in the chain with the updated context
 		next.ServeHTTP(w, r.WithContext(ctx))
-
 		log.Println(req, "completed in", time.Since(start))
 	})
 }
@@ -60,7 +59,9 @@ func CreateAPIroutes(mux *http.ServeMux, app *application.Application) *http.Ser
 	mux.Handle("/submitPost", routerMiddleware(app, handlers.SubmitPost(app)))
 	mux.Handle("/getAllPosts", routerMiddleware(app, handlers.GetAllPosts(app)))
 	mux.Handle("/submitComment", routerMiddleware(app, handlers.SubmitComment(app)))
-	mux.Handle("/websocket", routerMiddleware(app, handlers.IndexWs(app))) // websocket stuff here
+	mux.Handle("/websocket", routerMiddleware(app, handlers.IndexWs(app)))                 // websocket stuff here
+	mux.Handle(handlers.CREATE_CHAT_URL, routerMiddleware(app, handlers.OpenChat(app)))    // websocket stuff here
+	mux.Handle(handlers.JOIN_CHAT_URL, routerMiddleware(app, handlers.JoinGroupChat(app))) // websocket stuff here
 	mux.Handle("/checkAuth", routerMiddleware(app, passAuth()))                            // for initial page loading to check if a user is logged in
 	return mux
 }

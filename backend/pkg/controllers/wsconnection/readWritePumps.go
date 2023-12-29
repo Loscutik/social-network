@@ -8,14 +8,12 @@ import (
 	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/chat"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wshub"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"github.com/gorilla/websocket"
 )
-
-
 
 const (
 	// Time allowed to write a message to the peer.
@@ -151,7 +149,7 @@ func (uc *UsersConnection) WritePump(app *application.Application) {
 	}
 }
 
-func writeMessage(app *application.Application, w io.WriteCloser, message []byte, currentClient *chat.Client) error {
+func writeMessage(app *application.Application, w io.WriteCloser, message []byte, currentClient *wshub.Client) error {
 	_, err := w.Write(message)
 	if err != nil {
 		return err
@@ -164,10 +162,10 @@ func writeMessage(app *application.Application, w io.WriteCloser, message []byte
 	return nil
 }
 
-func DeleteClientAndSendUserOffline(app *application.Application, uc *UsersConnection, client *chat.Client) error {
+func DeleteClientAndSendUserOffline(app *application.Application, uc *UsersConnection, client *wshub.Client) error {
 	app.Hub.UnRegisterClientFromHub(client)
 	if client.UserID != "" {
-		return SendOfflineUserToUsers(app, uc, client.UserID, client.UserName) //TODO make it use broadcasting
+		return SendOfflineUserToUsers(app, uc, client.UserID, client.UserName) // TODO make it use broadcasting
 	}
 	return nil
 }
@@ -187,7 +185,7 @@ func SendOfflineUserToUsers(app *application.Application, currConnection *UsersC
 	for _, client := range onlineUsers {
 		err := currConnection.SendMessageToOtherClient(app, client, webmodel.OfflineUser, userOff)
 		if err != nil {
-			errs = errors.Join(errs, currConnection.ErrHelper(app,"SendOfflineUserToUsers failed", err))
+			errs = errors.Join(errs, currConnection.ErrHelper(app, "SendOfflineUserToUsers failed", err))
 		}
 	}
 	if errs != nil {
