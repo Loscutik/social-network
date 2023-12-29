@@ -3,7 +3,7 @@ import { onMounted, ref } from 'vue';
 import { routerParams } from '../../js_modules/models/routeParamModel';
 import { followersComponent } from '../../js_modules/reactive_elements/followerComponent'
 import { useRoute } from 'vue-router';
-
+import ListLinkElement from './navbar_components/ListLinkElement.vue';
 onMounted(() => {
 })
 const fakeFollowers = {
@@ -14,7 +14,7 @@ const fakeFollowers = {
             { id: "112erty", userName: "auuuu" },
             { id: "112wert", userName: "aeeeee" },
 ]} ;
-//followersComponent.value.renderFollowers(fakeFollowers)
+followersComponent.value.renderFollowers(fakeFollowers)
 </script>
 
 <template>
@@ -25,9 +25,7 @@ const fakeFollowers = {
           </div>
           <ul class="p-3 overflow-y-auto h-screen">
             <li v-for="follower in followersComponent.followers" class="flex mb-2 items-center chatlist cursor-pointer">
-                <router-link :to="new routerParams('profile', follower.id)" class="flex cursor-pointer text-black">
-                    <img src="/favicon.ico" class="mr-2 h-8 w-8 rounded-full"/> <!-- Replace with actual follower avatar -->
-                    <p class="text-sm font-medium pt-1.5">{{ follower.userName }}</p></router-link>
+                <ListLinkElement :link-location="'profile'" :link-name="follower.userName" :link-param="follower.id"></ListLinkElement>
             </li>
         </ul>
         </div>

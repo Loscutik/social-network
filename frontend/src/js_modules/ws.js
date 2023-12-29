@@ -47,9 +47,19 @@ class Socket {
     closeWebsocket() {
         this.connection.close()
     }
-    request(type, payload) { // handles the websocket message and converts to json as well
+    request(type, payload) { // handles the websocket request message and converts to json as well
         const init = JSON.stringify(new payloadModel(type, payload));
         this.connection.send(init);
+    }
+    loadPageAfterWsOpen(loadPageFunction) {
+        if (this.connection.readyState == 1) {
+          loadPageFunction();
+        } else {
+          this.connection.addEventListener("open", (e) => {
+            loadPageFunction();
+            e.target.removeEventListener("open", e);
+          });
+        }
     }
 }
 

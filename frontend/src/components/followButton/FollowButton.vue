@@ -2,14 +2,16 @@
     import { onMounted } from 'vue';
     import { followersComponent } from '../../js_modules/reactive_elements/followerComponent';
     import { currentUser } from '../../js_modules/reactive_elements/userComponent';
-
+    import { useRoute } from 'vue-router';
     const route = useRoute().params.id
     function followUser() {
         followersComponent.value.followUser(route)
     }
-    onMounted({
+    function unfollowUser() {
 
-    })
+    }
+
+
 </script>
 
 <template>

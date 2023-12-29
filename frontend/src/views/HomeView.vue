@@ -17,18 +17,12 @@ const route = useRoute().params.id // the current id of the route
     postsComponent.value.getMainPosts(offset.value)
   }
   
-    
-  onMounted(()  => {
-    if (ws.connection.readyState == 1) {
-      getNewPosts()
-    } else {
-      ws.connection.addEventListener("open", (event) => {
-        console.log(ws.connection.readyState)
-        getNewPosts()
-      });
-    }
-  })
-  // add check if websocket is loaded
+  function loadPageInfo() {
+    getNewPosts()
+  }
+
+
+  ws.loadPageAfterWsOpen(loadPageInfo)
   const newPostText="Add new post"
 </script>
 

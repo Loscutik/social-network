@@ -22,6 +22,9 @@ export const followersComponent = ref({
     console.log(userID);
     //ws.request("followUser", userID)
   },
+  unFollowUser(userID) {
+    //ws.request("unFollowUser", userID)
+  },
   isFollowingUser(userID) {
     console.log(userID);
     //ws.request("isFollowingUser", userID)

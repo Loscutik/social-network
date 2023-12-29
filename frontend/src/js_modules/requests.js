@@ -1,3 +1,4 @@
+import { currentUser } from "./reactive_elements/userComponent"
 import ws from "./ws"
 
 export async function sendLogin(event) {
@@ -68,29 +69,3 @@ export async function sendRegister(event) {
         alert(err)
     }
 }
-
-export async function sendLogout() {
-    const init = {
-        method: "POST",
-        credentials: 'include', // this will send the cookie in the request
-    }
-    try {
-        const resp = await fetch("http://localhost:8000/logout", init)
-        if (resp.ok) {
-            
-            ws.closeWebsocket()
-            document.cookie = "userLoggedIn=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"; 
-            window.location.href = "/login";
-            console.log("ws readyState: ", ws.connection.readyState)
-            console.log("logout ok");
-        } else {
-            
-            const parsedResp = await resp.json()
-            throw new Error(parsedResp)
-        }
-    } catch (err) {
-        console.log(err)
-        alert(err)
-    }
-}
-

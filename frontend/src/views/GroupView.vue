@@ -22,13 +22,7 @@ import PostList from '../components/posts/PostList.vue';
       groupMembersComponent.value.getMembers(groupID)
   }
   onMounted(()  => {
-    if (ws.connection.readyState == 1) {
-      loadPageData()
-    } else {
-      ws.connection.addEventListener("open", (event) => {
-        loadPageData()
-      });
-    }
+    ws.loadPageAfterWsOpen(loadPageData)
   })
   
 </script>

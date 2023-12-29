@@ -6,28 +6,26 @@
   import { useRoute } from 'vue-router';
 import { postsComponent } from '../js_modules/reactive_elements/postComponent';
 import { followersComponent } from '../js_modules/reactive_elements/followerComponent'
-import { currentUser } from '../js_modules/reactive_elements/userComponent';
+import { currentUser, userComponent } from '../js_modules/reactive_elements/userComponent';
 import Chatlist from '../components/chat/Chatlist.vue';
 import PostList from '../components/posts/PostList.vue';
-
+import ProfileDataBox from "../components/ProfileDataBox.vue";
   function getNewPosts() { // have this activate when at the bottom of posts
       postsComponent.value.getUserPosts(route, offset.value)
     }
   const route = useRoute().params.id
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function loadPage() {
+    userComponent.value.getUserInfo(route)
     followersComponent.value.getFollowers(route)
     getNewPosts()
   }
   
   onMounted(()  => {
-    if (ws.connection.readyState == 1) {
-      loadPage()
-    } else {
-      ws.connection.addEventListener("open", (event) => {
-        loadPage()
-      });
-    }
+    //currentUser.value.checkUserExists(route) // check if user exists in backend, if not then redirect to 404 not found page
+    
+
+    ws.loadPageAfterWsOpen(loadPage)
   })
   
 </script>
@@ -38,15 +36,8 @@ import PostList from '../components/posts/PostList.vue';
   <Chatlist></Chatlist>
   <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
     <div id="pageInfo" class="centerContent flex flex-col bg-blue-100 rounded mt-16 w-20 h-100">
-      <div class="flex flex-col bg-[#423955] h-30 w-50"> <!-- Avatar -->
-        <img src="/favicon.ico" class="flex bg-[#ffffff] w-40 mt-10 ml-60">
-      </div> 
-        <p class="mt-10">First Name <span> Nickname </span> Last Name</p>
-        <p>Email</p>
-        <p>Password</p>
-        <p>Date of Birth</p>
-        <p>About Me</p>
-        <button :key="route" v-if="currentUser.userInfo.id != route" @click="followUser" class="flex hoverButton items-center justify-center text-center font-bold w-50 ml-40 mr-40 mt-8 gradient-container rounded cursor-pointer h-10 text-white">Follow User</button>
+      <ProfileDataBox></ProfileDataBox>
+        
     </div>
     <PostList></PostList>
       <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>
