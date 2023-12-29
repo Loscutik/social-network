@@ -44,7 +44,7 @@ func NewHub() *Hub {
 		// OnlineUsersRequest: make(chan *Client),
 	}
 	uniRoom := createRoom(hub, UNIVERSAL_ROOM)
-	hub.rooms.Set("universal", uniRoom)
+	hub.rooms.Set(UNIVERSAL_ROOM, uniRoom)
 	hub.UniRoom = uniRoom
 
 	return hub

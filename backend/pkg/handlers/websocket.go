@@ -115,7 +115,7 @@ func handleLogoutAction(conn *websocket.Conn, msg models.Message) {
 func IndexWs(app *application.Application) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
-		fmt.Println(r.URL.Path)
+		fmt.Println("IndexWs url: ", r.URL.Path)
 		sess, ok := r.Context().Value(CTX_USER).(*session.Session)
 		if !ok {
 			errorhandle.Forbidden(app, w, r, "error getting session from request context")
@@ -138,7 +138,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 
 		client, ok := wshub.NewClient(app.Hub, sess.User.ID, sess.User.UserName, app.Hub.UniRoom, conn, nil, nil)
 		if !ok {
-			errorhandle.ServerError(app, w, r, "cant create a client in Universal room", errors.New("Universal room does not exist"))
+			errorhandle.ServerError(app, w, r, "cant create a client in Universal room", errors.New("universal room does not exist"))
 			return
 		}
 		currentConnection := &wsconnection.UsersConnection{
