@@ -34,3 +34,26 @@ func ReplyUserProfile(app *application.Application, currConnection *wsconnection
 	}
 	return user, nil
 }
+
+func ReplyGetUserProfile(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	userID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid userID '%s'", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(userID) {
+		return nil, currConnection.BadRequestHelper(app, message, "userID is empty")
+	}
+
+	user, err := app.DBModel.GetUserByID(userID)
+	if errors.Is(err, models.ErrNoRecords) {
+		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
+	}
+	if err != nil {
+		return nil, currConnection.ErrHelper(app, "get user from DB failed", err)
+	}
+	if user == nil {
+		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
+	}
+	return user, nil
+}

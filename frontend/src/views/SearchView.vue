@@ -20,14 +20,12 @@ import SearchResultList from '../components/search/SearchResultList.vue';
 </script>
 
 <template>
-  <div id="mainPage" class="content-center flex flex-col bg-[#faf7f2] h-screen">
-
-    <Navbar></Navbar>
-    <LeftMainPageInfoBar></LeftMainPageInfoBar>
-    <SearchResultList></SearchResultList>
-    <Chatlist></Chatlist>
-    <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>
-    <Chat v-if="chatComponent.isChatOpen"/> -->
-
+    <div class="page-content bg-[#faf7f2] grid grid-cols-10">
+      <Navbar class="col-span-10"></Navbar>
+      <LeftMainPageInfoBar class="col-span-2"></LeftMainPageInfoBar>
+      <div id="postArea" class="col-span-6 content-center items-center">
+        <SearchResultList></SearchResultList>
+      </div>
+      <Chatlist></Chatlist>
   </div>
 </template>

@@ -48,6 +48,11 @@ export const userComponent = ref({
     }
   },
   getUserInfo(userID) {
-    ws.request("getUserInfo", userID)
-  }
+    ws.request("getUserProfile", userID);
+  },
+  renderUserInfo(payload) {
+    Object.assign(this.userInfo, payload.data);
+    this.loaded = true;
+    console.log(userComponent.value.userInfo)
+  },
 });

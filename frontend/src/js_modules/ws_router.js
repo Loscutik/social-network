@@ -2,7 +2,8 @@ import { commentsComponent } from "./reactive_elements/commentsComponent"
 import { followersComponent } from "./reactive_elements/followerComponent";
 import { groupListComponent, groupMembersComponent } from "./reactive_elements/groupsComponent"
 import { postsComponent } from "./reactive_elements/postComponent"
-import { currentUser } from "./reactive_elements/userComponent"
+import { searchComponent } from "./reactive_elements/searchComponent";
+import { currentUser, userComponent } from "./reactive_elements/userComponent"
 
 // routes the response from websocket to various functions for components
 
@@ -42,8 +43,16 @@ export const wsResponseRouter = {
   userFollowers(payload) {
     followersComponent.value.renderFollowers(payload);
   },
-  // WIP
 
+
+
+  // WIP
+  getUserProfile(payload) {
+    userComponent.value.renderUserInfo(payload)
+  },
+  searchGroupsUsers(payload) {
+    searchComponent.value.renderSearchResults(payload)
+  },
   userFollowing(payload) {},
   createGroup(payload) {
     groupListComponent.value.renderGroups(payload);

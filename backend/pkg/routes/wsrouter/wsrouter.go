@@ -27,17 +27,21 @@ func CreateAPIwsrouters() {
 		//webmodel.OpenChat:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyOpenPrivateChat)),
 		webmodel.SendMessageToOpendChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToChat)),
 		//webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
-		webmodel.ChatPortion:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
+		webmodel.ChatPortion: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
 
 		webmodel.CreateGroup:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
 		webmodel.AddUserToGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAddUserToGroup)),
 		webmodel.GroupMembers:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
 		webmodel.UserGroups:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
 
-		webmodel.UserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserProfile)),
+		webmodel.UserProfile:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserProfile)),
+		webmodel.GetUserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetUserProfile)),
 
 		webmodel.UserFollowers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowers)),
 		webmodel.UserFollowing: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowing)),
+		webmodel.FollowUser:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFollowUser)), // TODO: get working with follow status etc
+
+		webmodel.SearchGroupsUsers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySearchGroupsUsers)),
 	}
 }
 

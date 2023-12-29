@@ -38,10 +38,14 @@ const (
 	GroupMembers   = "groupMembers"
 	UserGroups     = "userGroups"
 
-	UserProfile = "userProfile"
+	UserProfile    = "userProfile"
+	GetUserProfile = "getUserProfile"
 
 	UserFollowers = "userFollowers"
 	UserFollowing = "userFollowing"
+	FollowUser    = "followUser"
+
+	SearchGroupsUsers = "searchGroupsUsers"
 )
 
 var ErrWarning = errors.New("Warning")
@@ -78,11 +82,11 @@ func (m *WSMessage) CreateReplyToRequestMessage(result string, data any) (json.R
 }
 
 func CreateJSONMessage(messageType string, result string, data any) (json.RawMessage, error) {
-	wsMessage, err :=createWSMessage(messageType , result , data )
+	wsMessage, err := createWSMessage(messageType, result, data)
 	if err != nil {
 		return nil, fmt.Errorf("CreateJSONMessage failed: %v", err)
 	}
-	
+
 	jsonMessage, err := json.Marshal(wsMessage)
 	if err != nil {
 		return nil, fmt.Errorf("CreateJSONMessage failed: %v", err)

@@ -8,9 +8,7 @@ import { routerParams } from '../../js_modules/models/routeParamModel';
 
 <template>
     <div class="search">
-        <input type="text" class="searchBox" v-model="searchQuery" @click="yes" placeholder="Search users and groups">
-        <!-- <button v-if="searchQuery==''" class="material-icons">search</button> --> <!-- added this so that vue-router doesn't crash with empty string url parameter -->
-        <div v-if="searchQuery!=''"></div>
+        <input type="text" class="searchBox" v-model="searchQuery" placeholder="Search users and groups">
         <router-link  :to="new routerParams('search', searchQuery)" class="material-icons">search</router-link>
     </div>
 </template>
@@ -42,7 +40,7 @@ input {
 
 /* Add the focus effect to the .search so it contains the button */
 input:focus-within { 
-  background-color: 1px solid blue 
+  background-color: 1px solid rgb(0, 0, 255) 
 }
 
 </style>

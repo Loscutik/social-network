@@ -4,7 +4,7 @@ import ws from "../ws";
 export const searchComponent = ref({
     searchResults: [],
     getSearchResults(query) {
-        ws.request("search", query)
+        ws.request("searchGroupsUsers", query)
     },
     renderSearchResults(payload) {
         this.searchResults = payload.data
