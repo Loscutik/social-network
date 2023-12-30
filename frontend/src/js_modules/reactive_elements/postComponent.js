@@ -16,8 +16,8 @@ export const postsComponent = ref({
     ws.request("newGroupPost", formToObj(event));
   },
   renderNewPost(payload) {
-    if (this.posts==null) {
-      this.posts = payload.data
+    if (this.posts.length == 0) { // to prevent errors
+      this.posts.push(payload.data)
     } else {
       this.posts.unshift(payload.data);
     }
