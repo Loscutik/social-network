@@ -12,7 +12,7 @@ export const currentUser = ref({
     lastName: "",
     sessionUuid: "",
     userName: "",
-    profileType: "",
+    profileType: "Private",
     aboutMe: "",
   },
   loaded: false,
@@ -23,6 +23,9 @@ export const currentUser = ref({
   changeProfileType() {
     ws.request("changeProfileType", this.userInfo.id);
   },
+  renderProfileType(payload) {
+    this.userInfo.profileType = payload.data
+  }
 });
 
 export const userComponent = ref({
@@ -44,7 +47,7 @@ export const userComponent = ref({
   },
   renderUserExist(payload) {
     if (!payload.data.exists) {
-      window.location.href = "/userNotFound";
+      window.location.href = "/pageNotFound";
     }
   },
   getUserInfo(userID) {
@@ -53,6 +56,5 @@ export const userComponent = ref({
   renderUserInfo(payload) {
     Object.assign(this.userInfo, payload.data);
     this.loaded = true;
-    console.log(userComponent.value.userInfo)
   },
 });

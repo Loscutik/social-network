@@ -16,7 +16,7 @@ import SearchBar from '../search/SearchBar.vue';
       </router-link>
       
     <div class="navbar-items flex justify-end items-center pl-4 pr-6 w-full">
-      
+      <SearchBar></SearchBar>
       <!-- the v-if is so that the router doesn't crash when there is an empty string -->
       <div class="flex justify-between mr-8">
         
@@ -24,7 +24,6 @@ import SearchBar from '../search/SearchBar.vue';
         {{ currentUser.userInfo.userName }} <i class="material-icons mr-4 ml-4">account_circle</i></router-link>
       <CreateNewGroupBox/>
       <NotificationBox/>
-      <SearchBar></SearchBar>
     </div>
       <LogoutButton/>
     </div>

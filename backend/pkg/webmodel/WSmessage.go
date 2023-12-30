@@ -41,9 +41,10 @@ const (
 	UserProfile    = "userProfile"
 	GetUserProfile = "getUserProfile"
 
-	UserFollowers = "userFollowers"
-	UserFollowing = "userFollowing"
-	FollowUser    = "followUser"
+	UserFollowers   = "userFollowers"
+	UserFollowing   = "userFollowing"
+	FollowUser      = "followUser"
+	GetFollowStatus = "getFollowStatus"
 
 	NewNotification = "newNotification"
 

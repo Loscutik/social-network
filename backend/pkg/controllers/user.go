@@ -22,7 +22,7 @@ func ReplyGetUserProfile(app *application.Application, currConnection *wsconnect
 	}
 
 	user, err := app.DBModel.GetUserByID(userID)
-	fmt.Printf("user: %s\n", user.StringFull())
+	//fmt.Printf("user: %s\n", user.StringFull())
 	if errors.Is(err, models.ErrNoRecords) {
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
 	}
@@ -34,4 +34,3 @@ func ReplyGetUserProfile(app *application.Application, currConnection *wsconnect
 	}
 	return user, nil
 }
-

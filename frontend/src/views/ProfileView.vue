@@ -2,7 +2,7 @@
   import Navbar from "../components/navbars/Navbar.vue";
   import LeftProfileFollowerInfoBar from '../components/navbars/LeftProfileFollowerInfoBar.vue';
   import ws from '../js_modules/ws';
-  import { onMounted, ref } from 'vue';
+  import { onBeforeMount, onMounted, ref } from 'vue';
   import { useRoute } from 'vue-router';
 import { postsComponent } from '../js_modules/reactive_elements/postComponent';
 import { followersComponent } from '../js_modules/reactive_elements/followerComponent'
@@ -18,13 +18,12 @@ import ProfileDataBox from "../components/ProfileDataBox.vue";
   function loadPage() {
     userComponent.value.getUserInfo(route)
     followersComponent.value.getFollowers(route)
+    followersComponent.value.getFollowing(route)
     getNewPosts()
   }
-  
+  onBeforeMount(() => {
+  })
   onMounted(()  => {
-    //currentUser.value.checkUserExists(route) // check if user exists in backend, if not then redirect to 404 not found page
-    
-
     ws.loadPageAfterWsOpen(loadPage)
   })
   
@@ -35,7 +34,7 @@ import ProfileDataBox from "../components/ProfileDataBox.vue";
   <Navbar></Navbar>
   <Chatlist></Chatlist>
   <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
-    <div id="pageInfo" class="centerContent flex flex-col bg-blue-100 rounded mt-16 w-20 h-100">
+    <div id="pageInfo" class="centerContent flex flex-col bg-[#ffffff] border border-gray-200 rounded mt-16 w-20 h-100">
       <ProfileDataBox></ProfileDataBox>
         
     </div>
