@@ -1,4 +1,4 @@
-CREATE TABLE notifications (
+CREATE TABLE 'notifications' (
     target TEXT,
     source TEXT,
     type TEXT,

@@ -46,6 +46,8 @@ const (
 	FollowUser      = "followUser"
 	GetFollowStatus = "getFollowStatus"
 
+	NewNotification = "newNotification"
+
 	SearchGroupsUsers = "searchGroupsUsers"
 )
 

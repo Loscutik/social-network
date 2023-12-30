@@ -112,7 +112,7 @@ func handleLogoutAction(conn *websocket.Conn, msg models.Message) {
 */
 
 // IndexWs handles websocket requests from the main page. URL: /ws
-func IndexWs(app *application.Application) http.HandlerFunc {
+func IndexWs(app *application.Application, wsReplyersSet wsconnection.WSmux) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var err error
 		fmt.Println("IndexWs url: ", r.URL.Path)
@@ -144,6 +144,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 		currentConnection := &wsconnection.UsersConnection{
 			Session: sess,
 			Client:  client,
+			Repliers: wsReplyersSet,
 		}
 
 		if currentConnection.Session.IsLoggedin() {
@@ -163,7 +164,7 @@ func IndexWs(app *application.Application) http.HandlerFunc {
 			return
 		}
 
-		go currentConnection.ReadPump(app, w)
+		go currentConnection.ReadPump(app)
 	}
 }
 
@@ -180,7 +181,7 @@ func logErrorAndCloseConn(app *application.Application, conn *websocket.Conn, er
 	}
 }
 
-func OpenChat(app *application.Application) http.HandlerFunc {
+func OpenChat(app *application.Application, wsReplyersSet wsconnection.WSmux) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// create chat and join current user to it
 		var err error
@@ -228,13 +229,14 @@ func OpenChat(app *application.Application) http.HandlerFunc {
 		currentConnection := &wsconnection.UsersConnection{
 			Session: sess,
 			Client:  client,
+			Repliers: wsReplyersSet,
 		}
 		// the connection will be closed in WritePump or ReadPump functions
 		app.InfoLog.Printf("New client in room '%s' is created: %s", chatRoom, currentConnection.Client)
 
 		go currentConnection.WritePump(app)
 
-		go currentConnection.ReadPump(app, w)
+		go currentConnection.ReadPump(app)
 
 		app.InfoLog.Printf("User '%s' opened %s chat id '%s'.", sess.User, chatType, chat.ID)
 
@@ -311,7 +313,7 @@ func getChatRoom(hub *wshub.Hub, chatID string, chatType string) (*wshub.Room, e
 	return chatRoom, nil
 }
 
-func JoinGroupChat(app *application.Application) http.HandlerFunc {
+func JoinGroupChat(app *application.Application, wsReplyersSet wsconnection.WSmux) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// create chat and join current user to it
 		var err error
@@ -353,13 +355,14 @@ func JoinGroupChat(app *application.Application) http.HandlerFunc {
 		currentConnection := &wsconnection.UsersConnection{
 			Session: sess,
 			Client: client,
+			Repliers: wsReplyersSet,
 		}
 		// the connection will be closed in WritePump or ReadPump functions
 		app.InfoLog.Printf("New client in room '%s' is created: %s", chatRoom, currentConnection.Client)
 
 		go currentConnection.WritePump(app)
 
-		go currentConnection.ReadPump(app, w)
+		go currentConnection.ReadPump(app)
 
 		app.InfoLog.Printf("User '%s' joined to chat id '%s'.", sess.User, chatRoom.ID)
 

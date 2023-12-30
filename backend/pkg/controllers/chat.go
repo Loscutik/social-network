@@ -13,7 +13,6 @@ import (
 )
 
 func OpenPrivateChat(app *application.Application, userID, recepientID string) (models.Chat, error) {
-
 	chat, err := app.DBModel.GetPrivateChat(userID, recepientID)
 	if errors.Is(err, models.ErrNoRecords) {
 		return createChat(app, userID, recepientID)
@@ -33,12 +32,12 @@ func OpenPrivateChat(app *application.Application, userID, recepientID string) (
 func ReplySendMessageToChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	chatMessage, err := parse.PayloadToChatMessage(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for a chat message: '%s'", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a chat message: '%s'", message.Payload), err)
 	}
 
 	errmessage := chatMessage.Validate()
 	if errmessage != "" {
-		return nil, currConnection.BadRequestHelper(app, message, errmessage)
+		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
 	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.Room.ID, currConnection.Session.User.ID, chatMessage.Content, nil, chatMessage.DateCreate)
@@ -49,7 +48,7 @@ func ReplySendMessageToChat(app *application.Application, currConnection *wsconn
 
 	wsMessage, err := createWsMessage(app, currConnection, chatMessage, id)
 	if err != nil {
-		return nil, currConnection.ErrCreateMessage(app, err)
+		return nil, currConnection.WSErrCreateMessage(app, err)
 	}
 
 	app.Hub.BroadcastMessageInRoom(wsMessage, currConnection.Client.Room)
@@ -60,7 +59,7 @@ func ReplySendMessageToChat(app *application.Application, currConnection *wsconn
 func ReplyChatPortion(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	offset, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
 	}
 
 	chat := models.Chat{
@@ -71,7 +70,7 @@ func ReplyChatPortion(app *application.Application, currConnection *wsconnection
 
 	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(currConnection.Client.Room.ID, CHAT_MESSAGES_PORTION, offset)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "get the next portion of chat messages from DB failed", err)
+		return nil, currConnection.WSError(app, "get the next portion of chat messages from DB failed", err)
 	}
 
 	app.InfoLog.Printf("Send the next portion of messages to private chat id: '%s'.", currConnection.Client.Room.ID)

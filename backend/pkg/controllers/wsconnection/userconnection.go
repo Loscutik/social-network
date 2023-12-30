@@ -8,33 +8,10 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
-type Replier interface {
-	SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error
-}
-
-type (
-	FuncReplyCreator func(*application.Application, *UsersConnection, webmodel.WSMessage) (any, error)
-	FuncReplier      func(*application.Application, *UsersConnection, webmodel.WSMessage) error
-)
-
-var Repliers map[string]Replier
-
-func (fRC FuncReplyCreator) SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error {
-	replyData, err := fRC(app, currConnection, wsMessage)
-	if err != nil {
-		return err
-	}
-
-	return currConnection.SendReply(app, wsMessage, replyData)
-}
-
-func (fR FuncReplier) SendReply(app *application.Application, currConnection *UsersConnection, wsMessage webmodel.WSMessage) error {
-	return fR(app, currConnection, wsMessage)
-}
-
 type UsersConnection struct {
 	Session *session.Session
 	Client  *wshub.Client
+	Repliers WSmux
 }
 
 /*
@@ -44,10 +21,10 @@ otherwise sends an error message to the websocket connection ('conn') and return
 func (uc *UsersConnection) CheckLoggedStatus(app *application.Application, requestMessage webmodel.WSMessage) error {
 	_, err := uc.Session.Tidy(app)
 	if err != nil {
-		return uc.ErrHelper(app, "invalid session status", err)
+		return uc.WSError(app, "invalid session status", err)
 	}
 	if !uc.Session.IsLoggedin() {
-		return uc.BadRequestHelper(app, requestMessage, "not logged in")
+		return uc.WSBadRequest(app, requestMessage, "not logged in")
 	}
 
 	return nil
@@ -59,7 +36,7 @@ sends to uc.Client a successful reply to the requestMessage with the data as pay
 func (uc *UsersConnection) SendReply(app *application.Application, requestMessage webmodel.WSMessage, data any) error {
 	wsMessage, err := requestMessage.CreateReplyToRequestMessage("success", data)
 	if err != nil {
-		return uc.ErrCreateMessage(app, err)
+		return uc.WSErrCreateMessage(app, err)
 	}
 
 	uc.Client.WriteMessage(wsMessage)
@@ -70,7 +47,7 @@ func (uc *UsersConnection) SendReply(app *application.Application, requestMessag
 func (uc *UsersConnection) SendSuccessMessage(app *application.Application, messageType string, data any) error {
 	wsMessage, err := webmodel.CreateJSONMessage(messageType, "success", data)
 	if err != nil {
-		return uc.ErrCreateMessage(app, err)
+		return uc.WSErrCreateMessage(app, err)
 	}
 
 	uc.Client.WriteMessage(wsMessage)
@@ -80,9 +57,19 @@ func (uc *UsersConnection) SendSuccessMessage(app *application.Application, mess
 func (uc *UsersConnection) SendMessageToOtherClient(app *application.Application, recipient *wshub.Client, messageType string, data any) error {
 	wsMessage, err := webmodel.CreateJSONMessage(messageType, "success", data)
 	if err != nil {
-		return uc.ErrCreateMessage(app, err)
+		return uc.WSErrCreateMessage(app, err)
 	}
 
 	recipient.WriteMessage(wsMessage)
+	return nil
+}
+
+func (uc *UsersConnection) SendMessageToUser(app *application.Application, userID string, messageType string, data any) error {
+	wsMessage, err := webmodel.CreateJSONMessage(messageType, "success", data)
+	if err != nil {
+		return uc.WSErrCreateMessage(app, err)
+	}
+
+	app.Hub.SendMessageToUsers(wsMessage, []string{userID})
 	return nil
 }

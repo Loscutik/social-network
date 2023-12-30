@@ -20,21 +20,13 @@ export const followersComponent = ref({
     this.following = payload.data; // displays the followers
   },
   followUser(userID) {
-    const users = {
-      followerID : currentUser.value.userInfo.id,
-      followingID: userID
-    }
-    ws.request("followUser", users)
+    ws.request("followUser", userID)
   },
   unFollowUser(userID) {
     //ws.request("unFollowUser", userID)
   },
   getFollowStatus(userID) {
-    const users = {
-      //followerID: currentUser.value.userInfo.id,
-      followingID: userID,
-    };
-    ws.request("getFollowStatus", users)
+    ws.request("getFollowStatus", userID)
   },
   renderFollowStatus(payload) {
     this.followStatus = payload.data

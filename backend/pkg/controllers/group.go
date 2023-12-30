@@ -15,12 +15,12 @@ import (
 func ReplyCreateGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	groupData, err := parse.PayloadToGroup(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for a new group: %s", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a new group: %s", message.Payload), err)
 	}
 
 	errmessage := groupData.Validate()
 	if errmessage != "" {
-		return nil, currConnection.BadRequestHelper(app, message, errmessage)
+		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
 	groupData.DateCreate = time.Now() // TODO get date from FrontEnd
@@ -47,12 +47,12 @@ func ReplyCreateGroup(app *application.Application, currConnection *wsconnection
 func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userGroup, err := parse.PayloadToUserInGroup(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
 
 	errmessage := userGroup.Validate()
 	if errmessage != "" {
-		return nil, currConnection.BadRequestHelper(app, message, errmessage)
+		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
 	err = app.DBModel.AddUserToGroup(userGroup.GroupID, userGroup.UserID)
@@ -67,16 +67,16 @@ func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnect
 func ReplyGroupMembers(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	groupID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for groupID: %s", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for groupID: %s", message.Payload), err)
 	}
 
 	if webmodel.IsEmpty(groupID) {
-		return nil, currConnection.BadRequestHelper(app, message, "groupID is empty")
+		return nil, currConnection.WSBadRequest(app, message, "groupID is empty")
 	}
 
 	members, err := app.DBModel.GetListOfMembers(groupID)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "getting list of members from DB failed", err)
+		return nil, currConnection.WSError(app, "getting list of members from DB failed", err)
 	}
 
 	return members, nil
@@ -85,14 +85,14 @@ func ReplyGroupMembers(app *application.Application, currConnection *wsconnectio
 func ReplyUserGroups(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
 	if webmodel.IsEmpty(userID) {
-		return nil, currConnection.BadRequestHelper(app, message, "userID is empty")
+		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
 	}
 	groups, err := app.DBModel.GetListOfUserGroups(userID) // get list of groups
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "getting list of members from DB failed", err)
+		return nil, currConnection.WSError(app, "getting list of members from DB failed", err)
 	}
 
 	return groups, nil
@@ -112,7 +112,7 @@ func saveGroupToDB(app *application.Application, currConnection *wsconnection.Us
 }
 
 func OpenGroupChat(app *application.Application, groupID string) (models.Chat, error) {
-	groupChat:=models.Chat{ID: groupID, Type: models.GROUP_CHAT}
+	groupChat := models.Chat{ID: groupID, Type: models.GROUP_CHAT}
 	var err error
 	groupChat.Name, err = app.DBModel.GetGroupNameByID(groupID)
 	if errors.Is(err, models.ErrNoRecords) {

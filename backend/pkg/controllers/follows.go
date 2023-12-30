@@ -5,6 +5,7 @@ import (
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
@@ -12,16 +13,16 @@ import (
 func ReplyUserFollowers(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
 
 	if webmodel.IsEmpty(userID) {
-		return nil, currConnection.BadRequestHelper(app, message, "userID is empty")
+		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
 	}
 
 	followers, err := app.DBModel.GetFollowers(userID)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "getting list of followers from DB failed", err)
+		return nil, currConnection.WSError(app, "getting list of followers from DB failed", err)
 	}
 
 	return followers, nil
@@ -30,49 +31,46 @@ func ReplyUserFollowers(app *application.Application, currConnection *wsconnecti
 func ReplyUserFollowing(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
 
 	if webmodel.IsEmpty(userID) {
-		return nil, currConnection.BadRequestHelper(app, message, "userID is empty")
+		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
 	}
 
 	followings, err := app.DBModel.GetFollowing(userID)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "getting list of followings from DB failed", err)
+		return nil, currConnection.WSError(app, "getting list of followings from DB failed", err)
 	}
 
 	return followings, nil
 }
 
 func ReplyFollowUser(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	users, err := parse.PayloadToFollows(message.Payload)
+	userID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
-	// skip some error checks for time saving TODO
-	/* if webmodel.IsEmpty(userID) {
-		return nil, currConnection.BadRequestHelper(app, message, "userID is empty")
-	} */
-
-	followStatus, err := app.DBModel.AddFollowing(users.FollowerID, users.FollowingID)
+	if webmodel.IsEmpty(userID) {
+		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
+	}
+	user, err := app.DBModel.GetUserByID(userID)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "getting list of followings from DB failed", err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("getting user (id'%s')from DB  failed", userID), err)
 	}
+	if user.ProfileType == models.PRIVATE {
+		note, err := createNotificationFromUser(app, userID, currConnection.Session.User.ID,
+			models.NOTE_FOLLOW_REQUEST, fmt.Sprintf("%s wants to follow you", currConnection.Session.User.UserName))
+		if err != nil {
+			return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", userID), err)
+		}
+		currConnection.SendMessageToUser(app, userID, webmodel.NewNotification, note)
 
-	return followStatus, nil
-}
-
-func ReplyGetFollowStatus(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	users, err := parse.PayloadToFollows(message.Payload)
+		return "requested", nil
+	}
+	err = app.DBModel.AddFollowing(currConnection.Session.User.ID, userID)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+		return nil, currConnection.WSError(app, "insert following to DB failed", err)
 	}
-
-	followStatus, err := app.DBModel.GetFollowStatus(users.FollowingID, users.FollowerID)
-	if err != nil {
-		return nil, currConnection.ErrHelper(app, "getting list of followings from DB failed", err)
-	}
-
-	return followStatus, nil
+	return "done", nil
 }

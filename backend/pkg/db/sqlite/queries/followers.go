@@ -97,7 +97,16 @@ func (dbm *DBModel) GetFollows(userID string) ([]models.UserBase, error) {
 	return users, nil
 }
 
-func (dbm *DBModel) AddFollowing(followerID, followingID string) (string, error) {
+func (dbm *DBModel) AddFollowing(followerID, followingID string) error {
+	q := `INSERT INTO followers (followerID, followingID) VALUES (?,?)`
+	_, err := dbm.DB.Exec(q, followerID, followingID)
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+/* func (dbm *DBModel) AddFollowing(followerID, followingID string) (string, error) {
 	var followStatus string // checks if profile type is private
 
 	q := `INSERT INTO followers (followerID, followingID, followStatus) VALUES (?,?, ?)`
@@ -107,7 +116,7 @@ func (dbm *DBModel) AddFollowing(followerID, followingID string) (string, error)
 	}
 
 	return followStatus, nil
-}
+} */
 
 func (dbm *DBModel) DeleteFollowing(followerID, followingID string) error {
 	q := `DELETE FROM followers WHERE followerID=? AND followingID=?`

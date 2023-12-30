@@ -2,8 +2,16 @@
   import { useRoute } from 'vue-router';
   import { currentUser, userComponent } from '../js_modules/reactive_elements/userComponent';
   import FollowButton from './followButton/FollowButton.vue';
+import { followersComponent } from '../js_modules/reactive_elements/followerComponent';
+import { computed, onMounted, ref } from 'vue';
+import ws from '../js_modules/ws';
+const followerAmount = computed(() => followersComponent.value.followers == null ? 0 : followersComponent.value.followers.length)
+const followingAmount = computed(() => followersComponent.value.following == null ? 0 : followersComponent.value.following.length)
   const route = useRoute().params.id
   userComponent.value.userInfo.aboutMe = "I am ugly and i'm proud"
+  
+  onMounted(() => {
+  })
 </script>
 
 
@@ -12,7 +20,7 @@
         <img src="/favicon.ico" class="flex bg-[#ffffff] w-40 mt-10 ml-60">
       </div> 
     <p class="mt-10 ml-8 mb-1 font-bold text-center text-4xl">{{ userComponent.userInfo.firstName }} <span> {{ userComponent.userInfo.userName }} </span> {{ userComponent.userInfo.lastName }} <i class="material-icons text-gray-400">edit</i></p>
-        <span class="text-center text-sm">5 followers | 25 follows</span>
+        <span class="text-center text-sm">{{ followerAmount }} followers | {{ followingAmount }} follows</span>
         <div class="border border-gray-300 rounded ml-40 mr-40 mt-10 mb-10 p-8 text-gray-900">
           <p><i class="material-icons text-gray-400 mr-1">mail</i> {{ userComponent.userInfo.email }}</p>
           <p><i class="material-icons text-gray-400 mr-1">cake</i> {{ userComponent.userInfo.dateOfBirth }}</p>

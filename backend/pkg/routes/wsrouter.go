@@ -1,4 +1,4 @@
-package wsrouter
+package routes
 
 import (
 	"errors"
@@ -9,13 +9,13 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
-//	replierAuthenticators = map[string]replierAuthenticator{
-//		webmodel.Register: replyRegister,
-//		webmodel.Login:    replyLogin,
-//		webmodel.Logout:   replyLogout,
-//	}
-func CreateAPIwsrouters() {
-	wsconnection.Repliers = map[string]wsconnection.Replier{
+const (
+	WS_REPLYERS_UNI = iota
+	WS_REPLYERS_CHAT
+)
+
+func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[string]Replier
+	return wsconnection.WSmux{
 		webmodel.PostsPortion:        sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPosts)),
 		webmodel.PostsPortionInGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPostsInGroup)),
 		webmodel.UserPostsPortion:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserPostsPortion)), // WIP
@@ -24,9 +24,9 @@ func CreateAPIwsrouters() {
 		webmodel.DeletePost:          sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyDeletePost)),
 		webmodel.NewComment:          sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyNewComment)),
 
-		//webmodel.OpenChat:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyOpenPrivateChat)),
+		// webmodel.OpenChat:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyOpenPrivateChat)),
 		webmodel.SendMessageToOpendChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToChat)),
-		//webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
+		// webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
 		webmodel.ChatPortion: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
 
 		webmodel.CreateGroup:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
@@ -34,16 +34,19 @@ func CreateAPIwsrouters() {
 		webmodel.GroupMembers:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
 		webmodel.UserGroups:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
 
-		webmodel.UserProfile:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserProfile)),
 		webmodel.GetUserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetUserProfile)),
 
-		webmodel.UserFollowers:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowers)),
-		webmodel.UserFollowing:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowing)),
-		webmodel.FollowUser:      sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFollowUser)), // TODO: get working with follow status etc
-		webmodel.GetFollowStatus: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetFollowStatus)),
+		webmodel.UserFollowers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowers)),
+		webmodel.UserFollowing: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowing)),
+		webmodel.FollowUser:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFollowUser)), // TODO: get working with follow status etc
+		//webmodel.GetFollowStatus: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetFollowStatus)),
 
 		webmodel.SearchGroupsUsers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySearchGroupsUsers)),
 	}
+}
+
+func CreateChatWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[string]Replier
+	return wsconnection.WSmux{}
 }
 
 var ErrNoPost = errors.New("could not find post")

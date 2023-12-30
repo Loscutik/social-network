@@ -18,13 +18,13 @@ import ProfileDataBox from "../components/ProfileDataBox.vue";
   function loadPage() {
     userComponent.value.getUserInfo(route)
     followersComponent.value.getFollowers(route)
+    followersComponent.value.getFollowing(route)
     getNewPosts()
   }
   onBeforeMount(() => {
-    ws.loadPageAfterWsOpen(loadPage)
-    
   })
   onMounted(()  => {
+    ws.loadPageAfterWsOpen(loadPage)
   })
   
 </script>

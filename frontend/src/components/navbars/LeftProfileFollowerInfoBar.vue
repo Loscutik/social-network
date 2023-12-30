@@ -14,7 +14,7 @@ const fakeFollowers = {
             { id: "112erty", userName: "auuuu" },
             { id: "112wert", userName: "aeeeee" },
 ]} ;
-followersComponent.value.renderFollowers(fakeFollowers)
+//followersComponent.value.renderFollowers(fakeFollowers)
 </script>
 
 <template>

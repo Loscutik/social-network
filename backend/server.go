@@ -7,9 +7,9 @@ import (
 	"net/http"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/routes"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/routes/wsrouter"
 )
 
 var port = "8000" // DB   *sqlite.DBModel
@@ -25,7 +25,7 @@ func main() {
 		log.Fatalln(err)
 	}
 
-	dbModel, err := sqlite.InitDB(testDB,versionDB)
+	dbModel, err := sqlite.InitDB(testDB, versionDB)
 	if err != nil {
 		log.Fatalf("Failed to initialize database: %v", err)
 	}
@@ -37,14 +37,16 @@ func main() {
 		log.Fatalln(err)
 	}
 
+	var wsHandlers [2]wsconnection.WSmux
+	wsHandlers[routes.WS_REPLYERS_UNI] = routes.CreateUniWsRoutes()
+	wsHandlers[routes.WS_REPLYERS_CHAT] = routes.CreateChatWsRoutes()
+
 	mux := http.NewServeMux()
-	app.Server.Handler = routes.CreateAPIroutes(mux, app)
+	app.Server.Handler = routes.CreateAPIroutes(mux, app, wsHandlers)
 
 	go app.Hub.Run()
 	app.InfoLog.Println("The chat Hub is running...")
 
-	wsrouter.CreateAPIwsrouters()
-	
 	log.Println("main: running server on port", port)
 	if err := app.Server.ListenAndServe(); err != nil {
 		app.ErrLog.Fatalf("main: couldn't start server: %v\n", err)

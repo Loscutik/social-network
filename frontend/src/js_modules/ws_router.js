@@ -60,10 +60,17 @@ export const wsResponseRouter = {
 
   followUser(payload) {
     console.log("follow user resp");
+    if (payload.data == "done") {
+      followersComponent.value.followStatus = "Following"
+    } else {
+      followersComponent.value.followStatus = "Requested";
+    }
     //followersComponent.value.renderFollowStatus(payload)
   },
 
-  userFollowing(payload) {},
+  userFollowing(payload) {
+    followersComponent.value.renderFollowing(payload);
+  },
   createGroup(payload) {
     groupListComponent.value.renderGroups(payload);
   },

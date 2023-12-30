@@ -20,13 +20,13 @@ gets a post from DB by its ID
 func getPost(app *application.Application, currConnection *wsconnection.UsersConnection, postId string, message webmodel.WSMessage) (*models.Post, error) {
 	post, err := app.DBModel.GetPostByID(postId, currConnection.Session.User.ID)
 	if errors.Is(err, models.ErrNoRecords) {
-		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("cannot find a post with id '%s'", postId))
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("cannot find a post with id '%s'", postId))
 	}
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "get post from DB failed", err)
+		return nil, currConnection.WSError(app, "get post from DB failed", err)
 	}
 	if post == nil {
-		return nil, currConnection.BadRequestHelper(app, message, fmt.Sprintf("cannot find a post with id '%s'", postId))
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("cannot find a post with id '%s'", postId))
 	}
 
 	return post, nil
@@ -38,7 +38,7 @@ gets 'limit' posts from DB, skips last 'offset' posts
 func getPosts(app *application.Application, currConnection *wsconnection.UsersConnection, limit, offset int) ([]*models.Post, error) {
 	posts, err := app.DBModel.GetFiltredPosts(models.Filter{}, currConnection.Session.User.ID, limit, offset)
 	if err != nil {
-		return nil, currConnection.ErrHelper(app, "getting posts from DB failed", err)
+		return nil, currConnection.WSError(app, "getting posts from DB failed", err)
 	}
 
 	createPostsPreview(posts)
@@ -59,11 +59,10 @@ func createPostsPreview(posts []*models.Post) {
 	}
 }
 
-
-func handleErrAddToDB(app *application.Application,uc *wsconnection.UsersConnection, requestMessage webmodel.WSMessage, description string, err error) error {
+func handleErrAddToDB(app *application.Application, uc *wsconnection.UsersConnection, requestMessage webmodel.WSMessage, description string, err error) error {
 	errmessage := fmt.Sprintf("save %s in DB failed", description)
 	if strings.Contains(err.Error(), "constraint") {
-		return uc.BadRequestHelper(app, requestMessage, fmt.Sprintf("%s: %v", errmessage, err))
+		return uc.WSBadRequest(app, requestMessage, fmt.Sprintf("%s: %v", errmessage, err))
 	}
-	return uc.ErrHelper(app, errmessage, err)
+	return uc.WSError(app, errmessage, err)
 }

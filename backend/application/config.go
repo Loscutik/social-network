@@ -15,7 +15,6 @@ import (
 type Application struct {
 	ErrLog  *log.Logger
 	InfoLog *log.Logger
-	// View      *view.View
 	Hub      *wshub.Hub
 	DBModel  *queries.DBModel
 	Upgrader websocket.Upgrader
@@ -26,11 +25,6 @@ func New(dbModel *queries.DBModel, serverAddress string) *Application {
 	application := &Application{}
 
 	application.ErrLog, application.InfoLog = logger.CreateLoggers()
-
-	// application.View, err = view.New("index.html")
-	// if err != nil {
-	// 	return &application, err
-	// }
 
 	application.Hub = wshub.NewHub()
 

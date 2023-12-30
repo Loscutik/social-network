@@ -155,12 +155,9 @@ func TestAddDeleteFollower(t *testing.T) {
 	}
 
 	for i, test := range tests {
-		followStatus, err := f.AddFollowing(test.userID[0], test.userID[1])
+		err := f.AddFollowing(test.userID[0], test.userID[1])
 		if test.expErrContain == "" && err != nil {
 			t.Fatalf("test #%d: error: %v", i, err)
-		}
-		if followStatus == "" {
-			t.Fatalf("test #%d: error: can't get follower status", i)
 		}
 		numofRowsres, err2 := getRowNumbersInTable(f.DB, "followers", "", nil)
 		if err2 != nil {
