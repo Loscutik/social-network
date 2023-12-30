@@ -12,6 +12,11 @@ const (
 	CHOSEN // access for chosen users
 )
 
+const (
+	FOLLOW_STATUS_FOLLOWING = "following"
+	FOLLOW_STATUS_REQUESTED = "requested"
+)
+
 type User struct {
 	ID              string     `json:"id"`
 	UserName        string     `json:"userName"`

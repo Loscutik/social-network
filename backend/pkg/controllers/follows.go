@@ -63,7 +63,7 @@ func ReplyFollowUser(app *application.Application, currConnection *wsconnection.
 	}
 
 	if user.ProfileType == models.PRIVATE {
-		followStatus = "requested"
+		followStatus = models.FOLLOW_STATUS_REQUESTED
 		err = app.DBModel.AddFollowing(currConnection.Session.User.ID, userID, followStatus)
 		if err != nil {
 			return nil, currConnection.WSError(app, "insert following to DB failed", err)
@@ -78,12 +78,12 @@ func ReplyFollowUser(app *application.Application, currConnection *wsconnection.
 		return followStatus, nil
 	}
 
-	followStatus = "following"
+	followStatus = models.FOLLOW_STATUS_FOLLOWING
 	err = app.DBModel.AddFollowing(currConnection.Session.User.ID, userID, followStatus)
 	if err != nil {
 		return nil, currConnection.WSError(app, "insert following to DB failed", err)
 	}
-	
+
 	return followStatus, nil
 }
 
@@ -97,9 +97,72 @@ func ReplyGetFollowStatus(app *application.Application, currConnection *wsconnec
 		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
 	}
 
-	followStatus, err := app.DBModel.GetFollowStatus(userID, currConnection.Session.User.ID)
+	followStatus, err := app.DBModel.GetFollowStatus(currConnection.Session.User.ID, userID)
 	if err != nil {
 		return nil, currConnection.WSError(app, "getting list of followings from DB failed", err)
 	}
 	return followStatus, nil
+}
+
+func ReplyAcceptFollowRequest(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	userID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(userID) {
+		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
+	}
+
+	err = app.DBModel.SetFollowStatus(userID, currConnection.Session.User.ID,models.FOLLOW_STATUS_FOLLOWING)
+	if err == models.ErrNoRecords{
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no request to follow from user '%s' to user '%s'", userID, currConnection.Session.User.ID))
+	}
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", userID, currConnection.Session.User.ID), err)
+	}
+
+	return userID, nil
+}
+
+func ReplyDeclineFollowRequest(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	userID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(userID) {
+		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
+	}
+
+	err = app.DBModel.DeleteFollowing(userID, currConnection.Session.User.ID)
+	if err == models.ErrNoRecords{
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no request to follow from user '%s' to user '%s'", userID, currConnection.Session.User.ID))
+	}
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", userID, currConnection.Session.User.ID), err)
+	}
+
+	return userID, nil
+}
+
+func ReplyUnFollowUser(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	userID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(userID) {
+		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
+	}
+
+	err = app.DBModel.DeleteFollowing(currConnection.Session.User.ID, userID)
+	if err == models.ErrNoRecords{
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no request to follow from user '%s' to user '%s'", currConnection.Session.User.ID, userID))
+	}
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", currConnection.Session.User.ID, userID), err)
+	}
+
+	return userID, nil
 }

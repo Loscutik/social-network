@@ -37,14 +37,17 @@ const (
 	AddUserToGroup = "addUserToGroup"
 	GroupMembers   = "groupMembers"
 	UserGroups     = "userGroups"
+	CreateGroupEvent = "createGroupEvent"
 
-	UserProfile    = "userProfile"
 	GetUserProfile = "getUserProfile"
 
-	UserFollowers   = "userFollowers"
-	UserFollowing   = "userFollowing"
-	FollowUser      = "followUser"
-	GetFollowStatus = "getFollowStatus"
+	UserFollowers        = "userFollowers"
+	UserFollowing        = "userFollowing"
+	FollowUser           = "followUser"
+	GetFollowStatus      = "getFollowStatus"
+	DeclineFollowRequest = "declineFollowRequest"
+	AcceptFollowRequest  = "acceptFollowRequest"
+	UnFollowUser         = "unFollowUser"
 
 	NewNotification = "newNotification"
 

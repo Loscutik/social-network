@@ -130,28 +130,28 @@ func TestAddDeleteFollower(t *testing.T) {
 	}{
 		{
 			userID:        []string{"2", "3"},
-			status:        "following",
+			status:        models.FOLLOW_STATUS_FOLLOWING,
 			expErrContain: "constraint",
 			exp:           numofRows,
 		},
 
 		{
 			userID:        []string{"2", "2"},
-			status:        "following",
+			status:        models.FOLLOW_STATUS_FOLLOWING,
 			expErrContain: "constraint",
 			exp:           numofRows,
 		},
 
 		{
 			userID:        []string{"5", "2"},
-			status:        "following",
+			status:        models.FOLLOW_STATUS_FOLLOWING,
 			expErrContain: "constraint",
 			exp:           numofRows,
 		},
 
 		{
 			userID:        []string{"3", "2"},
-			status:        "requested",
+			status:        models.FOLLOW_STATUS_REQUESTED,
 			expErrContain: "",
 			exp:           numofRows + 1,
 		},

@@ -13,7 +13,7 @@ import (
 func (dbm *DBModel) CreateGroup(title, description, creatorID string, dateCreate time.Time) (string, error) {
 	groupID, err := helpers.GenerateNewUUID()
 	if err != nil {
-		return "", fmt.Errorf("CreateGroup generate new UUID failed failed: %w", err)
+		return "", fmt.Errorf("CreateGroup: generate new UUID failed failed: %w", err)
 	}
 
 	q := `INSERT INTO groups (id, title, description, creatorID, dateCreate) VALUES (?,?,?,?,?);
@@ -21,7 +21,7 @@ func (dbm *DBModel) CreateGroup(title, description, creatorID string, dateCreate
 	`
 	err = dbm.runTransations(q, groupID, title, description, creatorID, dateCreate, groupID, creatorID)
 	if err != nil {
-		return "", fmt.Errorf("CreateGroup run transaction failed: %w", err)
+		return "", fmt.Errorf("CreateGroup: run transaction failed: %w", err)
 	}
 
 	return groupID, nil
@@ -52,7 +52,7 @@ func (dbm *DBModel) GetGroupNameByID(id string) (string, error) {
 		if err == sql.ErrNoRows {
 			err = models.ErrNoRecords
 		}
-		return "", fmt.Errorf("GetGroupNameByID row scan failed: %w", err)
+		return "", fmt.Errorf("GetGroupNameByID: row scan failed: %w", err)
 	}
 
 	return groupName, nil
@@ -71,14 +71,14 @@ func (dbm *DBModel) GetGroupByID(id string) (models.Group, error) {
 		if err == sql.ErrNoRows {
 			err = models.ErrNoRecords
 		}
-		return group, fmt.Errorf("GetGroupByID row scan failed: %w", err)
+		return group, fmt.Errorf("GetGroupByID: row scan failed: %w", err)
 	}
 
 	group.ID = id
 
 	group.Members, err = dbm.GetListOfMembers(id)
 	if err != nil  {
-		return group, fmt.Errorf("GetGroupByID getting list of members failed: %w", err)
+		return group, fmt.Errorf("GetGroupByID: getting list of members failed: %w", err)
 	}
 
 	return group, nil
@@ -92,7 +92,7 @@ func (dbm *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) 
 
 	rows, err := dbm.DB.Query(q, groupID)
 	if err != nil {
-		return members, fmt.Errorf("GetListOfMembers query failed: %w", err)
+		return members, fmt.Errorf("GetListOfMembers: query failed: %w", err)
 	}
 	defer rows.Close()
 
@@ -100,14 +100,14 @@ func (dbm *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) 
 		var user models.UserBase
 		err := rows.Scan(&user.ID, &user.UserName)
 		if err != nil {
-			return members, fmt.Errorf("GetListOfMembers row scan failed: %w", err)
+			return members, fmt.Errorf("GetListOfMembers: row scan failed: %w", err)
 		}
 
 		members = append(members, user)
 	}
 
 	if err := rows.Err(); err != nil {
-		return members, fmt.Errorf("GetListOfMembers row scan failed: %w", err)
+		return members, fmt.Errorf("GetListOfMembers: row scan failed: %w", err)
 	}
 
 	return members, nil
@@ -129,7 +129,7 @@ func (dbm *DBModel) GetListOfUserGroups(userID string) ([]models.Group, error) {
 		var group models.Group
 		err := rows.Scan(&group.ID, &group.Name)
 		if err != nil {
-			return groups, fmt.Errorf("GetListOfUserGroups row scan failed: %w", err)
+			return groups, fmt.Errorf("GetListOfUserGroups: row scan failed: %w", err)
 		}
 
 		groups = append(groups, group)
@@ -144,12 +144,15 @@ adds a new group message into DB, returns an ID for the message
 func (dbm *DBModel) AddGroupChatMessage(groupID string, authorID string, content string, images []string, dateCreate time.Time) (string, error) {
 	id, err := helpers.GenerateNewUUID()
 	if err != nil {
-		return "", fmt.Errorf("AddGroupMessage generate new UUID failed: %w", err)
+		return "", fmt.Errorf("AddGroupMessage: generate new UUID failed: %w", err)
 	}
 
 	groupMembersID, err := dbm.getGroupMembersID(groupID, authorID)
+	if err ==models.ErrNoRecords{
+		return "", nil
+	}
 	if err != nil {
-		return "", fmt.Errorf("AddGroupMessage getting a groupMembersID failed: %w", err)
+		return "", fmt.Errorf("AddGroupMessage: getting a groupMembersID failed: %w", err)
 	}
 
 	strOfImages := helpers.JoinToNullString(images)
@@ -157,7 +160,7 @@ func (dbm *DBModel) AddGroupChatMessage(groupID string, authorID string, content
 	q := `INSERT INTO group_chat (id, content, images, group_membersID, dateCreate) VALUES (?,?,?,?,?)`
 	_, err = dbm.DB.Exec(q, id, content, strOfImages, groupMembersID, dateCreate)
 	if err != nil {
-		return "", fmt.Errorf("AddGroupMessage exec query failed: %w", err)
+		return "", fmt.Errorf("AddGroupMessage: exec query failed: %w", err)
 	}
 
 	return id, nil

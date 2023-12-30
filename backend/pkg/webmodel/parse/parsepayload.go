@@ -95,3 +95,9 @@ func PayloadToFollows(payload json.RawMessage) (webmodel.Follow, error) {
 	err := json.Unmarshal(payload, &users)
 	return users, err
 }
+
+func PayloadToGroupEvent(payload json.RawMessage) (webmodel.Event, error) {
+	var groupEvent webmodel.Event
+	err := json.Unmarshal(payload, &groupEvent)
+	return groupEvent, err
+}

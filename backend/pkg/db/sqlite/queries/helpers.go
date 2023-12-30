@@ -99,3 +99,14 @@ func (dbm *DBModel) runTransations(query string, args ...any) error {
 	}
 	return nil
 }
+
+func (dbm *DBModel) setFieldStringWhereId(table, field, value, id string) error {
+	q := `UPDATE ` + table + ` SET ` + field + `=? WHERE id=?`
+
+	res, err := dbm.DB.Exec(q, value, id)
+	if err != nil {
+		return err
+	}
+
+	return dbm.checkUnique(res)
+}

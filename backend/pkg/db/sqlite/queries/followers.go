@@ -14,8 +14,8 @@ const (
 func (dbm *DBModel) GetFollowers(userID string) ([]models.UserBase, error) {
 	q := `SELECT u.id, u.userName FROM users u
 			RIGHT JOIN followers f ON u.id =followerID
-			WHERE f.followingID = ? AND followStatus = 'following'`
-	rows, err := dbm.DB.Query(q, userID)
+			WHERE f.followingID = ? AND followStatus = ?`
+	rows, err := dbm.DB.Query(q, userID, models.FOLLOW_STATUS_FOLLOWING)
 	if err != nil {
 		return nil, err
 	}
@@ -41,8 +41,8 @@ func (dbm *DBModel) GetFollowers(userID string) ([]models.UserBase, error) {
 func (dbm *DBModel) GetFollowing(userID string) ([]models.UserBase, error) {
 	q := `SELECT u.id, u.userName FROM users u
 	RIGHT JOIN followers f ON u.id =followingID
-	WHERE f.followerID = ? AND followStatus = 'following'`
-	rows, err := dbm.DB.Query(q, userID)
+	WHERE f.followerID = ? AND followStatus = ?`
+	rows, err := dbm.DB.Query(q, userID, models.FOLLOW_STATUS_FOLLOWING)
 	if err != nil {
 		return nil, err
 	}
@@ -65,11 +65,11 @@ func (dbm *DBModel) GetFollowing(userID string) ([]models.UserBase, error) {
 	return users, nil
 }
 
-func (dbm *DBModel) GetFollowStatus(followingID, followerID string) (string, error) {
+func (dbm *DBModel) GetFollowStatus(followerID, followingID string) (string, error) {
 	q := `SELECT followStatus FROM followers
-	WHERE followingID = ? AND followerID = ?`
+	WHERE followerID = ? AND followingID = ?`
 	var followStatus string
-	row := dbm.DB.QueryRow(q, followingID, followerID)
+	row := dbm.DB.QueryRow(q, followerID, followingID)
 
 	if err := row.Scan(&followStatus); err != nil {
 		if err == sql.ErrNoRows {
@@ -104,17 +104,15 @@ func (dbm *DBModel) AddFollowing(followerID, followingID, followStatus string) e
 	return nil
 }
 
-/* func (dbm *DBModel) AddFollowing(followerID, followingID string) (string, error) {
-	var followStatus string // checks if profile type is private
+func (dbm *DBModel) SetFollowStatus(followerID, followingID, followStatus string) error {
+	q := `UPDATE followers SET followStatus=? WHERE followerID = ? AND followingID = ?`
 
-	q := `INSERT INTO followers (followerID, followingID, followStatus) VALUES (?,?, ?)`
-	_, err := dbm.DB.Exec(q, followerID, followingID, followStatus)
+	res, err := dbm.DB.Exec(q, followStatus, followerID, followingID)
 	if err != nil {
-		return "", err
+		return err
 	}
-
-	return followStatus, nil
-} */
+	return dbm.checkUnique(res)
+}
 
 func (dbm *DBModel) DeleteFollowing(followerID, followingID string) error {
 	q := `DELETE FROM followers WHERE followerID=? AND followingID=?`

@@ -47,3 +47,30 @@ func (ug UserInGroup) Validate() string {
 
 	return ""
 }
+
+type Event struct {
+	Title       string    `json:"title"`
+	Description string    `json:"description"`
+	GroupID     string    `json:"groupID"`
+	DateCreate  time.Time `json:"dateCreate,omitempty"`
+	DateEvent   time.Time `json:"dateEvent"`
+}
+
+func (ug Event) Validate() string {
+	if IsEmpty(ug.Title) {
+		return "Title is missing"
+	}
+
+	if IsEmpty(ug.Description) {
+		return "Description is missing"
+	}
+
+	if IsEmpty(ug.GroupID) {
+		return "GroupID is missing"
+	}
+
+	if ug.DateEvent.Before(time.Date(202, time.January, 1, 0, 0, 0, 0, time.UTC)) {
+		return "DateEvent is too early"
+	}
+	return ""
+}

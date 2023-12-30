@@ -89,12 +89,12 @@ func TestGetUserByUUID(t *testing.T) {
 	f := queries.DBModel{DB: db}
 
 	fmt.Println("---GetUserBySession(45f20c10-7d59-49cf-b512-fd27704f8436)---")
-	u, uuid,exp,err := f.GetUserBySession("45f20c10-7d59-49cf-b512-fd27704f8436")
-	fmt.Printf("user= %v, uuid=%v, exp: %v\nerr= %v\n", u, uuid,exp, err)
+	u, uuid, exp, err := f.GetUserBySession("45f20c10-7d59-49cf-b512-fd27704f8436")
+	fmt.Printf("user= %v, uuid=%v, exp: %v\nerr= %v\n", u, uuid, exp, err)
 
 	fmt.Println("---no that session- d8ce41bc-a504-4c4d-9285-c560a4b--")
-	u, uuid,exp,err = f.GetUserBySession("d8ce41bc-a504-4c4d-9285-c560a4b")
-	fmt.Printf("user= %v, uuid=%v, exp: %v\nerr= %v\n", u, uuid,exp, err)
+	u, uuid, exp, err = f.GetUserBySession("d8ce41bc-a504-4c4d-9285-c560a4b")
+	fmt.Printf("user= %v, uuid=%v, exp: %v\nerr= %v\n", u, uuid, exp, err)
 }
 
 func TestGetUserByID(t *testing.T) {
@@ -169,7 +169,7 @@ func TestGetUserByNameOrEmail(t *testing.T) {
 	fmt.Printf("user= %v, \nerr= %v\n", u, err)
 }
 
- func TestChangeUsersProfileType(t *testing.T) {
+func TestChangeUsersProfileType(t *testing.T) {
 	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
 		t.Fatal(err)
@@ -179,7 +179,7 @@ func TestGetUserByNameOrEmail(t *testing.T) {
 
 	tests := []struct {
 		userID string
-		prtype    int
+		prtype int
 	}{
 		{
 			userID: "1",
@@ -204,18 +204,18 @@ func TestGetUserByNameOrEmail(t *testing.T) {
 	}
 
 	for _, test := range tests {
-		err := f.ChangeUsersProfileType(test.userID, test.prtype)
-		if err != nil {
-			t.Fatal(err)
-		}
-		
-		res:=-1
-		err= f.DB.QueryRow("SELECT profiletype FROM users WHERE id=?", test.userID).Scan(&res)
+		err := f.SetUsersProfileType(test.userID, test.prtype)
 		if err != nil {
 			t.Fatal(err)
 		}
 
-		if test.prtype!=res {
+		res := -1
+		err = f.DB.QueryRow("SELECT profiletype FROM users WHERE id=?", test.userID).Scan(&res)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if test.prtype != res {
 			t.Fatalf("Expected %v, got %v", test.prtype, res)
 		}
 	}

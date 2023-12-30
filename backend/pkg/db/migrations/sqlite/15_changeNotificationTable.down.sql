@@ -1,3 +1,5 @@
+CREATE TEMP TABLE tmp_no AS SELECT  * FROM 'notifications';
+DROP TABLE 'notifications';
 ALTER TABLE 'notifications' RENAME TO 'tmp';
 CREATE TABLE 'notifications' (
     target TEXT,
@@ -14,6 +16,6 @@ CREATE TABLE 'notifications' (
 );
 
 INSERT INTO 'notifications' (target, source, type, body, read) 
-  SELECT userID, fromUserID, type, body, read FROM 'tmp'; 
+  SELECT userID, fromUserID, type, body, read FROM 'tmp_no'; 
 
-DROP TABLE 'tmp';
+DROP TABLE 'tmp_no';

@@ -1,4 +1,5 @@
-ALTER TABLE 'notifications' RENAME TO 'tmp';
+CREATE TEMP TABLE tmp_no AS SELECT  * FROM 'notifications';
+DROP TABLE 'notifications';
 CREATE TABLE 'notifications' (
     id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
     userID TEXT NOT NULL,
@@ -30,6 +31,6 @@ INSERT INTO 'notifications' (userID, fromUserID, type, body, read, dateCreate)
     (CASE WHEN body IS NULL THEN '' ELSE body END),
     (CASE WHEN read IS NULL THEN 0 ELSE read END),
     '2023-11-25 10:55:23.656479916+00:00'
-    FROM 'tmp'; 
+    FROM 'tmp_no'; 
 
-DROP TABLE 'tmp';
+DROP TABLE 'tmp_no';
