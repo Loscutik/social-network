@@ -2,7 +2,7 @@
   import Navbar from "../components/navbars/Navbar.vue";
   import LeftProfileFollowerInfoBar from '../components/navbars/LeftProfileFollowerInfoBar.vue';
   import ws from '../js_modules/ws';
-  import { onMounted, ref } from 'vue';
+  import { onBeforeMount, onMounted, ref } from 'vue';
   import { useRoute } from 'vue-router';
 import { postsComponent } from '../js_modules/reactive_elements/postComponent';
 import { followersComponent } from '../js_modules/reactive_elements/followerComponent'
@@ -20,12 +20,11 @@ import ProfileDataBox from "../components/ProfileDataBox.vue";
     followersComponent.value.getFollowers(route)
     getNewPosts()
   }
-  
-  onMounted(()  => {
-    //currentUser.value.checkUserExists(route) // check if user exists in backend, if not then redirect to 404 not found page
-    
-
+  onBeforeMount(() => {
     ws.loadPageAfterWsOpen(loadPage)
+    
+  })
+  onMounted(()  => {
   })
   
 </script>

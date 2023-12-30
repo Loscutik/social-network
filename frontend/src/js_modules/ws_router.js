@@ -8,7 +8,14 @@ import { currentUser, userComponent } from "./reactive_elements/userComponent"
 // routes the response from websocket to various functions for components
 
 export const wsResponseRouter = {
-  // currently working
+  // CURRENTLY WORKING
+  searchGroupsUsers(payload) {
+    searchComponent.value.renderSearchResults(payload);
+  },
+  getUserProfile(payload) {
+    userComponent.value.renderUserInfo(payload);
+  },
+  //posts, comments
   newPost(payload) {
     postsComponent.value.renderNewPost(payload);
   },
@@ -27,32 +34,35 @@ export const wsResponseRouter = {
   fullPostAndComments(payload) {
     commentsComponent.value.renderAllComments(payload);
   },
+  newComment(payload) {
+    commentsComponent.value.renderNewComment(payload);
+  },
+  //session
   currentSession(payload) {
     currentUser.value.addCurrentSession(payload);
   },
+  //groups
   groupMembers(payload) {
     groupMembersComponent.value.renderMembers(payload);
   },
   userGroups(payload) {
     groupListComponent.value.renderGroups(payload);
   },
-  newComment(payload) {
-    commentsComponent.value.renderNewComment(payload);
-  },
   //followers
   userFollowers(payload) {
     followersComponent.value.renderFollowers(payload);
   },
-
-
+  getFollowStatus(payload) {
+    followersComponent.value.renderFollowStatus(payload);
+  },
 
   // WIP
-  getUserProfile(payload) {
-    userComponent.value.renderUserInfo(payload)
+
+  followUser(payload) {
+    console.log("follow user resp");
+    //followersComponent.value.renderFollowStatus(payload)
   },
-  searchGroupsUsers(payload) {
-    searchComponent.value.renderSearchResults(payload)
-  },
+
   userFollowing(payload) {},
   createGroup(payload) {
     groupListComponent.value.renderGroups(payload);

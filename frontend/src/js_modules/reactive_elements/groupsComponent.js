@@ -35,3 +35,15 @@ export const groupMembersComponent = ref({
     ws.request("addUserToGroup", payload);
   }
 });
+
+export const groupInfoComponent = ref({
+  // for group info and page verification
+  groupInfo: {
+    dateCreate: "",
+    id: "",
+    aboutMe: "",
+  },
+  getUGroupInfo(userID) {
+    ws.request("getGroupProfile", userID);
+  },
+});

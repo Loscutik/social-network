@@ -37,9 +37,10 @@ func CreateAPIwsrouters() {
 		webmodel.UserProfile:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserProfile)),
 		webmodel.GetUserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetUserProfile)),
 
-		webmodel.UserFollowers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowers)),
-		webmodel.UserFollowing: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowing)),
-		webmodel.FollowUser:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFollowUser)), // TODO: get working with follow status etc
+		webmodel.UserFollowers:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowers)),
+		webmodel.UserFollowing:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowing)),
+		webmodel.FollowUser:      sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFollowUser)), // TODO: get working with follow status etc
+		webmodel.GetFollowStatus: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetFollowStatus)),
 
 		webmodel.SearchGroupsUsers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySearchGroupsUsers)),
 	}

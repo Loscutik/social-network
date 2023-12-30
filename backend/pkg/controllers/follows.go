@@ -46,19 +46,33 @@ func ReplyUserFollowing(app *application.Application, currConnection *wsconnecti
 }
 
 func ReplyFollowUser(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	userID, err := parse.PayloadToString(message.Payload)
+	users, err := parse.PayloadToFollows(message.Payload)
 	if err != nil {
 		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
-
-	if webmodel.IsEmpty(userID) {
+	// skip some error checks for time saving TODO
+	/* if webmodel.IsEmpty(userID) {
 		return nil, currConnection.BadRequestHelper(app, message, "userID is empty")
-	}
+	} */
 
-	followings, err := app.DBModel.GetFollowing(userID)
+	followStatus, err := app.DBModel.AddFollowing(users.FollowerID, users.FollowingID)
 	if err != nil {
 		return nil, currConnection.ErrHelper(app, "getting list of followings from DB failed", err)
 	}
 
-	return followings, nil
+	return followStatus, nil
+}
+
+func ReplyGetFollowStatus(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	users, err := parse.PayloadToFollows(message.Payload)
+	if err != nil {
+		return nil, currConnection.ErrHelper(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+	}
+
+	followStatus, err := app.DBModel.GetFollowStatus(users.FollowingID, users.FollowerID)
+	if err != nil {
+		return nil, currConnection.ErrHelper(app, "getting list of followings from DB failed", err)
+	}
+
+	return followStatus, nil
 }

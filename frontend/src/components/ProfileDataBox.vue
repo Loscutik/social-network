@@ -1,8 +1,9 @@
 <script setup>
-import { userComponent } from '../js_modules/reactive_elements/userComponent';
-import FollowButton from './followButton/FollowButton.vue';
-    
-userComponent.value.userInfo.aboutMe = "I am ugly and i'm proud"
+  import { useRoute } from 'vue-router';
+  import { currentUser, userComponent } from '../js_modules/reactive_elements/userComponent';
+  import FollowButton from './followButton/FollowButton.vue';
+  const route = useRoute().params.id
+  userComponent.value.userInfo.aboutMe = "I am ugly and i'm proud"
 </script>
 
 
@@ -18,6 +19,11 @@ userComponent.value.userInfo.aboutMe = "I am ugly and i'm proud"
         </div>
         <p class="ml-40 pb-2 text-sm">About Me: <i class="material-icons text-gray-400 text-sm">edit</i></p> <!-- Can be sent to database as userComponent.userInfo.aboutMe with Enter-->
         <textarea :placeholder="userComponent.userInfo.aboutMe || ' '" :style="{ resize: 'none' , height: 'auto' }" class="border border-gray-300 rounded ml-40 mr-40 mb-12 p-8 text-gray-900 outline-none focus:outline-none"></textarea>
-        <FollowButton></FollowButton>
-        <p class="p-5 text-center mt-20"><i class="material-icons text-gray-400 text-sm">visibility</i> Public profile <button class="text-gray-400">Turn profile private</button></p>
+        <div v-if="currentUser.userInfo.id != route">
+          <FollowButton></FollowButton>
+        </div>
+        <div v-else>
+          <p class="p-5 text-center mt-20"><i class="material-icons text-gray-400 text-sm">visibility</i> Public profile <button class="text-gray-400">Turn profile private</button></p>
+
+        </div>
 </template>

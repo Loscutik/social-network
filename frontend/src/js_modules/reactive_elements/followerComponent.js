@@ -1,5 +1,6 @@
 import ws from "../ws";
 import { ref } from "vue";
+import { currentUser } from "./userComponent";
 
 
 export const followersComponent = ref({
@@ -19,15 +20,23 @@ export const followersComponent = ref({
     this.following = payload.data; // displays the followers
   },
   followUser(userID) {
-    console.log(userID);
-    //ws.request("followUser", userID)
+    const users = {
+      followerID : currentUser.value.userInfo.id,
+      followingID: userID
+    }
+    ws.request("followUser", users)
   },
   unFollowUser(userID) {
     //ws.request("unFollowUser", userID)
   },
-  isFollowingUser(userID) {
-    console.log(userID);
-    //ws.request("isFollowingUser", userID)
+  getFollowStatus(userID) {
+    const users = {
+      //followerID: currentUser.value.userInfo.id,
+      followingID: userID,
+    };
+    ws.request("getFollowStatus", users)
   },
-  renderFollowStatus(payload) {},
+  renderFollowStatus(payload) {
+    this.followStatus = payload.data
+  },
 });

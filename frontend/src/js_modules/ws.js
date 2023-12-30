@@ -41,6 +41,9 @@ class Socket {
         if (data.result == "success") {
           wsResponseRouter[event](data); // routes the data to a handler based on the event
         } else {
+            if (event == "getUserProfile") {
+                window.location.href="/userNotFound";
+            }
             throw new Error("Failed to complete operation: ", data.data)
         }
     }
@@ -51,12 +54,12 @@ class Socket {
         const init = JSON.stringify(new payloadModel(type, payload));
         this.connection.send(init);
     }
-    loadPageAfterWsOpen(loadPageFunction) {
+    loadPageAfterWsOpen(loadPage) {
         if (this.connection.readyState == 1) {
-          loadPageFunction();
+          loadPage();
         } else {
           this.connection.addEventListener("open", (e) => {
-            loadPageFunction();
+            loadPage();
             e.target.removeEventListener("open", e);
           });
         }

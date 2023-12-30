@@ -5,8 +5,11 @@ CREATE TABLE followers (
     followingID TEXT NOT NULL CHECK(followerID!=followingID) REFERENCES users(id)
         ON DELETE CASCADE
         ON UPDATE CASCADE,
+    followStatus TEXT NOT NULL,
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     UNIQUE (followerID, followingID)
-
+    
 );
 
 ALTER TABLE users

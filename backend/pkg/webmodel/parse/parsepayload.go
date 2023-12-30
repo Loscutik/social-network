@@ -89,3 +89,9 @@ func PayloadToUserPostsPortion(payload json.RawMessage) (webmodel.UserPosts, err
 	err := json.Unmarshal(payload, &postsInGroupPortion)
 	return postsInGroupPortion, err
 }
+
+func PayloadToFollows(payload json.RawMessage) (webmodel.Follow, error) {
+	var users webmodel.Follow
+	err := json.Unmarshal(payload, &users)
+	return users, err
+}
