@@ -6,10 +6,7 @@ CREATE TABLE followers (
         ON DELETE CASCADE
         ON UPDATE CASCADE,
     followStatus TEXT NOT NULL,
-        ON DELETE CASCADE
-        ON UPDATE CASCADE,
     UNIQUE (followerID, followingID)
-    
 );
 
 ALTER TABLE users

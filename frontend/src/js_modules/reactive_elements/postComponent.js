@@ -16,7 +16,11 @@ export const postsComponent = ref({
     ws.request("newGroupPost", formToObj(event));
   },
   renderNewPost(payload) {
-    this.posts.unshift(payload.data);
+    if (this.posts==null) {
+      this.posts = payload.data
+    } else {
+      this.posts.unshift(payload.data);
+    }
   },
   // delete post
   deletePostReq(postID) {

@@ -6,7 +6,7 @@ import { currentUser } from "./userComponent";
 export const followersComponent = ref({
   followers: [],
   following: [],
-  followStatus: "Not following",
+  followStatus: "not following",
   getFollowers(userID) {
     ws.request("userFollowers", userID);
   },

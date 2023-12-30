@@ -2,7 +2,6 @@ package queries
 
 import (
 	"database/sql"
-	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
@@ -15,7 +14,7 @@ const (
 func (dbm *DBModel) GetFollowers(userID string) ([]models.UserBase, error) {
 	q := `SELECT u.id, u.userName FROM users u
 			RIGHT JOIN followers f ON u.id =followerID
-			WHERE f.followingID = ?`
+			WHERE f.followingID = ? AND followStatus = 'following'`
 	rows, err := dbm.DB.Query(q, userID)
 	if err != nil {
 		return nil, err
@@ -42,7 +41,7 @@ func (dbm *DBModel) GetFollowers(userID string) ([]models.UserBase, error) {
 func (dbm *DBModel) GetFollowing(userID string) ([]models.UserBase, error) {
 	q := `SELECT u.id, u.userName FROM users u
 	RIGHT JOIN followers f ON u.id =followingID
-	WHERE f.followerID = ?`
+	WHERE f.followerID = ? AND followStatus = 'following'`
 	rows, err := dbm.DB.Query(q, userID)
 	if err != nil {
 		return nil, err
@@ -74,11 +73,10 @@ func (dbm *DBModel) GetFollowStatus(followingID, followerID string) (string, err
 
 	if err := row.Scan(&followStatus); err != nil {
 		if err == sql.ErrNoRows {
-			return "Not following", nil
+			return "not following", nil
 		}
-		return "", err
+		return "not following", err
 	}
-	fmt.Println("Follow status:  ", followStatus)
 	return followStatus, nil
 }
 
@@ -97,9 +95,9 @@ func (dbm *DBModel) GetFollows(userID string) ([]models.UserBase, error) {
 	return users, nil
 }
 
-func (dbm *DBModel) AddFollowing(followerID, followingID string) error {
-	q := `INSERT INTO followers (followerID, followingID) VALUES (?,?)`
-	_, err := dbm.DB.Exec(q, followerID, followingID)
+func (dbm *DBModel) AddFollowing(followerID, followingID, followStatus string) error {
+	q := `INSERT INTO followers (followerID, followingID, followStatus) VALUES (?,?,?)`
+	_, err := dbm.DB.Exec(q, followerID, followingID, followStatus)
 	if err != nil {
 		return err
 	}
