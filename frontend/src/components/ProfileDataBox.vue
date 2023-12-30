@@ -10,10 +10,14 @@ userComponent.value.userInfo.aboutMe = "I am ugly and i'm proud"
     <div class="flex flex-col bg-[#423955] h-30 w-50"> <!-- Avatar -->
         <img src="/favicon.ico" class="flex bg-[#ffffff] w-40 mt-10 ml-60">
       </div> 
-    <p class="mt-10">First Name: {{ userComponent.userInfo.firstName }} <span> Nickname: {{ userComponent.userInfo.userName }} </span> Last Name: {{ userComponent.userInfo.lastName }}</p>
-        <p>Email: {{ userComponent.userInfo.email }}</p>
-        <p>Date of Birth: {{ userComponent.userInfo.dateOfBirth }}</p>
-        <p>About Me: {{ userComponent.userInfo.aboutMe }}</p>
+    <p class="mt-10 ml-8 mb-1 font-bold text-center text-4xl">{{ userComponent.userInfo.firstName }} <span> {{ userComponent.userInfo.userName }} </span> {{ userComponent.userInfo.lastName }} <i class="material-icons text-gray-400">edit</i></p>
+        <span class="text-center text-sm">5 followers | 25 follows</span>
+        <div class="border border-gray-300 rounded ml-40 mr-40 mt-10 mb-10 p-8 text-gray-900">
+          <p><i class="material-icons text-gray-400 mr-1">mail</i> {{ userComponent.userInfo.email }}</p>
+          <p><i class="material-icons text-gray-400 mr-1">cake</i> {{ userComponent.userInfo.dateOfBirth }}</p>
+        </div>
+        <p class="ml-40 pb-2 text-sm">About Me: <i class="material-icons text-gray-400 text-sm">edit</i></p> <!-- Can be sent to database as userComponent.userInfo.aboutMe with Enter-->
+        <textarea :placeholder="userComponent.userInfo.aboutMe || ' '" :style="{ resize: 'none' , height: 'auto' }" class="border border-gray-300 rounded ml-40 mr-40 mb-12 p-8 text-gray-900 outline-none focus:outline-none"></textarea>
         <FollowButton></FollowButton>
-        <button>Turn profile private</button>
+        <p class="p-5 text-center mt-20"><i class="material-icons text-gray-400 text-sm">visibility</i> Public profile <button class="text-gray-400">Turn profile private</button></p>
 </template>

@@ -13,7 +13,6 @@ import { formToObj } from '../js_modules/helpers';
     
     <body class="overflow-hidden">
     <div class="grid grid-rows-[auto,1fr]">
-        <router-link to="/login" class="login-link text-center p-3 text-lg shadow-xl w-1/6 mx-auto mt-5 cursor-pointer gradient-animation rounded">Login instead</router-link>
         <div class="flex flex-col items-center justify-center">
             <form id="registerForm" @submit.prevent="handleRegister" class="bg-slate-100 p-6 rounded-md shadow-xl w-1/4 mx-auto ">
                 <input type="email" name="email" placeholder="Email*" class="w-full p-3 mb-4 border border-gray-400 rounded" required>
@@ -27,7 +26,8 @@ import { formToObj } from '../js_modules/helpers';
                 <p>Select a profile image:</p>
                 <input type="file" name="profileImage" placeholder="Select an Image" class="w-full p-3 mb-4 border border-gray-400 rounded">
                 
-                <input type="submit" value="Register" class="w-full p-3 text-white text-lg cursor-pointer gradient-animation rounded">
+                <input type="submit" value="Register" class="w-full p-3 text-white text-lg cursor-pointer gradient-animation rounded mb-10">
+                <router-link to="/login" class="login-link text-center text-white p-3 text-lg shadow-xl cursor-pointer gradient-animation rounded">Login instead</router-link>
             </form>
         </div>
         <div v-if="error !== undefined" class="bg-red-200 border border-red-500 text-red-700 p-3 rounded m-4 text-center w-1/4 mx-auto">
@@ -38,32 +38,4 @@ import { formToObj } from '../js_modules/helpers';
     
     </body>
   </template>
-
-<style>
-
-    .gradient-animation {
-        background: linear-gradient(45deg, #008cff, #ec3258, #fcda00);
-        background-size: 400% 400%;
-        animation: gradient 6s ease infinite;
-    }
-    @keyframes gradient {
-        0% {
-            background-position: 0 50%;
-        }
-        20% {
-            background-position: 20% 50%;
-        }
-        40% {
-            background-position: 40% 50%;
-        }
-        60% {
-            background-position: 60% 50%;
-        }
-        80% {
-            background-position: 80% 50%;
-        }
-        100% {
-            background-position: 0 50%;
-        }
-    }
-</style>
+  
