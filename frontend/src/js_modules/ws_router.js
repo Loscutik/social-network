@@ -1,7 +1,9 @@
 import { commentsComponent } from "./reactive_elements/commentsComponent"
+import { followersComponent } from "./reactive_elements/followerComponent";
 import { groupListComponent, groupMembersComponent } from "./reactive_elements/groupsComponent"
 import { postsComponent } from "./reactive_elements/postComponent"
-import { currentUser } from "./reactive_elements/userComponent"
+import { searchComponent } from "./reactive_elements/searchComponent";
+import { currentUser, userComponent } from "./reactive_elements/userComponent"
 
 // routes the response from websocket to various functions for components
 
@@ -17,7 +19,7 @@ export const wsResponseRouter = {
     postsComponent.value.renderPostsPortion(payload);
   },
   userPostsPortion(payload) {
-    postsComponent.value.renderPostsPortion(payload)
+    postsComponent.value.renderPostsPortion(payload);
   },
   deletePost(payload) {
     postsComponent.value.deletePost(payload);
@@ -32,14 +34,30 @@ export const wsResponseRouter = {
     groupMembersComponent.value.renderMembers(payload);
   },
   userGroups(payload) {
-    groupListComponent.value.renderGroups(payload)
+    groupListComponent.value.renderGroups(payload);
+  },
+  newComment(payload) {
+    commentsComponent.value.renderNewComment(payload);
   },
   //followers
+  userFollowers(payload) {
+    followersComponent.value.renderFollowers(payload);
+  },
+
+
 
   // WIP
-  userFollowers(payload) {},
+  getUserProfile(payload) {
+    userComponent.value.renderUserInfo(payload)
+  },
+  searchGroupsUsers(payload) {
+    searchComponent.value.renderSearchResults(payload)
+  },
   userFollowing(payload) {},
-  createGroup(payload) {},
+  createGroup(payload) {
+    groupListComponent.value.renderGroups(payload);
+  },
+
   // TODO
 
   chatPortion(payload) {
@@ -47,9 +65,6 @@ export const wsResponseRouter = {
   },
   onlineUsers(payload) {},
 
-  newComment(payload) {
-    commentsComponent.value.renderNewComment(payload);
-  },
   sendMessageToOpendChat(payload) {
     "sends a message from another user to current client";
   },

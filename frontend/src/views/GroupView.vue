@@ -17,24 +17,22 @@ import PostList from '../components/posts/PostList.vue';
   function getNewPosts() { // have this activate when at the bottom of posts
     postsComponent.value.getGroupPosts(groupID, offset.value)
   }
-  ws.connection.addEventListener("open", (event) => {
-      getNewPosts()
-    });
-  onMounted(hook  => {
-    if (ws.connection.readyState == 1) {
+  function loadPageData() {
       getNewPosts()
       groupMembersComponent.value.getMembers(groupID)
-    }
+  }
+  onMounted(()  => {
+    ws.loadPageAfterWsOpen(loadPageData)
   })
   
 </script>
 
 <template>
-  <div id="mainPage" class="content-center flex flex-col">
+  <div id="mainPage" class="content-center flex flex-col bg-[#faf7f2] h-screen">
 
     <Navbar></Navbar>
 
-    <div class="flex flex-row bg-blue-100">
+    <div class="flex flex-row bg-[#faf7f2]">
 
       <LeftGroupPageInfoBar></LeftGroupPageInfoBar>
 
@@ -45,7 +43,7 @@ import PostList from '../components/posts/PostList.vue';
       </div>
     </div>
     
-    <Chatlist class="col-span-2"></Chatlist>
+    <Chatlist></Chatlist>
     <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>
     <Chat v-if="chatComponent.isChatOpen"/> -->
 

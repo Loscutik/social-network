@@ -11,7 +11,7 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
-func ReplyUserProfile(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+func ReplyGetUserProfile(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid userID '%s'", message.Payload), err)
@@ -34,3 +34,4 @@ func ReplyUserProfile(app *application.Application, currConnection *wsconnection
 	}
 	return user, nil
 }
+

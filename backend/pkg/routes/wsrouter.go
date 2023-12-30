@@ -34,11 +34,13 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 		webmodel.GroupMembers:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
 		webmodel.UserGroups:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
 
-		webmodel.UserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserProfile)),
+		webmodel.GetUserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetUserProfile)),
 
 		webmodel.UserFollowers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowers)),
 		webmodel.UserFollowing: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowing)),
-		webmodel.FollowRequest: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFollowRequest)),
+		webmodel.FollowUser:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFollowUser)), // TODO: get working with follow status etc
+
+		webmodel.SearchGroupsUsers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySearchGroupsUsers)),
 	}
 }
 

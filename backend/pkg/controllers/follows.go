@@ -46,7 +46,7 @@ func ReplyUserFollowing(app *application.Application, currConnection *wsconnecti
 	return followings, nil
 }
 
-func ReplyFollowRequest(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+func ReplyFollowUser(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)

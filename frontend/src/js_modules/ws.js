@@ -47,73 +47,23 @@ class Socket {
     closeWebsocket() {
         this.connection.close()
     }
-    request(type, payload) { // handles the websocket message and converts to json as well
+    request(type, payload) { // handles the websocket request message and converts to json as well
         const init = JSON.stringify(new payloadModel(type, payload));
         this.connection.send(init);
+    }
+    loadPageAfterWsOpen(loadPageFunction) {
+        if (this.connection.readyState == 1) {
+          loadPageFunction();
+        } else {
+          this.connection.addEventListener("open", (e) => {
+            loadPageFunction();
+            e.target.removeEventListener("open", e);
+          });
+        }
     }
 }
 
 const ws = new Socket()
 
-console.log(ws.connection.readyState)
 
 export default ws
-
-
-
-
-
-
-
-// old onmessage
-
-/* function (event) {
-    console.log(event.data)
-    const message = JSON.parse(event.data);
-    // Handle different types of messages (msg, login, logout) here
-    switch (message.messageType) {
-        case 'msg':
-            handleChatMessage(message);
-            break;
-        case 'login':
-            handleLoginAction(message);
-            break;
-        case 'logout':
-            handleLogoutAction(message);
-            break;
-        default:
-            console.log('Unsupported messageType received:', message.messageType);
-    }
-}; */
-
-
-// old chat message functions
-
-/* function handleChatMessage(message) { //dealing with message coming in from the backend
-    // Handle the chat message on the frontend (aka display it!)
-    const body = message.body;
-    const sender = message.sender;
-    const recipient = message.recipient;
-    const messageType = message.messageType;
-}
-
-function sendChatMessage() {
-    const message = {
-        body: body,
-        sender: "userID_of_sender",
-        recipient: recipient,
-        messageType: "msg",
-    };
-
-    ws.send(JSON.stringify(message));
-}
-
-function handleLoginAction(message) {
-    // Handle the login action on the frontend
-    console.log('Received login action:', message);
-}
-
-function handleLogoutAction(message) {
-    // Handle the logout action on the frontend
-    console.log('Received logout action:', message);
-} */

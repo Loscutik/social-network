@@ -6,17 +6,7 @@ export const postsComponent = ref({
   posts: [],
   //awaitPayload: any, // perhaps have it update this in the request and if the req is sucessful, then use it in response/rendering
   renderPostsPortion(payload) {
-    if (payload.data != null && payload.result == "success") {
-      const postMap = new Map(); // checks id of posts to prevent adding double
-      this.posts.forEach((post) => {
-        postMap.set(post.id, post);
-      });
-      payload.data.forEach((post) => {
-        postMap.set(post.id, post);
-      });
-      this.posts = Array.from(postMap.values());
-      this.posts.sort((a, b) => a.content.dateCreate < b.content.dateCreate); // sort posts based on creation time
-    }
+    this.posts = payload.data
   },
   // new post
   submitNewPost(event) {

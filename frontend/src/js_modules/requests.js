@@ -1,3 +1,4 @@
+import { currentUser } from "./reactive_elements/userComponent"
 import ws from "./ws"
 
 export async function sendLogin(event) {
@@ -44,10 +45,7 @@ export async function sendRegister(event) {
         } else {
             loginObj[key] = formEntry
         }
-        
-        
     })
-    console.log(loginObj)
     const init = {
         method: "POST",
         body: JSON.stringify(loginObj), 
@@ -59,8 +57,9 @@ export async function sendRegister(event) {
         if (resp.ok) {
             sendLogin(event) // if registering user went fine, then we log the user in
         } else {
-            throw new Error(parsedResp)
+            
             const parsedResp = await resp.json()
+            throw new Error(parsedResp);
             console.log(parsedResp)
             return parsedResp.Errors
             
@@ -70,30 +69,3 @@ export async function sendRegister(event) {
         alert(err)
     }
 }
-
-export async function sendLogout() {
-    const init = {
-        method: "POST",
-        credentials: 'include', // this will send the cookie in the request
-    }
-    try {
-        const resp = await fetch("http://localhost:8000/logout", init)
-        if (resp.ok) {
-            
-            // TODO: import ws variable and close websocket connection
-            ws.closeWebsocket()
-            document.cookie = "userLoggedIn=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;"; 
-            window.location.href = "/";
-            console.log("ws after logout ", ws.connection)
-            console.log("logout ok");
-        } else {
-            
-            const parsedResp = await resp.json()
-            throw new Error(parsedResp)
-        }
-    } catch (err) {
-        console.log(err)
-        alert(err)
-    }
-}
-

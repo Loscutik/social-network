@@ -1,6 +1,11 @@
 <script setup>
+import { onMounted, ref } from 'vue';
 import { routerParams } from '../../js_modules/models/routeParamModel';
 import { followersComponent } from '../../js_modules/reactive_elements/followerComponent'
+import { useRoute } from 'vue-router';
+import ListLinkElement from './navbar_components/ListLinkElement.vue';
+onMounted(() => {
+})
 const fakeFollowers = {
     data: 
         [
@@ -13,15 +18,16 @@ followersComponent.value.renderFollowers(fakeFollowers)
 </script>
 
 <template>
-        <div class="sideBar groups block">
-            <div v-for="follower in followersComponent.followers">
-                <router-link :to="new routerParams('profile', follower.id)" class="leftBarItem"><p>{{ follower.userName }}</p></router-link>
-            </div>
+        <div class="sideBar groups">
+        <div class="bg-[#ffffff]">
+        <div class="flex bg-[#4a1eb3] items-center shadow-md pl-4 font-merriweather text-white h-12">
+              <p class="font-medium">Followers</p>
+          </div>
+          <ul class="p-3 overflow-y-auto h-screen">
+            <li v-for="follower in followersComponent.followers" class="flex mb-2 items-center chatlist cursor-pointer">
+                <ListLinkElement :link-location="'profile'" :link-name="follower.userName" :link-param="follower.id"></ListLinkElement>
+            </li>
+        </ul>
+        </div>
         </div>
 </template>
-
-<style scoped>
-.leftBarItem {
-        margin: 5px
-    }
-</style> 

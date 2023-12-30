@@ -1,24 +1,27 @@
-import { computed, ref } from "vue";
+import { computed, ref, toRaw } from "vue";
 import ws from "../ws";
+import { formToObj } from "../helpers";
+
 export const commentsComponent = ref({
-  comments: new Map("", []),
+  comments: {},
   getAllComments(postID) {
     ws.request("fullPostAndComments", postID);
   },
   renderAllComments(payload) {
-    if (payload.data != null && payload.result == "success") {
-      this.comments.set(payload.data.id, payload.data.comments);
-    }
+    this.comments[payload.data.id]= payload.data.comments;
   },
   submitComment(event) {
     ws.request("newComment", formToObj(event));
   },
   renderNewComment(payload) {
-    console.log(payload);
+    if (Object.values(this.comments).includes(payload.data.id)) { // if comments already exist for this post, add more, else create new 
+      this.comments[payload.data.id].push(payload.data.comments);
+    } else {
+      this.comments[payload.data.id] = payload.data.comments;
+    }
   },
-  existsComments: (postID) =>
-    computed(() => {
-      const commentsAmount = commentsComponent.value.comments[postID];
-      return commentsAmount > undefined ? commentsAmount.length : 0;
-    }),
+  amountOfComments(postID) {
+    const commentsAmount = toRaw(commentsComponent.value.comments[postID]);
+    return commentsAmount == undefined ? 0 : commentsAmount.length;
+  }
 });
