@@ -35,7 +35,7 @@ import ProfileDataBox from "../components/ProfileDataBox.vue";
   <Navbar></Navbar>
   <Chatlist></Chatlist>
   <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
-    <div id="pageInfo" class="centerContent flex flex-col bg-blue-100 rounded mt-16 w-20 h-100">
+    <div id="pageInfo" class="centerContent flex flex-col bg-[#ffffff] border border-gray-200 rounded mt-16 w-20 h-100">
       <ProfileDataBox></ProfileDataBox>
         
     </div>
