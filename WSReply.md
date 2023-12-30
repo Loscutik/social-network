@@ -265,6 +265,7 @@ if there is a **request error**, the reply will be like:
 {
 	groupID string
 	userID  string
+	userName string
 }
 *reply payload.data:* "success" // perhaps return group members instead
 
