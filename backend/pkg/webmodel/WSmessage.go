@@ -49,6 +49,8 @@ const (
 	NewNotification = "newNotification"
 
 	SearchGroupsUsers = "searchGroupsUsers"
+
+	SetProfileType = "setProfileType" // PUBLIC = 0,	PRIVATE = 1
 )
 
 var ErrWarning = errors.New("Warning")

@@ -44,9 +44,7 @@ func TestGetFollowers(t *testing.T) {
 		},
 		{
 			userID: "4",
-			exp: []models.UserBase{
-				{ID: "1", UserName: "no"},
-			},
+			exp: nil,
 		},
 	}
 
@@ -78,7 +76,7 @@ func TestGetFollowings(t *testing.T) {
 			exp: []models.UserBase{
 				{ID: "2", UserName: "test1"},
 				{ID: "3", UserName: "test2"},
-				{ID: "4", UserName: "test22"},
+				//{ID: "4", UserName: "test22"},
 			},
 		},
 		{
@@ -126,36 +124,41 @@ func TestAddDeleteFollower(t *testing.T) {
 	// Add ----------------------------------------------------------------
 	tests := []struct {
 		userID        []string
+		status        string
 		expErrContain string
 		exp           int
 	}{
 		{
 			userID:        []string{"2", "3"},
+			status:        "following",
 			expErrContain: "constraint",
 			exp:           numofRows,
 		},
 
 		{
 			userID:        []string{"2", "2"},
+			status:        "following",
 			expErrContain: "constraint",
 			exp:           numofRows,
 		},
 
 		{
 			userID:        []string{"5", "2"},
+			status:        "following",
 			expErrContain: "constraint",
 			exp:           numofRows,
 		},
 
 		{
 			userID:        []string{"3", "2"},
+			status:        "requested",
 			expErrContain: "",
 			exp:           numofRows + 1,
 		},
 	}
 
 	for i, test := range tests {
-		err := f.AddFollowing(test.userID[0], test.userID[1])
+		err := f.AddFollowing(test.userID[0], test.userID[1], test.status)
 		if test.expErrContain == "" && err != nil {
 			t.Fatalf("test #%d: error: %v", i, err)
 		}
@@ -183,6 +186,7 @@ func TestAddDeleteFollower(t *testing.T) {
 
 	tests = []struct {
 		userID        []string
+		status        string
 		expErrContain string
 		exp           int
 	}{

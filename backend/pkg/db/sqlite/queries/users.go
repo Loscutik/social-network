@@ -349,6 +349,20 @@ func (dbm *DBModel) ChangeUsersPassword(id string, password_hash string) error {
 }
 
 /*
+changes ProfileType of the user with the given id
+*/
+func (dbm *DBModel) ChangeUsersProfileType(id string, profileType int) error {
+	// it doesnt't use changeUsersField, because profileType is int
+	q := `UPDATE users SET profileType=? WHERE id=?`
+	res, err := dbm.DB.Exec(q, profileType, id)
+	if err != nil {
+		return err
+	}
+
+	return dbm.checkUnique(res)
+}
+
+/*
 changes a field in the users table for the user with the given id
 */
 func (dbm *DBModel) changeUsersField(id string, field, value string) error {

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 )
-
+const NUM_OF_PROFILE_TYPES = 2
 const (
 	PUBLIC = iota
 	PRIVATE

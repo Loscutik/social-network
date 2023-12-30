@@ -22,7 +22,6 @@ func ReplyGetUserProfile(app *application.Application, currConnection *wsconnect
 	}
 
 	user, err := app.DBModel.GetUserByID(userID)
-	//fmt.Printf("user: %s\n", user.StringFull())
 	if errors.Is(err, models.ErrNoRecords) {
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
 	}
@@ -33,4 +32,22 @@ func ReplyGetUserProfile(app *application.Application, currConnection *wsconnect
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
 	}
 	return user, nil
+}
+
+func ReplySetProfileType(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	profileType, err := parse.PayloadToInt(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid userID '%s'", message.Payload), err)
+	}
+
+	if profileType < 0 || profileType >= models.NUM_OF_PROFILE_TYPES {
+		return nil, currConnection.WSBadRequest(app, message, "wrong profile type")
+	}
+
+	err = app.DBModel.ChangeUsersProfileType(currConnection.Session.User.ID, profileType)
+	if err != nil {
+		return nil, currConnection.WSError(app, "get user from DB failed", err)
+	}
+
+	return profileType, nil
 }

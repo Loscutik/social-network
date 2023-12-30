@@ -169,6 +169,58 @@ func TestGetUserByNameOrEmail(t *testing.T) {
 	fmt.Printf("user= %v, \nerr= %v\n", u, err)
 }
 
+ func TestChangeUsersProfileType(t *testing.T) {
+	db, err := sqlite.OpenDatabase(T_DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := queries.DBModel{DB: db}
+
+	tests := []struct {
+		userID string
+		prtype    int
+	}{
+		{
+			userID: "1",
+			prtype: 1,
+		},
+		{
+			userID: "2",
+			prtype: 1,
+		},
+		{
+			userID: "2",
+			prtype: 1,
+		},
+		{
+			userID: "1",
+			prtype: 0,
+		},
+		{
+			userID: "2",
+			prtype: 0,
+		},
+	}
+
+	for _, test := range tests {
+		err := f.ChangeUsersProfileType(test.userID, test.prtype)
+		if err != nil {
+			t.Fatal(err)
+		}
+		
+		res:=-1
+		err= f.DB.QueryRow("SELECT profiletype FROM users WHERE id=?", test.userID).Scan(&res)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if test.prtype!=res {
+			t.Fatalf("Expected %v, got %v", test.prtype, res)
+		}
+	}
+}
+
 // func TestGetFilteredUsersOrderedByMessageDate(t *testing.T) {
 // 	db, err := sqlite.OpenDatabase(DBPath)
 // 	if err != nil {
