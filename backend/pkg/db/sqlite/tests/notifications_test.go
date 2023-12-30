@@ -92,3 +92,71 @@ func TestAddDeleteNotification(t *testing.T) {
 		t.Fatalf("Expected %v, got %v", numofRows, numofRowsres)
 	}
 }
+
+func TestGetUserUnReadNotification(t *testing.T) {
+	db, err := sqlite.OpenDatabase(T_DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := queries.DBModel{DB: db}
+
+	tests := []struct {
+		userID string
+		expRes []*models.Notification
+	}{
+		{
+			userID: "1",
+			expRes: []*models.Notification{
+				{
+					ID:         1,
+					UserID:     "1",
+					FromUserID: sql.NullString{"3", true},
+					Type:       "",
+					Body:       "text",
+					Read:       0,
+					DateCreate: time.Date(2023, time.November, 25, 10, 55, 23, 656479916, time.UTC),
+				},
+				{
+					ID:         3,
+					UserID:     "1",
+					FromUserID: sql.NullString{"3", true},
+					Type:       "follow request",
+					Body:       "test2 wants to follow you",
+					Read:       0,
+					DateCreate: time.Date(2023, time.December, 12, 10, 55, 23, 656479916, time.UTC),
+				},
+			},
+		},
+
+		{
+			userID: "2",
+			expRes: nil,
+		},
+	}
+	for i, test := range tests {
+		notes, err := f.GetUserUnReadNotification(test.userID)
+		if err != nil {
+			t.Fatalf("test #%d: error: %v", i, err)
+		}
+		if test.expRes == nil {
+			if notes != nil {
+				t.Fatalf("\ntest #%d: Expected %v, got %v", i, test.expRes, notes)
+			}
+			continue
+		}
+		if len(test.expRes) != len(notes) {
+			t.Fatalf("\ntest #%d: Expected %d, got %d", i, len(test.expRes), len(notes))
+		}
+		for j := 0; j < len(test.expRes); j++ {
+			if test.expRes[j].ID != notes[j].ID ||
+				test.expRes[j].UserID != notes[j].UserID ||
+				test.expRes[j].FromUserID != notes[j].FromUserID ||
+				test.expRes[j].Type != notes[j].Type ||
+				test.expRes[j].Body != notes[j].Body ||
+				test.expRes[j].Read != notes[j].Read {
+				t.Fatalf("\ntest #%d elm#%d: Expected %v, got %v", i, j, test.expRes[j], notes[j])
+			}
+		}
+	}
+}

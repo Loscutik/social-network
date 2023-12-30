@@ -42,6 +42,9 @@ const (
 
 	UserFollowers = "userFollowers"
 	UserFollowing = "userFollowing"
+	FollowRequest = "followRequest"
+
+	NewNotification = "newNotification"
 )
 
 var ErrWarning = errors.New("Warning")

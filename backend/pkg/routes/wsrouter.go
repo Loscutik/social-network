@@ -38,6 +38,7 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 
 		webmodel.UserFollowers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowers)),
 		webmodel.UserFollowing: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowing)),
+		webmodel.FollowRequest: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFollowRequest)),
 	}
 }
 

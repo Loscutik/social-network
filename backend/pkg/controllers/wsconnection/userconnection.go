@@ -63,3 +63,13 @@ func (uc *UsersConnection) SendMessageToOtherClient(app *application.Application
 	recipient.WriteMessage(wsMessage)
 	return nil
 }
+
+func (uc *UsersConnection) SendMessageToUser(app *application.Application, userID string, messageType string, data any) error {
+	wsMessage, err := webmodel.CreateJSONMessage(messageType, "success", data)
+	if err != nil {
+		return uc.WSErrCreateMessage(app, err)
+	}
+
+	app.Hub.SendMessageToUsers(wsMessage, []string{userID})
+	return nil
+}

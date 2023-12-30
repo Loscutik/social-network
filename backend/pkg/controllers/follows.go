@@ -5,6 +5,7 @@ import (
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
@@ -55,10 +56,27 @@ func ReplyFollowRequest(app *application.Application, currConnection *wsconnecti
 		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
 	}
 
-	followings, err := app.DBModel.GetFollowing(userID)
+	user, err := app.DBModel.GetUserByID(userID)
 	if err != nil {
-		return nil, currConnection.WSError(app, "getting list of followings from DB failed", err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("getting user (id'%s')from DB  failed", userID), err)
 	}
 
-	return followings, nil
+	if user.ProfileType == models.PRIVATE {
+		note, err := createNotificationFromUser(app, userID, currConnection.Session.User.ID,
+			models.NOTE_FOLLOW_REQUEST, fmt.Sprintf("%s wants to follow you", currConnection.Session.User.UserName))
+		if err != nil {
+			return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", userID), err)
+		}
+
+		currConnection.SendMessageToUser(app, userID, webmodel.NewNotification, note)
+		
+		return "requested", nil
+	}
+
+	err = app.DBModel.AddFollowing(currConnection.Session.User.ID, userID)
+	if err != nil {
+		return nil, currConnection.WSError(app, "insert following to DB failed", err)
+	}
+
+	return "done", nil
 }
