@@ -20,7 +20,9 @@ const followingAmount = computed(() => followersComponent.value.following == nul
         <img src="/favicon.ico" class="flex bg-[#ffffff] w-40 mt-10 ml-60">
       </div> 
     <p class="mt-10 ml-8 mb-1 font-bold text-center text-4xl">{{ userComponent.userInfo.firstName }} <span> {{ userComponent.userInfo.userName }} </span> {{ userComponent.userInfo.lastName }} <i class="material-icons text-gray-400">edit</i></p>
-        <span class="text-center text-sm">{{ followerAmount }} followers | {{ followingAmount }} follows</span>
+        <button class="text-center text-sm" @click="followersComponent.displayFollowerBar">{{ followerAmount }} followers</button>
+        <span>|</span> 
+        <button class="text-center text-sm" @click="followersComponent.displayFollowingBar">{{ followingAmount }} following</button>
         <div class="border border-gray-300 rounded ml-40 mr-40 mt-10 mb-10 p-8 text-gray-900">
           <p><i class="material-icons text-gray-400 mr-1">mail</i> {{ userComponent.userInfo.email }}</p>
           <p><i class="material-icons text-gray-400 mr-1">cake</i> {{ userComponent.userInfo.dateOfBirth }}</p>
