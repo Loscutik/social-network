@@ -12,12 +12,20 @@ import PostLikes from '../reactions/PostLikes.vue';
 </script>
 
 <template>
-        <div class="centerContent flex-auto column shadow-xl bg-gradient-to-r from-cyan-500 to-purple-500 rounded text-xl"> <!-- single postbox style -->
-            <div class="row m-20">
-                <button @click="postsComponent.deletePostReq(postID)" class="m-8 text-center p-3 text-lg shadow-xl w-1/6 mx-auto rounded">Delete post X</button>
-                <h1 class="font-bold m-5 text-2xl">{{ userName }}</h1>
-                <h1 class="font-bold m-8 text-3xl font-merriweather">{{ title }}</h1>
-                <p class="m-8">{{ body }}</p>
+        <div class="centerContent border border-gray-200 column bg-[white] rounded text-xl"> <!-- single postbox style -->
+            <button @click="postsComponent.deletePostReq(postID)" :style="{ right: '25%' }" class="flex absolute text-center p-3 mt-2 text-lg rounded cursor-pointer text-gray-300 hover:text-gray-500">Delete post <i class="material-icons">delete_forever</i></button>
+            <div class="flex flex-col ml-8 mt-6 mr-8 mb-8">
+                <div class="flex flex-row mb-8"> <!-- User info -->
+                    <img src="/favicon.ico" class="h-14 w-14 m-1 rounded-full border border-purple-500"/>
+                    <div class="flex flex-col ml-1 mt-1">
+                        <span class="font-bold text-l">{{ userName }}</span>
+                        <span class="text-sm">13.12.2023 14:49</span>
+                    </div>
+                </div>
+            <div class=""> <!-- Post content -->
+                <h2 class="font-bold mb-8 text-3xl font-merriweather">{{ title }}</h2>
+                <p class="">{{ body }}</p>
+            </div>
             </div>
             <PostLikes></PostLikes>
             <PostComments :post-i-d="postID"></PostComments>
