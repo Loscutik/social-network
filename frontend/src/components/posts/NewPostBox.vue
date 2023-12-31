@@ -7,6 +7,7 @@ import { postsComponent } from '../../js_modules/reactive_elements/postComponent
         )
     async function handleSubmitPost(e) {
         postsComponent.value.submitNewPost(e)
+        e.target.reset()
     }
 </script>
 
@@ -14,8 +15,8 @@ import { postsComponent } from '../../js_modules/reactive_elements/postComponent
     <div class="centerContent flex flex-col border border-gray-200 rounded shadow-sm justify-center bg-[#ffffff] p-16 pt-12">
         <h1 class="text-center mb-4 pb-2 pl-1 text-4xl font-medium font-merriweather">{{ newPostText }}</h1>
         <form id="submitPost" @submit.prevent="handleSubmitPost" class="flex flex-col">
-            <input type="text" name="Title" placeholder="Title" class="m-2 rounded border-2 border-purple-500 p-2" />
-            <textarea name="body" placeholder="Content" class="m-2 rounded border-2 border-purple-500 p-2" rows="4"></textarea>
+            <input type="text" name="Title" placeholder="Title" class="m-2 rounded border-2 border-purple-500 p-2" required />
+            <textarea name="body" placeholder="Content" class="m-2 rounded border-2 border-purple-500 p-2" rows="4" required></textarea>
             <input type="submit" value="Post" :class="'flex hoverButton items-center justify-center text-center font-bold w-50 ml-40 mr-40 mt-8 gradient-animation rounded cursor-pointer h-10 text-white'" />
         </form>
     </div>

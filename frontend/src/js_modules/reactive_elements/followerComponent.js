@@ -24,7 +24,7 @@ export const followersComponent = ref({
     ws.request("followUser", userID)
   },
   unFollowUser(userID) {
-    //ws.request("unFollowUser", userID)
+    ws.request("unFollowUser", userID)
   },
   getFollowStatus(userID) {
     ws.request("getFollowStatus", userID)
@@ -37,5 +37,5 @@ export const followersComponent = ref({
   },
   displayFollowerBar() {
     this.displayFollowBar = "followers"
-  }
+  },
 });

@@ -44,7 +44,7 @@ class Socket {
             if (event == "getUserProfile") {
                 window.location.href="/userNotFound";
             }
-            throw new Error("Failed to complete operation: ", data.data)
+            throw new Error("Failed to complete operation: ", data)
         }
     }
     closeWebsocket() {

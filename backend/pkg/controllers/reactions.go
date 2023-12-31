@@ -24,7 +24,7 @@ type Response struct {
 	AmountOfReactions int `json:"reactionAmount"` // Likes or dislikes, corresponding on request
 }
 
-func replyReaction(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+func ReplyReaction(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	reactionData, err := parse.PayloadToReaction(message.Payload)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload in reaction request: %s", message.Payload), err)

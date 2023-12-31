@@ -12,6 +12,9 @@ const followingAmount = computed(() => followersComponent.value.following == nul
   
   onMounted(() => {
   })
+  function changeProfileType(profileTypeReq) {
+    currentUser.value.changeProfileType(profileTypeReq)
+  }
 </script>
 
 
@@ -33,7 +36,13 @@ const followingAmount = computed(() => followersComponent.value.following == nul
           <FollowButton></FollowButton>
         </div>
         <div v-else>
-          <p class="p-5 text-center mt-20"><i class="material-icons text-gray-400 text-sm">visibility</i> Public profile <button class="text-gray-400">Turn profile private</button></p>
-
+          <p class="p-5 text-center mt-20" v-if="userComponent.userInfo.profileType==0">
+            <i class="material-icons text-gray-400 text-sm">visibility</i> Public profile 
+            <button class="text-gray-400" @click="changeProfileType(1)">Turn profile private</button>
+          </p>
+          <p class="p-5 text-center mt-20" v-else-if="userComponent.userInfo.profileType==1">
+            <i class="material-icons text-gray-400 text-sm">visibility</i> Private profile 
+            <button class="text-gray-400" @click="changeProfileType(0)">Turn profile public</button>
+          </p>
         </div>
 </template>

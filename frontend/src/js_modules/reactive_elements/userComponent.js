@@ -12,7 +12,7 @@ export const currentUser = ref({
     lastName: "",
     sessionUuid: "",
     userName: "",
-    profileType: "Private",
+    profileType: "0",
     aboutMe: "",
   },
   loaded: false,
@@ -20,12 +20,10 @@ export const currentUser = ref({
     Object.assign(this.userInfo, payload.data.User);
     this.loaded = true;
   },
-  changeProfileType() {
-    ws.request("changeProfileType", this.userInfo.id);
+  changeProfileType(profileType) {
+    ws.request("setProfileType", profileType);
   },
-  renderProfileType(payload) {
-    this.userInfo.profileType = payload.data
-  }
+  
 });
 
 export const userComponent = ref({
@@ -56,5 +54,8 @@ export const userComponent = ref({
   renderUserInfo(payload) {
     Object.assign(this.userInfo, payload.data);
     this.loaded = true;
+  },
+  renderProfileType(payload) {
+    this.userInfo.profileType = payload.data;
   },
 });

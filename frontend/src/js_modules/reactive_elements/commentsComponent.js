@@ -8,6 +8,12 @@ export const commentsComponent = ref({
     ws.request("fullPostAndComments", postID);
   },
   renderAllComments(payload) {
+    if (payload.data.comments != undefined) {
+      payload.data.comments.sort(function (a, b) {
+        return a.content.dateCreate > b.content.dateCreate;
+      });
+    }
+    
     this.comments[payload.data.id]= payload.data.comments;
   },
   submitComment(event) {
@@ -17,6 +23,9 @@ export const commentsComponent = ref({
     if (Object.values(this.comments).includes(payload.data.id)) { // if comments already exist for this post, add more, else create new 
       this.comments[payload.data.id].push(payload.data.comments);
     } else {
+      payload.data.comments.sort(function (a, b) {
+        return a.content.dateCreate > b.content.dateCreate;
+      });
       this.comments[payload.data.id] = payload.data.comments;
     }
   },

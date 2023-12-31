@@ -1,5 +1,5 @@
 <script setup>
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, toRefs } from 'vue';
     import { commentsComponent } from '../../js_modules/reactive_elements/commentsComponent';
     const props = defineProps({
         postID: String
@@ -12,6 +12,11 @@
     const showComments = () => {
         commentsVisible.value = !commentsVisible.value
     }
+    function submitComment(ev) {
+        
+        commentsComponent.value.submitComment(ev)
+        ev.target.reset()
+    }
 </script>
 
 <template>
@@ -20,8 +25,10 @@
         <div v-for="comment in commentsComponent.comments[postID]" class="m-8"> {{ comment.content.text }}</div>
     </div>
     <div class="flex flex-row m-8 border-2 border-purple-500 rounded">
-    <form @submit.prevent="commentsComponent.submitComment">
-        <input type="text" name="content" placeholder="Write a comment..." :style="{ width: '27.8vw' }" class="m-5 text-black outline-none focus:outline-none">
+    <form @submit.prevent="submitComment">
+        <textarea name="content" placeholder="Write a comment..." :style="{ width: '27.8vw' }" class="m-5 text-black outline-none focus:outline-none" required></textarea>
+        <!-- <input type="text" name="content" placeholder="Write a comment..." 
+        :style="{ width: '27.8vw' }" class="m-5 text-black outline-none focus:outline-none" required> -->
         <input type="hidden" name="postID" :value="postID">
         <input type="submit" value="Comment" class="hoverButton items-center font-bold w-40 gradient-animation rounded cursor-pointer h-10 text-white">
     </form>
