@@ -9,4 +9,5 @@ import Post from './PostBox.vue';
         :body="post.content.text" :userName="post.content.userName" :postID="post.id" :userID="post.content.userID" 
         :dateCreate="post.content.dateCreate" :likes="post.content.likes[1]"/>
     </div>
+    
 </template>

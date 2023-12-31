@@ -1,5 +1,8 @@
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import ws from "../ws";
+import { followersComponent } from "./followerComponent";
+import { useRoute } from "vue-router";
+
 
 export const currentUser = ref({
   userInfo: {
@@ -37,7 +40,7 @@ export const userComponent = ref({
     lastName: "",
     sessionUuid: "",
     userName: "",
-    profileType: "",
+    profileType: 1,
     aboutMe: "",
   },
   checkUserExists(userID) {
@@ -58,4 +61,16 @@ export const userComponent = ref({
   renderProfileType(payload) {
     this.userInfo.profileType = payload.data;
   },
+  verifyFollower: () => computed(function () {
+    const route = useRoute().params.id;
+      // to check if the user is eligible to see the posts
+      if (
+        followersComponent.value.followStatus == "following" ||
+        route == currentUser.value.userInfo.id ||
+        userComponent.value.userInfo.profileType == 0
+      ) {
+        return true;
+      }
+      return false;
+    })
 });
