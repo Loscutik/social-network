@@ -16,7 +16,7 @@ const followingAmount = computed(() => followersComponent.value.following == nul
 
 
 <template>
-    <div class="flex flex-col bg-[#423955] h-30 w-50"> <!-- Avatar -->
+    <div class="flex flex-col bg-[#423955] h-30 w-50 rounded"> <!-- Avatar -->
         <img src="/favicon.ico" class="flex bg-[#ffffff] w-40 mt-10 ml-60">
       </div> 
     <p class="mt-10 ml-8 mb-1 font-bold text-center text-4xl">{{ userComponent.userInfo.firstName }} <span> {{ userComponent.userInfo.userName }} </span> {{ userComponent.userInfo.lastName }} <i class="material-icons text-gray-400">edit</i></p>
