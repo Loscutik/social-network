@@ -1,49 +1,40 @@
-<script>
-export default {
-  data() {
-    return {
-      friends: [
-        { name: 'John Doe', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Jane Smith', avatar: 'https://placekitten.com/32/32' },
-        { name: 'David Johnson', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Emily Davis', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Michael Wilson', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Sarah Anderson', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Brian Thompson', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Olivia Martinez', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Christopher Robinson', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Sophia Hall', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Daniel Miller', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Ava Garcia', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Matthew Lee', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Grace Brown', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Ethan Davis', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Chloe White', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Ryan Martinez', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Lily Taylor', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Jackson Wilson', avatar: 'https://placekitten.com/32/32' },
-        { name: 'Emma Harris', avatar: 'https://placekitten.com/32/32' },
-      ],
-    };
-  },
-};
+<script setup>
+  import { onMounted, watch } from 'vue';
+import { chatComponent } from '../../js_modules/reactive_elements/chatComponent';
+  import { followersComponent } from "../../js_modules/reactive_elements/followerComponent";
+  import ws from '../../js_modules/ws';
+  import { useRoute } from 'vue-router';
+import { currentUser } from '../../js_modules/reactive_elements/userComponent';
+function loadFollowing() {
+    followersComponent.value.getFollowing(currentUser.value.userInfo.id);
+  }
+  
+  watch(() => currentUser.value.userInfo.id, userID => {
+    console.log("user loaded chat, ", userID)
+    loadFollowing()
+  })
+  onMounted(() => {
+      if (currentUser.value.loaded) {
+          loadFollowing()
+      }
+  })
+
+  
 </script>
 
 <template>
   <div class="bg-gray-100 border-gray-200 fixed right-0 mt-16 w-60">
-        <!-- Friends List -->
-        <div class="bg-[#ffffff]">
-        <!-- Header -->
-          <div class="flex bg-[#4a1eb3] items-center shadow-md pl-4 font-merriweather text-white h-12">
-              <p class="font-medium">Friends</p>
-          </div>
-          <ul class="p-3 overflow-y-auto h-screen">
-            <li v-for="(friend, index) in friends" :key="index" class="mb-2 flex items-center chatlist cursor-pointer">
-              <img :src="friend.avatar" :alt="friend.name" class="mr-2 h-8 w-8 rounded-full"/>
-              <p class="text-sm font-medium">{{ friend.name }}</p>
-            </li>
-          </ul>
-        </div>
+    <div class="bg-[#ffffff]">
+      <div class="flex bg-[#4a1eb3] items-center shadow-md pl-4 font-merriweather text-white h-12">
+        <p class="font-medium">Friends</p>
+      </div>
+      <ul class="p-3 overflow-y-auto h-screen">
+        <li v-for="friend in followersComponent.following" :key="friend" class="mb-2 flex items-center chatlist cursor-pointer">
+          <img :src="friend.avatar" :alt="friend.userName" class="mr-2 h-8 w-8 rounded-full"/>
+          <p class="text-sm font-medium">{{ friend.name }}</p>
+        </li>
+      </ul>
+    </div>
   </div>
 </template>
 
