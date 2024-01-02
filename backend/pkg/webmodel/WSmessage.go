@@ -38,6 +38,7 @@ const (
 	GroupMembers     = "groupMembers"
 	UserGroups       = "userGroups"
 	CreateGroupEvent = "createGroupEvent"
+	GetGroupProfile  = "getGroupProfile"
 
 	GetUserProfile = "getUserProfile"
 
@@ -56,6 +57,9 @@ const (
 	SetProfileType = "setProfileType" // PUBLIC = 0,	PRIVATE = 1
 
 	LikePost = "likePost"
+
+	//verification
+	VerifyGroupView = "verifyGroupView"
 )
 
 var ErrWarning = errors.New("Warning")

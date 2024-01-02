@@ -32,7 +32,7 @@ func ReplyNewPost(app *application.Application, currConnection *wsconnection.Use
 	// if err != nil {
 	// 	return nil, err
 	// }
-
+	post.Content.Likes = []int{0, 0} // to prevent error in frontend
 	return post, nil
 }
 

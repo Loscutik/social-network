@@ -1,7 +1,7 @@
 <script setup>
 import NewPostBox from '../components/posts/NewPostBox.vue';
 import Navbar from "../components/navbars/Navbar.vue";
-import { onMounted, ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 import LeftGroupPageInfoBar from '../components/navbars/LeftGroupPageInfoBar.vue';
 import ws from '../js_modules/ws';
 import { useRoute } from 'vue-router';
@@ -9,22 +9,41 @@ import { postsComponent } from '../js_modules/reactive_elements/postComponent';
 import { groupMembersComponent } from '../js_modules/reactive_elements/groupsComponent';
 import Chatlist from '../components/chat/Chatlist.vue';
 import PostList from '../components/posts/PostList.vue';
-
+import {verifyComponent} from '../js_modules/reactive_elements/verifyPageView'
+import BlockedPostList from '../components/posts/BlockedPostList.vue';
+import { groupInfoComponent } from '../js_modules/reactive_elements/groupsComponent';
+import JoinGroupButton from '../components/buttons/JoinGroupButton.vue';
+import LeaveGroupButton from '../components/buttons/LeaveGroupButton.vue';
+const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
+const groupID = useRoute().params.id // the current group id of the route
   const newPostText="Add post to group"
+  verifyComponent.value.finishedVerification = false
 
-  const groupID = useRoute().params.id // the current group id of the route
-  const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
+  function initialVerify() {
+    verifyComponent.value.verifyGroupView(groupID)
+    groupInfoComponent.value.getGroupInfo(groupID)
+    groupMembersComponent.value.getMembers(groupID)
+  }
+  onMounted(() => {
+    ws.loadPageAfterWsOpen(initialVerify)
+    
+  })
+  
+  
   function getNewPosts() { // have this activate when at the bottom of posts
     postsComponent.value.getGroupPosts(groupID, offset.value)
   }
   function loadPageData() {
       getNewPosts()
-      groupMembersComponent.value.getMembers(groupID)
+      
   }
-  onMounted(()  => {
-    ws.loadPageAfterWsOpen(loadPageData)
-  })
   
+  watch(()=> verifyComponent.value.finishedVerification, verify => {
+    if (verifyComponent.value.verified) {
+      ws.loadPageAfterWsOpen(loadPageData)
+    } else {
+    }
+  })
 </script>
 
 <template>
@@ -35,13 +54,20 @@ import PostList from '../components/posts/PostList.vue';
     <div class="flex flex-row bg-[#faf7f2]">
 
       <LeftGroupPageInfoBar></LeftGroupPageInfoBar>
+      <div v-if="verifyComponent.verified">
+        <div id="allPostData" class="content-center flex flex-col">
+          <LeaveGroupButton></LeaveGroupButton>
+          <NewPostBox :new-post-text="newPostText"/>
 
-      <div id="allPostData" class="content-center flex flex-col">
-        <NewPostBox :new-post-text="newPostText"/>
-
-        <PostList></PostList>
+          <PostList></PostList>
+        </div>
+      </div>
+      <div v-else>
+        <BlockedPostList></BlockedPostList>
+        <JoinGroupButton :group-i-d="groupID"></JoinGroupButton>
       </div>
     </div>
+      
     
     <Chatlist></Chatlist>
     <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>

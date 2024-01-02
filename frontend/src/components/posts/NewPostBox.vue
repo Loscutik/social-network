@@ -1,14 +1,18 @@
 <script setup>
+import { useRoute } from 'vue-router';
 import { postsComponent } from '../../js_modules/reactive_elements/postComponent';
     const props = defineProps(
             {
                 newPostText: String,
             }
         )
-    async function handleSubmitPost(e) {
+        const route = useRoute().params.id
+    function handleSubmitPost(e) {
         postsComponent.value.submitNewPost(e)
         e.target.reset()
+        
     }
+    
 </script>
 
 <template>
@@ -17,6 +21,7 @@ import { postsComponent } from '../../js_modules/reactive_elements/postComponent
         <form id="submitPost" @submit.prevent="handleSubmitPost" class="flex flex-col">
             <input type="text" name="Title" placeholder="Title" class="m-2 rounded border-2 border-purple-500 p-2" required />
             <textarea name="body" placeholder="Content" class="m-2 rounded border-2 border-purple-500 p-2" rows="4" required></textarea>
+            <input v-if="useRoute().name=='groups'" type="hidden" name="groupID" :value="route">
             <input type="submit" value="Post" :class="'flex hoverButton items-center justify-center text-center font-bold w-50 ml-40 mr-40 mt-8 gradient-animation rounded cursor-pointer h-10 text-white'" />
         </form>
     </div>

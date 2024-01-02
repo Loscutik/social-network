@@ -1,7 +1,7 @@
 <script setup>
   import { useRoute } from 'vue-router';
   import { currentUser, userComponent } from '../js_modules/reactive_elements/userComponent';
-  import FollowButton from './followButton/FollowButton.vue';
+  import FollowButton from './buttons/FollowButton.vue';
 import { followersComponent } from '../js_modules/reactive_elements/followerComponent';
 import { computed, onMounted, ref } from 'vue';
 import ws from '../js_modules/ws';

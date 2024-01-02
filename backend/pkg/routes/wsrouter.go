@@ -49,6 +49,11 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 		webmodel.SearchGroupsUsers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySearchGroupsUsers)),
 
 		webmodel.LikePost: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyReaction)),
+
+		webmodel.VerifyGroupView: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyVerifyGroupView)),
+
+		// needed WIP routes
+
 	}
 }
 

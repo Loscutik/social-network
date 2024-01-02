@@ -4,6 +4,7 @@ import { groupListComponent, groupMembersComponent } from "./reactive_elements/g
 import { postsComponent } from "./reactive_elements/postComponent"
 import { searchComponent } from "./reactive_elements/searchComponent";
 import { currentUser, userComponent } from "./reactive_elements/userComponent"
+import { verifyComponent } from "./reactive_elements/verifyPageView";
 
 // routes the response from websocket to various functions for components
 
@@ -78,13 +79,21 @@ export const wsResponseRouter = {
   setProfileType(payload) {
     userComponent.value.renderProfileType(payload);
   },
-
+  verifyGroupView(payload) {
+    if (payload.data) {
+      verifyComponent.value.verifyUser();
+    } else {
+      verifyComponent.value.rejectUser();
+    }
+  },
   // WIP
 
   createGroup(payload) {
-    groupListComponent.value.renderGroups(payload);
+    groupListComponent.value.renderNewGroup(payload);
   },
-
+  addUserToGroup(payload) {
+    window.location.reload()
+  },
   // TODO
 
   chatPortion(payload) {
@@ -95,4 +104,17 @@ export const wsResponseRouter = {
   sendMessageToOpendChat(payload) {
     "sends a message from another user to current client";
   },
+
+  inviteUserToGroup(payload) {},
+  joinGroup(payload) {},
+  decineGroupRequest(payload) {},
+  acceptGroupRequest(payload) {},
+  createGroupPost(payload) {},
+  declineFollowRequest(payload) {},
+  acceptFollowRequest(payload) {},
+  createEvent(payload) {},
+  goingToEvent(payload) {},
+  notGoingToEvent(payload) {},
+  getGroupInfo(payload) {},
+  getEventInfo(payload) {},
 };

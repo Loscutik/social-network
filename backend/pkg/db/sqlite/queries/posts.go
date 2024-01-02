@@ -189,7 +189,7 @@ func (dbm *DBModel) GetPostsByCondition(condition string, argumentsForCondition 
 	var err error
 	arguments := append([]any{userIDForReaction}, argumentsForCondition...)
 	arguments = append(arguments, limit, offset)
-	
+
 	rows, err = dbm.DB.Query(query, arguments...)
 	if err != nil {
 		return nil, err

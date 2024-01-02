@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import ws from "../ws";
 import { formToObj } from "../helpers";
+import { currentUser } from "./userComponent";
 
 export const groupListComponent = ref({
   groups: [],
@@ -15,7 +16,7 @@ export const groupListComponent = ref({
     ws.request("createGroup", formToObj(formEvent));
   },
   renderNewGroup(payload) {
-    this.groups.unshift(payload)
+    this.groups.push(payload.data)
   }
 });
 
@@ -27,23 +28,34 @@ export const groupMembersComponent = ref({
   renderMembers(payload) {
     this.members = payload.data; // displays the followers
   },
-  addUserToGroup(groupID, userID) {
+  addUserToGroup(groupID) {
     const payload = {
-        groupID: groupID,
-        userID, userID
-    }
+      groupID: groupID,
+      userID: currentUser.value.userInfo.id,
+      userName: currentUser.value.userInfo.userName,
+    };
     ws.request("addUserToGroup", payload);
+  },
+  /* joinGroup(groupID) {
+    ws.request("joinGroup", groupID)
+  }, */
+  renderJoinGroup(payload) {
+    window.location.reload()
   }
 });
 
 export const groupInfoComponent = ref({
   // for group info and page verification
   groupInfo: {
+    name: "",
     dateCreate: "",
     id: "",
-    aboutMe: "",
+    description: "",
   },
-  getUGroupInfo(userID) {
-    ws.request("getGroupProfile", userID);
+  getGroupInfo(groupID) {
+    ws.request("getGroupProfile", groupID);
   },
+  renderGroupInfo(payload) {
+    Object.assign(this.groupInfo, payload.data)
+  }
 });

@@ -13,11 +13,8 @@ export const postsComponent = ref({
   submitNewPost(event) {
     ws.request("newPost", formToObj(event));
   },
-  submitNewGroupPost(event) {
-    ws.request("newGroupPost", formToObj(event));
-  },
   renderNewPost(payload) {
-    if (this.posts.length == 0) {
+    if (!this.posts.length) {
       // to prevent errors
       this.posts.push(payload.data);
     } else {
