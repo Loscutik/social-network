@@ -37,6 +37,10 @@ export const wsResponseRouter = {
   newComment(payload) {
     commentsComponent.value.renderNewComment(payload);
   },
+  //likes
+  likePost(payload) {
+    postsComponent.value.renderPostLike(payload);
+  },
   //session
   currentSession(payload) {
     currentUser.value.addCurrentSession(payload);
@@ -52,21 +56,31 @@ export const wsResponseRouter = {
   userFollowers(payload) {
     followersComponent.value.renderFollowers(payload);
   },
+  userFollowing(payload) {
+    followersComponent.value.renderFollowing(payload);
+  },
   getFollowStatus(payload) {
     followersComponent.value.renderFollowStatus(payload);
+  },
+  followUser(payload) {
+    followersComponent.value.followStatus = payload.data.followStatus;
+    if (payload.data.followStatus == "following") {
+      followersComponent.value.getFollowers(payload.data.id); // to re-render follower/following list
+      followersComponent.value.getFollowing(payload.data.id);
+    }
+  },
+  unFollowUser(payload) {
+    followersComponent.value.followStatus = payload.data;
+    followersComponent.value.getFollowers(payload.data);
+    followersComponent.value.getFollowing(payload.data);
+  },
+  //misc
+  setProfileType(payload) {
+    userComponent.value.renderProfileType(payload);
   },
 
   // WIP
 
-  followUser(payload) {
-    console.log("follow user resp");
-    followersComponent.value.followStatus = payload.data
-    //followersComponent.value.renderFollowStatus(payload)
-  },
-
-  userFollowing(payload) {
-    followersComponent.value.renderFollowing(payload);
-  },
   createGroup(payload) {
     groupListComponent.value.renderGroups(payload);
   },

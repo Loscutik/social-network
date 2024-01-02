@@ -29,24 +29,26 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 		// webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
 		webmodel.ChatPortion: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
 
-		webmodel.CreateGroup:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
-		webmodel.AddUserToGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAddUserToGroup)),
-		webmodel.GroupMembers:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
-		webmodel.UserGroups:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
-		webmodel.CreateGroupEvent:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroupEvent)),
+		webmodel.CreateGroup:      sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
+		webmodel.AddUserToGroup:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAddUserToGroup)),
+		webmodel.GroupMembers:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
+		webmodel.UserGroups:       sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
+		webmodel.CreateGroupEvent: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroupEvent)),
 
 		webmodel.GetUserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetUserProfile)),
 		webmodel.SetProfileType: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySetProfileType)),
 
 		webmodel.UserFollowers:        sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowers)),
 		webmodel.UserFollowing:        sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserFollowing)),
-		webmodel.FollowUser:           sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFollowUser)), 
+		webmodel.FollowUser:           sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyFollowUser)),
 		webmodel.GetFollowStatus:      sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetFollowStatus)),
 		webmodel.AcceptFollowRequest:  sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAcceptFollowRequest)),
 		webmodel.DeclineFollowRequest: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyDeclineFollowRequest)),
 		webmodel.UnFollowUser:         sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUnFollowUser)),
 
 		webmodel.SearchGroupsUsers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySearchGroupsUsers)),
+
+		webmodel.LikePost: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyReaction)),
 	}
 }
 

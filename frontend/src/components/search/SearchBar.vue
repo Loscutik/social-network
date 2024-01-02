@@ -8,8 +8,8 @@ import { routerParams } from '../../js_modules/models/routeParamModel';
 
 <template>
     <div class="flex flex-row rounded-full bg-[white] mr-8">
-        <input type="text" class="rounded-full pl-4 pr-4 pt-1 pb-1 outline-none focus:outline-none text-[black]" v-model="searchQuery" placeholder="Search users or groups">
-        <router-link  :to="new routerParams('search', searchQuery)" class="material-icons p-1 pr-2 text-[black]">search</router-link>
+        <input type="text" class="rounded-full pl-4 pr-4 pt-1 pb-1 outline-none focus:outline-none text-[black]" v-model="searchQuery" placeholder="Search users and groups">
+        <router-link :to="new routerParams('search', searchQuery)" class="material-icons p-1 pr-2 text-[black]">search</router-link>
     </div>
 </template>
 

@@ -1,6 +1,6 @@
 package webmodel
 
-type Follow struct {
-	FollowerID  string
-	FollowingID string
+type FollowingReply struct {
+	Id           string `json:"id"`
+	FollowStatus string `json:"followStatus"`
 }

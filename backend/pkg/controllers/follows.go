@@ -84,7 +84,9 @@ func ReplyFollowUser(app *application.Application, currConnection *wsconnection.
 		return nil, currConnection.WSError(app, "insert following to DB failed", err)
 	}
 
-	return followStatus, nil
+	reply := webmodel.FollowingReply{Id: userID, FollowStatus: followStatus}
+
+	return reply, nil
 }
 
 func ReplyGetFollowStatus(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
@@ -114,8 +116,8 @@ func ReplyAcceptFollowRequest(app *application.Application, currConnection *wsco
 		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
 	}
 
-	err = app.DBModel.SetFollowStatus(userID, currConnection.Session.User.ID,models.FOLLOW_STATUS_FOLLOWING)
-	if err == models.ErrNoRecords{
+	err = app.DBModel.SetFollowStatus(userID, currConnection.Session.User.ID, models.FOLLOW_STATUS_FOLLOWING)
+	if err == models.ErrNoRecords {
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no request to follow from user '%s' to user '%s'", userID, currConnection.Session.User.ID))
 	}
 	if err != nil {
@@ -136,7 +138,7 @@ func ReplyDeclineFollowRequest(app *application.Application, currConnection *wsc
 	}
 
 	err = app.DBModel.DeleteFollowing(userID, currConnection.Session.User.ID)
-	if err == models.ErrNoRecords{
+	if err == models.ErrNoRecords {
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no request to follow from user '%s' to user '%s'", userID, currConnection.Session.User.ID))
 	}
 	if err != nil {
@@ -157,7 +159,7 @@ func ReplyUnFollowUser(app *application.Application, currConnection *wsconnectio
 	}
 
 	err = app.DBModel.DeleteFollowing(currConnection.Session.User.ID, userID)
-	if err == models.ErrNoRecords{
+	if err == models.ErrNoRecords {
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no request to follow from user '%s' to user '%s'", currConnection.Session.User.ID, userID))
 	}
 	if err != nil {

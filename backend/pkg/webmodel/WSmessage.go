@@ -33,10 +33,10 @@ const (
 	NewOnlineUser = "newOnlineUser"
 	OfflineUser   = "offlineUser"
 
-	CreateGroup    = "createGroup"
-	AddUserToGroup = "addUserToGroup"
-	GroupMembers   = "groupMembers"
-	UserGroups     = "userGroups"
+	CreateGroup      = "createGroup"
+	AddUserToGroup   = "addUserToGroup"
+	GroupMembers     = "groupMembers"
+	UserGroups       = "userGroups"
 	CreateGroupEvent = "createGroupEvent"
 
 	GetUserProfile = "getUserProfile"
@@ -54,6 +54,8 @@ const (
 	SearchGroupsUsers = "searchGroupsUsers"
 
 	SetProfileType = "setProfileType" // PUBLIC = 0,	PRIVATE = 1
+
+	LikePost = "likePost"
 )
 
 var ErrWarning = errors.New("Warning")
