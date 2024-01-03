@@ -61,10 +61,10 @@ func (dbm *DBModel) MarkNotificationRead(notificationID int) error {
 	WHERE
 	id = ?`
 
-	_, err := dbm.DB.Exec(q, notificationID)
+	res, err := dbm.DB.Exec(q, notificationID)
 	if err != nil {
 		return err
 	}
 
-	return nil
+	return dbm.checkUnique(res)
 }

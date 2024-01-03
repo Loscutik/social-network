@@ -27,7 +27,7 @@ func (g Group) Validate() string {
 }
 
 type GroupUser struct {
-	GroupID  string `json:"groupId"`
+	GroupID  string `json:"groupID"`
 	User     string `json:"user"` // ID or search string
 }
 

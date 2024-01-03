@@ -37,6 +37,7 @@ const (
 	GetGroupProfile      = "getGroupProfile"
 	LeaveGroup           = "leaveGroup"
 	RequestToJoinToGroup = "requestToJoinToGroup"
+	InviteToGroup        = "inviteToGroup"
 	AddUserToGroup       = "addUserToGroup"
 	GroupMembers         = "groupMembers"
 	UserGroups           = "userGroups"

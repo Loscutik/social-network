@@ -119,4 +119,6 @@ func ReplyGetGroupEvent(app *application.Application, currConnection *wsconnecti
 	return event, nil
 }
 
+//TODO getlistevents
+
 

@@ -135,6 +135,42 @@ func ReplyRequestToJoinToGroup(app *application.Application, currConnection *wsc
 	return "requested", nil
 }
 
+func ReplyInviteToGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	userGroup, err := parse.PayloadToGroupUser(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+	}
+
+	errmessage := userGroup.Validate()
+	if errmessage != "" {
+		return nil, currConnection.WSBadRequest(app, message, errmessage)
+	}
+	
+	group, err:=app.DBModel.GetGroupByID(userGroup.GroupID)
+	if err != nil {
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no group with id '%s'", userGroup.GroupID))
+	}
+
+
+	note, err := createNotificationForGroup(app,
+		userGroup.User,
+		currConnection.Session.User.ID,
+		webmodel.NOTE_INVITE_TO_GROUP,
+		fmt.Sprintf("user' %s' invites you to join group '%s'", currConnection.Session.User.UserName, group.Name),
+		group.ID,
+	)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", userGroup), err)
+	}
+
+	err = currConnection.SendMessageToUser(app, userGroup.User, webmodel.NewNotification, note)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", userGroup.User), err)
+	}
+
+	return "invited", nil
+}
+
 /* saves new group in DB and returns its ID */
 func saveGroupToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, groupData webmodel.Group) (string, error) {
 	var err error
@@ -147,7 +183,6 @@ func saveGroupToDB(app *application.Application, currConnection *wsconnection.Us
 	app.InfoLog.Printf("New Group '%s' is created. id: '%s'", groupData.Title, id)
 	return id, nil
 }
-
 
 func ReplyGetGroupProfile(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	groupID, err := parse.PayloadToString(message.Payload)
