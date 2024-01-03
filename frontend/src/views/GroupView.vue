@@ -50,22 +50,25 @@ const groupID = useRoute().params.id // the current group id of the route
   <div id="mainPage" class="content-center flex flex-col bg-[#faf7f2] h-screen">
 
     <Navbar></Navbar>
-
+    
     <div class="flex flex-row bg-[#faf7f2]">
 
       <LeftGroupPageInfoBar></LeftGroupPageInfoBar>
-      <div v-if="verifyComponent.verified">
-        <div id="allPostData" class="content-center flex flex-col">
-          <LeaveGroupButton></LeaveGroupButton>
+      <div id="allPostData" class="content-center flex flex-col">
+        <span class="ml-60 h-12 pl-12 pr-12">{{ groupInfoComponent.groupInfo.description }}</span>
+        <div v-if="verifyComponent.verified">
+                
+          <LeaveGroupButton :group-i-d="groupID"></LeaveGroupButton>
           <NewPostBox :new-post-text="newPostText"/>
 
           <PostList></PostList>
         </div>
+        <div v-else>
+          <BlockedPostList></BlockedPostList>
+          <JoinGroupButton :group-i-d="groupID"></JoinGroupButton>
+        </div>
       </div>
-      <div v-else>
-        <BlockedPostList></BlockedPostList>
-        <JoinGroupButton :group-i-d="groupID"></JoinGroupButton>
-      </div>
+      
     </div>
       
     

@@ -34,6 +34,8 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 		webmodel.GroupMembers:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
 		webmodel.UserGroups:       sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
 		webmodel.CreateGroupEvent: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroupEvent)),
+		webmodel.GetGroupProfile:  sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetGroupProfile)),
+		webmodel.LeaveGroup:       sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyLeaveGroup)),
 
 		webmodel.GetUserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetUserProfile)),
 		webmodel.SetProfileType: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySetProfileType)),

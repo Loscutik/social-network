@@ -128,3 +128,29 @@ func OpenGroupChat(app *application.Application, groupID string) (models.Chat, e
 	}
 	return groupChat, nil
 }
+
+func ReplyGetGroupProfile(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	groupID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a new group: %s", message.Payload), err)
+	}
+
+	group, err := app.DBModel.GetGroupByID(groupID)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Could not get group from db with id: %s", message.Payload), err)
+	}
+	return group, nil
+}
+
+func ReplyLeaveGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	groupID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a new group: %s", message.Payload), err)
+	}
+
+	err = app.DBModel.DeletUserFromGroup(groupID, currConnection.Client.UserID)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Could not get group from db with id: %s", message.Payload), err)
+	}
+	return "", nil
+}

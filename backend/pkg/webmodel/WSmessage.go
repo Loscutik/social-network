@@ -39,6 +39,7 @@ const (
 	UserGroups       = "userGroups"
 	CreateGroupEvent = "createGroupEvent"
 	GetGroupProfile  = "getGroupProfile"
+	LeaveGroup       = "leaveGroup"
 
 	GetUserProfile = "getUserProfile"
 

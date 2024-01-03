@@ -2,6 +2,8 @@
 import { routerParams } from '../../js_modules/models/routeParamModel';
 import { groupInfoComponent, groupMembersComponent } from '../../js_modules/reactive_elements/groupsComponent';
 import ListLinkElement from './navbar_components/ListLinkElement.vue';
+
+for (var member in groupInfoComponent.value.groupInfo) delete groupInfoComponent.value.groupInfo[member];
 </script>
 
 <template>
@@ -12,7 +14,7 @@ import ListLinkElement from './navbar_components/ListLinkElement.vue';
           <p class="font-medium pt-1 pl-3">{{groupInfoComponent.groupInfo.name}}</p>
         </div>
         <div class="flex bg-[#423955] items-center shadow-md pl-4 font-merriweather text-white h-12">
-              <p class="font-medium">Administrators</p>
+              <p class="font-medium">Members</p>
         </div>
         <ul class="p-3 overflow-y-auto h-screen">
           <li v-for="(member,index) in groupMembersComponent.members" :key="member.id" class="flex mb-2 items-center chatlist cursor-pointer">

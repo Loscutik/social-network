@@ -1,6 +1,6 @@
 import { commentsComponent } from "./reactive_elements/commentsComponent"
 import { followersComponent } from "./reactive_elements/followerComponent";
-import { groupListComponent, groupMembersComponent } from "./reactive_elements/groupsComponent"
+import { groupInfoComponent, groupListComponent, groupMembersComponent } from "./reactive_elements/groupsComponent"
 import { postsComponent } from "./reactive_elements/postComponent"
 import { searchComponent } from "./reactive_elements/searchComponent";
 import { currentUser, userComponent } from "./reactive_elements/userComponent"
@@ -86,12 +86,17 @@ export const wsResponseRouter = {
       verifyComponent.value.rejectUser();
     }
   },
+  leaveGroup(payload) {
+    groupMembersComponent.value.renderLeaveGroup()
+  },
   // WIP
-
+  getGroupProfile(payload) {
+    groupInfoComponent.value.renderGroupInfo(payload)
+  },
   createGroup(payload) {
     groupListComponent.value.renderNewGroup(payload);
   },
-  addUserToGroup(payload) {
+  addUserToGroup(payload) {  // TODO: make it work with requesting/accepting
     window.location.reload()
   },
   // TODO
@@ -117,4 +122,5 @@ export const wsResponseRouter = {
   notGoingToEvent(payload) {},
   getGroupInfo(payload) {},
   getEventInfo(payload) {},
+  getChatList(payload) {}
 };

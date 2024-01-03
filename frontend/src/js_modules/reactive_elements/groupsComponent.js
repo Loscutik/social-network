@@ -3,6 +3,7 @@ import { ref } from "vue";
 import ws from "../ws";
 import { formToObj } from "../helpers";
 import { currentUser } from "./userComponent";
+import { RouterLink } from "vue-router";
 
 export const groupListComponent = ref({
   groups: [],
@@ -40,6 +41,12 @@ export const groupMembersComponent = ref({
     ws.request("joinGroup", groupID)
   }, */
   renderJoinGroup(payload) {
+    window.location.reload()
+  },
+  leaveGroup(groupID) {
+    ws.request("leaveGroup", groupID)
+  },
+  renderLeaveGroup(groupID) {
     window.location.reload()
   }
 });
