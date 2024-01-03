@@ -43,8 +43,119 @@ func ReplyCreateGroup(app *application.Application, currConnection *wsconnection
 	return group, nil
 }
 
-// TODO change it to accept joinGroupRequest
 func ReplyAcceptRequestToJoinGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	note, err :=  handleJoinGroupNotification(app, currConnection, message,webmodel.NOTE_JOIN_GROUP_REQUEST )
+	if err != nil {
+		return nil, err // handleJoinGroupNotification sends errors to wsconnection
+	}
+
+	err = app.DBModel.AddUserToGroup(note.GroupID.String, note.FromUserID.String)
+	if err != nil {
+		return nil, handleErrAddToDB(app, currConnection, message,
+			fmt.Sprintf("user (id '%s') to group (id '%s')", note.FromUserID.String, note.GroupID.String), err)
+	}
+
+	newNote, err := createNotificationForGroup(app,
+		note.FromUserID.String,
+		currConnection.Session.User.ID,
+		webmodel.NOTE_JOIN_GROUP_REQUEST_ACCEPTED,
+		"your request to join a group has been accepted",
+		note.GroupID.String,
+	)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", note.FromUserID.String), err)
+	}
+
+	err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", note.FromUserID.String), err)
+	}
+
+	return "accepted", nil
+}
+
+func ReplyDeclineRequestToJoinGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	note, err :=  handleJoinGroupNotification(app, currConnection, message,webmodel.NOTE_JOIN_GROUP_REQUEST )
+	if err != nil {
+		return nil, err // handleJoinGroupNotification sends errors to wsconnection
+	}
+
+	newNote, err := createNotificationForGroup(app,
+		note.FromUserID.String,
+		currConnection.Session.User.ID,
+		webmodel.NOTE_JOIN_GROUP_REQUEST_DECLINED,
+		"your request to join a group has been declined",
+		note.GroupID.String,
+	)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", note.FromUserID.String), err)
+	}
+
+	err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", note.FromUserID.String), err)
+	}
+
+	return "declined", nil
+}
+
+func ReplyAcceptInvitationToGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	note, err :=  handleJoinGroupNotification(app, currConnection, message,webmodel.NOTE_INVITE_TO_GROUP )
+	if err != nil {
+		return nil, err // handleJoinGroupNotification sends errors to wsconnection
+	}
+
+	err = app.DBModel.AddUserToGroup(note.GroupID.String, note.UserID)
+	if err != nil {
+		return nil, handleErrAddToDB(app, currConnection, message,
+			fmt.Sprintf("user (id '%s') to group (id '%s')", note.UserID, note.GroupID.String), err)
+	}
+
+	newNote, err := createNotificationForGroup(app,
+		note.FromUserID.String,
+		currConnection.Session.User.ID,
+		webmodel.NOTE_INVITE_TO_GROUP_ACCEPTED,
+		"user has accepted the invitation to join a group",
+		note.GroupID.String,
+	)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", note.FromUserID.String), err)
+	}
+
+	err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", note.FromUserID.String), err)
+	}
+
+	return "accepted", nil
+}
+
+func ReplyDeclineInvitationToGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	note, err :=  handleJoinGroupNotification(app, currConnection, message,webmodel.NOTE_INVITE_TO_GROUP )
+	if err != nil {
+		return nil, err // handleJoinGroupNotification sends errors to wsconnection
+	}
+
+	newNote, err := createNotificationForGroup(app,
+		note.FromUserID.String,
+		currConnection.Session.User.ID,
+		webmodel.NOTE_INVITE_TO_GROUP_REJECTED,
+		"user has rejected the invitation to join a group",
+		note.GroupID.String,
+	)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", note.FromUserID.String), err)
+	}
+
+	err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", note.FromUserID.String), err)
+	}
+
+	return "rejected", nil
+}
+
+func handleJoinGroupNotification (app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, noteType string) (*models.Notification, error) {
 	notificationID, err := parse.PayloadToInt(message.Payload)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for notificationID: %s", message.Payload), err)
@@ -58,8 +169,8 @@ func ReplyAcceptRequestToJoinGroup(app *application.Application, currConnection 
 		return nil, handleErrGetFromDBByID(app, currConnection, message, "notification", fmt.Sprintf("%d", notificationID), err)
 	}
 
-	if note.Type != webmodel.NOTE_JOIN_GROUP_REQUEST || !note.GroupID.Valid || !note.FromUserID.Valid {
-		return nil, currConnection.WSError(app, fmt.Sprintf("cant accept request to join to group: invalide notification %s", note), err)
+	if note.Type != noteType || !note.GroupID.Valid || !note.FromUserID.Valid || note.Read != 0{
+		return nil, currConnection.WSError(app, fmt.Sprintf("invalide notification for '%s', got '%s'",noteType, note), err)
 	}
 
 	err = app.DBModel.MarkNotificationRead(notificationID)
@@ -67,29 +178,7 @@ func ReplyAcceptRequestToJoinGroup(app *application.Application, currConnection 
 		return nil, currConnection.WSError(app, fmt.Sprintf("mark notification (id '%d') as read failed", notificationID), err)
 	}
 
-	err = app.DBModel.AddUserToGroup(note.GroupID.String, note.FromUserID.String)
-	if err != nil {
-		return nil, handleErrAddToDB(app, currConnection, message,
-			fmt.Sprintf("user (id '%s') to group (id '%s')", note.FromUserID.String, note.GroupID.String), err)
-	}
-
-	newNote, err := createNotificationForGroup(app,
-		note.FromUserID.String,
-		currConnection.Session.User.ID,
-		webmodel.NOTE_JOIN_GROUP_REQUEST_ACCEPTED,
-		"your requuest to join to a group is accepted",
-		note.GroupID.String,
-	)
-	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", note.FromUserID.String), err)
-	}
-
-	err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
-	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", note.FromUserID.String), err)
-	}
-
-	return "accepted", nil
+	return note, nil
 }
 
 /*  sends the list of the group's members */

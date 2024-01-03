@@ -59,7 +59,7 @@ func (dbm *DBModel) GetUserUnReadNotification(userID string) ([]*models.Notifica
 func (dbm *DBModel) GetNotificationByID(id int) (*models.Notification, error) {
 	q := `SELECT id, userID, fromUserID, type, body, groupID, postID , read, dateCreate
 			FROM 'notifications'
-			WHERE userID = ? 
+			WHERE id = ? 
 	`
 	note := &models.Notification{}
 	err := dbm.DB.QueryRow(q, id).Scan(&note.ID, &note.UserID, &note.FromUserID, &note.Type, &note.Body, &note.GroupID, &note.PostID, &note.Read, &note.DateCreate)
