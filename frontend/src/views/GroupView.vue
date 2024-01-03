@@ -14,6 +14,7 @@ import BlockedPostList from '../components/posts/BlockedPostList.vue';
 import { groupInfoComponent } from '../js_modules/reactive_elements/groupsComponent';
 import JoinGroupButton from '../components/buttons/JoinGroupButton.vue';
 import LeaveGroupButton from '../components/buttons/LeaveGroupButton.vue';
+import { atBottom, scrollAtBottomListener } from '../js_modules/scrollListener';
 const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
 const groupID = useRoute().params.id // the current group id of the route
   const newPostText="Add post to group"
@@ -35,13 +36,18 @@ const groupID = useRoute().params.id // the current group id of the route
   }
   function loadPageData() {
       getNewPosts()
-      
+      scrollAtBottomListener()
   }
   
   watch(()=> verifyComponent.value.finishedVerification, verify => {
     if (verifyComponent.value.verified) {
       ws.loadPageAfterWsOpen(loadPageData)
-    } else {
+    }
+  })
+  watch(() => atBottom.value, scrolledBottom => {
+    if (scrolledBottom) {
+      offset.value+=10
+      getNewPosts()
     }
   })
 </script>

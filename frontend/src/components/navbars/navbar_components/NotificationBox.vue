@@ -31,9 +31,8 @@ const showNotifications = ref({
 }
 
 .singleNotification {
-    color: black;
-    background-color: aliceblue;
-    border: solid 1px black;
+    color: white;
+    /* border: solid 1px black; */
     border-radius: 12px;
 }
 </style>

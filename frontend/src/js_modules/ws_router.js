@@ -66,12 +66,12 @@ export const wsResponseRouter = {
     followersComponent.value.renderFollowStatus(payload);
   },
   followUser(payload) {
-    followersComponent.value.followStatus = payload.data;
-
     if (payload.data.followStatus == "following") {
-      const userID = useRoute().params.id;
-      followersComponent.value.getFollowers(userID); // to re-render follower/following list
-      followersComponent.value.getFollowing(userID);
+      followersComponent.value.followStatus = payload.data.followStatus;
+      followersComponent.value.getFollowers(payload.data.id); // to re-render follower/following list
+      followersComponent.value.getFollowing(payload.data.id);
+    } else {
+      followersComponent.value.followStatus = payload.data
     }
   },
   unFollowUser(payload) {
