@@ -33,11 +33,15 @@ const (
 	NewOnlineUser = "newOnlineUser"
 	OfflineUser   = "offlineUser"
 
-	CreateGroup      = "createGroup"
-	AddUserToGroup   = "addUserToGroup"
-	GroupMembers     = "groupMembers"
-	UserGroups       = "userGroups"
-	CreateGroupEvent = "createGroupEvent"
+	CreateGroup    = "createGroup"
+	AddUserToGroup = "addUserToGroup"
+	GroupMembers   = "groupMembers"
+	UserGroups     = "userGroups"
+
+	CreateGroupEvent         = "createGroupEvent"
+	GetGroupEvent            = "getGroupEvent"
+	SetUserOptionForEvent    = "setUserOptionForEvent"
+	ChangeUserOptionForEvent = "changeUserOptionForEvent"
 
 	GetUserProfile = "getUserProfile"
 
@@ -56,6 +60,13 @@ const (
 	SetProfileType = "setProfileType" // PUBLIC = 0,	PRIVATE = 1
 
 	LikePost = "likePost"
+)
+const NUM_OF_PROFILE_TYPES = 2
+
+const (
+	PUBLIC = iota
+	PRIVATE
+	CHOSEN // access for chosen users
 )
 
 var ErrWarning = errors.New("Warning")

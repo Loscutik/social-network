@@ -226,17 +226,17 @@ func createQuerySelectGroupChatMessages(fields, condition string) (query string)
 returns id of the row in group_members table for a given group and user
 used in AddGroupMessage
 */
-func (dbm *DBModel) getGroupMembersID(groupID string, authorID string) (string, error) {
-	var id string
+func (dbm *DBModel) getGroupMembersID(groupID string, authorID string) (int, error) {
+	var id int
 	q := `SELECT id FROM group_members WHERE groupID=? AND userID=? `
 	row := dbm.DB.QueryRow(q, groupID, authorID)
 
 	err := row.Scan(&id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return "", models.ErrNoRecords
+			return 0, models.ErrNoRecords
 		}
-		return "", err
+		return 0, err
 	}
 
 	return id, nil

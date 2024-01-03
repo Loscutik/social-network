@@ -59,10 +59,10 @@ func ReplyFollowUser(app *application.Application, currConnection *wsconnection.
 
 	user, err := app.DBModel.GetUserByID(userID)
 	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("getting user (id'%s')from DB  failed", userID), err)
+		return nil, handleErrGetFromDBByID(app, currConnection, message, "user", userID, err)
 	}
 
-	if user.ProfileType == models.PRIVATE {
+	if user.ProfileType == webmodel.PRIVATE {
 		followStatus = models.FOLLOW_STATUS_REQUESTED
 		err = app.DBModel.AddFollowing(currConnection.Session.User.ID, userID, followStatus)
 		if err != nil {

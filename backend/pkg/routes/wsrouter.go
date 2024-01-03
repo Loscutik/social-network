@@ -29,11 +29,15 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 		// webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
 		webmodel.ChatPortion: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
 
-		webmodel.CreateGroup:      sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
-		webmodel.AddUserToGroup:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAddUserToGroup)),
-		webmodel.GroupMembers:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
-		webmodel.UserGroups:       sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
-		webmodel.CreateGroupEvent: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroupEvent)),
+		webmodel.CreateGroup:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
+		webmodel.AddUserToGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAddUserToGroup)),
+		webmodel.GroupMembers:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
+		webmodel.UserGroups:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
+
+		webmodel.CreateGroupEvent:         sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroupEvent)),
+		webmodel.GetGroupEvent:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetGroupEvent)),
+		webmodel.SetUserOptionForEvent:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySetUserOptionForEvent)),
+		webmodel.ChangeUserOptionForEvent: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChangeUserOptionForEvent)),
 
 		webmodel.GetUserProfile: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetUserProfile)),
 		webmodel.SetProfileType: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySetProfileType)),

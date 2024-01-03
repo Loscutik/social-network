@@ -1,6 +1,7 @@
 package controllers
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -19,11 +20,11 @@ func ReplyCreateGroupEvent(app *application.Application, currConnection *wsconne
 
 	errmessage := eventData.Validate()
 	if errmessage != "" {
-		return nil, currConnection.WSBadRequest(app, message, errmessage) // TODO test error messages
+		return nil, currConnection.WSBadRequest(app, message, errmessage) 
 	}
 
 	event:= createEventFromWebModelEvent(currConnection, eventData)
-	
+
 	id, err := app.DBModel.CreateEvent(event)
 	if err==models.ErrNoRecords{
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("can not create event: no group '%s' or  user '%s' ", event.GroupID, event.CreatorID))
@@ -50,3 +51,72 @@ func createEventFromWebModelEvent(currConnection *wsconnection.UsersConnection, 
 		DateCreate:  time.Now(),
 	}
 }
+
+func ReplySetUserOptionForEvent(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	eventOption, err := parse.PayloadToUserOptionForEvent(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for UserOptionForEvent: %s", message.Payload), err)
+	}
+
+	errmessage := eventOption.Validate()
+	if errmessage != "" {
+		return nil, currConnection.WSBadRequest(app, message, errmessage) 
+	}
+
+	id, err := app.DBModel.AddEventMember(eventOption.EventID,currConnection.Session.User.ID,eventOption.Option)
+	if errors.Is(err, models.ErrNoRecords){
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("can not add user option: wrong event id'%s' or  user '%s' is not a member of event's group", eventOption.EventID, currConnection.Session.User.ID))
+	}
+	if err != nil {
+		return "", handleErrAddToDB(app, currConnection, message,
+			fmt.Sprintf("a new member '%s' of event '%s'", currConnection.Session.User.ID, eventOption.EventID), err)
+	}
+
+	app.InfoLog.Printf("New member '%s' of event '%s' is added. id: '%d'", currConnection.Session.User.ID, eventOption.EventID, id)
+
+	return eventOption, nil
+}
+
+func ReplyChangeUserOptionForEvent(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	eventOption, err := parse.PayloadToUserOptionForEvent(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for UserOptionForEvent: %s", message.Payload), err)
+	}
+
+	errmessage := eventOption.Validate()
+	if errmessage != "" {
+		return nil, currConnection.WSBadRequest(app, message, errmessage) 
+	}
+
+	err = app.DBModel.ChangeEventMemberOption(eventOption.EventID,currConnection.Session.User.ID,eventOption.Option)
+	if errors.Is(err, models.ErrNoRecords){
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("can not change user option: wrong event id'%s' or  user '%s' is not a member of event's group", eventOption.EventID, currConnection.Session.User.ID))
+	}
+	if err != nil {
+		return "",  currConnection.WSError(app, fmt.Sprintf("changing user's (id'%s') option for event '%s' failed", currConnection.Session.User.ID, eventOption.EventID), err)
+	}
+
+	app.InfoLog.Printf("user's (id '%s') option for event '%s' is changed.", currConnection.Session.User.ID, eventOption.EventID)
+
+	return eventOption, nil
+}
+
+func ReplyGetGroupEvent(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	eventID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a eventID: %s", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(eventID) {
+		return nil, currConnection.WSBadRequest(app, message, "eventID is empty")
+	}
+
+	event, err := app.DBModel.GetEventByID(eventID)
+	if err != nil {
+		return nil, handleErrGetFromDBByID(app, currConnection, message, "event", eventID, err)
+	}
+
+	return event, nil
+}
+
+

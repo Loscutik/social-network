@@ -1,12 +1,10 @@
 package controllers
 
 import (
-	"errors"
 	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
@@ -22,11 +20,8 @@ func ReplyGetUserProfile(app *application.Application, currConnection *wsconnect
 	}
 
 	user, err := app.DBModel.GetUserByID(userID)
-	if errors.Is(err, models.ErrNoRecords) {
-		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
-	}
 	if err != nil {
-		return nil, currConnection.WSError(app, "get user from DB failed", err)
+		return nil, handleErrGetFromDBByID(app, currConnection, message, "user", userID, err)
 	}
 	if user == nil {
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
@@ -40,7 +35,7 @@ func ReplySetProfileType(app *application.Application, currConnection *wsconnect
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid userID '%s'", message.Payload), err)
 	}
 
-	if profileType < 0 || profileType >= models.NUM_OF_PROFILE_TYPES {
+	if profileType < 0 || profileType >= webmodel.NUM_OF_PROFILE_TYPES {
 		return nil, currConnection.WSBadRequest(app, message, "wrong profile type")
 	}
 

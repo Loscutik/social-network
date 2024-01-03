@@ -95,3 +95,9 @@ func PayloadToGroupEvent(payload json.RawMessage) (webmodel.Event, error) {
 	err := json.Unmarshal(payload, &groupEvent)
 	return groupEvent, err
 }
+
+func PayloadToUserOptionForEvent(payload json.RawMessage) (webmodel.UserOptionForEvent, error) {
+	var groupEvent webmodel.UserOptionForEvent
+	err := json.Unmarshal(payload, &groupEvent)
+	return groupEvent, err
+}

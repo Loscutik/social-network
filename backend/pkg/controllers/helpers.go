@@ -66,3 +66,10 @@ func handleErrAddToDB(app *application.Application, uc *wsconnection.UsersConnec
 	}
 	return uc.WSError(app, errmessage, err)
 }
+func handleErrGetFromDBByID(app *application.Application, uc *wsconnection.UsersConnection, requestMessage webmodel.WSMessage, essence string, id string, err error) error {
+	if err==models.ErrNoRecords{
+		return uc.WSBadRequest(app, requestMessage, fmt.Sprintf("no %s with id '%s'",essence, id))
+	}
+	
+	return uc.WSError(app, fmt.Sprintf("getting %s with id '%s' failed",essence, id), err)
+}
