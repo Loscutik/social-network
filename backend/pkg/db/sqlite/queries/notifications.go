@@ -1,6 +1,7 @@
 package queries
 
 import (
+	"database/sql"
 	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
@@ -53,6 +54,23 @@ func (dbm *DBModel) GetUserUnReadNotification(userID string) ([]*models.Notifica
 	}
 
 	return notes, nil
+}
+
+func (dbm *DBModel) GetNotificationByID(id int) (*models.Notification, error) {
+	q := `SELECT id, userID, fromUserID, type, body, groupID, postID , read, dateCreate
+			FROM 'notifications'
+			WHERE userID = ? 
+	`
+	note := &models.Notification{}
+	err := dbm.DB.QueryRow(q, id).Scan(&note.ID, &note.UserID, &note.FromUserID, &note.Type, &note.Body, &note.GroupID, &note.PostID, &note.Read, &note.DateCreate)
+	if err != nil {
+		if err == sql.ErrNoRows {
+			return note, models.ErrNoRecords
+		}
+		return note, err
+	}
+
+	return note, nil
 }
 
 func (dbm *DBModel) MarkNotificationRead(notificationID int) error {

@@ -33,14 +33,14 @@ const (
 	NewOnlineUser = "newOnlineUser"
 	OfflineUser   = "offlineUser"
 
-	CreateGroup          = "createGroup"
-	GetGroupProfile      = "getGroupProfile"
-	LeaveGroup           = "leaveGroup"
-	RequestToJoinToGroup = "requestToJoinToGroup"
-	InviteToGroup        = "inviteToGroup"
-	AddUserToGroup       = "addUserToGroup"
-	GroupMembers         = "groupMembers"
-	UserGroups           = "userGroups"
+	CreateGroup              = "createGroup"
+	GetGroupProfile          = "getGroupProfile"
+	LeaveGroup               = "leaveGroup"
+	RequestToJoinToGroup     = "requestToJoinToGroup"
+	InviteToGroup            = "inviteToGroup"
+	AcceptRequestToJoinGroup = "acceptRequestToJoinGroup"
+	GroupMembers             = "groupMembers"
+	UserGroups               = "userGroups"
 
 	CreateGroupEvent         = "createGroupEvent"
 	GetGroupEvent            = "getGroupEvent"
@@ -88,9 +88,13 @@ const (
 
 // --------------------- notification's types -------------------------------
 const (
-	NOTE_FOLLOW_REQUEST     = "follow request"
-	NOTE_JOIN_GROUP_REQUEST = "join group request"
-	NOTE_INVITE_TO_GROUP    = "invite to group"
+	NOTE_FOLLOW_REQUEST              = "follow request"
+	NOTE_JOIN_GROUP_REQUEST          = "join group request"
+	NOTE_INVITE_TO_GROUP             = "invite to group"
+	NOTE_JOIN_GROUP_REQUEST_ACCEPTED = "join group request accepted"
+	NOTE_JOIN_GROUP_REQUEST_DECLINED = "join group request declined"
+	NOTE_INVITE_TO_GROUP_ACCEPTED    = "invite to group accepted"
+	NOTE_INVITE_TO_GROUP_REJECTED    = "invite to group rejected"
 )
 
 var ErrWarning = errors.New("Warning")
