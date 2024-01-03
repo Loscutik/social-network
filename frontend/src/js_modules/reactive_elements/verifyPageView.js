@@ -15,6 +15,13 @@ export const verifyComponent = ref({
     this.finishedVerification = true;
     this.verified = true;
   },
+  handleVerification(payload) {
+    if (payload.data) {
+      this.verifyUser();
+    } else {
+      this.rejectUser();
+    }
+  },
   verifyGroupView(groupID) {
     this.verified = false;
     ws.request("verifyGroupView", groupID);

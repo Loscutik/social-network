@@ -29,11 +29,11 @@ export const groupMembersComponent = ref({
   renderMembers(payload) {
     this.members = payload.data; // displays the followers
   },
-  addUserToGroup(groupID) {
+  addUserToGroup(groupID, userID, userName) {
     const payload = {
       groupID: groupID,
-      userID: currentUser.value.userInfo.id,
-      userName: currentUser.value.userInfo.userName,
+      userID: userID,
+      userName: userName
     };
     ws.request("addUserToGroup", payload);
   },

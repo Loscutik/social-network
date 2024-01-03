@@ -10,5 +10,5 @@ function leaveGroup() {
 </script>
 
 <template>
-    <button @click="leaveGroup" class="gradient-animation text-white ml-60 h-12 pl-12 pr-12 rounded-full">Leave Group</button>
+    <button @click="leaveGroup" class="centerContent gradient-animation text-white ml-60 h-12 pl-12 pr-12 rounded-full">Leave Group</button>
 </template>

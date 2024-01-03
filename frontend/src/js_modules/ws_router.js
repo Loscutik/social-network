@@ -55,6 +55,12 @@ export const wsResponseRouter = {
   userGroups(payload) {
     groupListComponent.value.renderGroups(payload);
   },
+  leaveGroup(payload) {
+    groupMembersComponent.value.renderLeaveGroup();
+  },
+  getGroupProfile(payload) {
+    groupInfoComponent.value.renderGroupInfo(payload);
+  },
   //followers
   userFollowers(payload) {
     followersComponent.value.renderFollowers(payload);
@@ -71,7 +77,7 @@ export const wsResponseRouter = {
       followersComponent.value.getFollowers(payload.data.id); // to re-render follower/following list
       followersComponent.value.getFollowing(payload.data.id);
     } else {
-      followersComponent.value.followStatus = payload.data
+      followersComponent.value.followStatus = payload.data;
     }
   },
   unFollowUser(payload) {
@@ -90,19 +96,15 @@ export const wsResponseRouter = {
     userComponent.value.renderProfileType(payload);
   },
   verifyGroupView(payload) {
-    if (payload.data) {
-      verifyComponent.value.verifyUser();
-    } else {
-      verifyComponent.value.rejectUser();
-    }
+    verifyComponent.value.handleVerification(payload);
   },
-  leaveGroup(payload) {
-    groupMembersComponent.value.renderLeaveGroup();
+
+  // notifications
+  getUserNotifications(payload) {
+    notificationsComponent.value.renderNotifications(payload);
   },
   // WIP
-  getGroupProfile(payload) {
-    groupInfoComponent.value.renderGroupInfo(payload);
-  },
+
   createGroup(payload) {
     groupListComponent.value.renderNewGroup(payload);
   },
@@ -123,17 +125,13 @@ export const wsResponseRouter = {
 
   inviteUserToGroup(payload) {},
   joinGroup(payload) {},
+
   decineGroupRequest(payload) {},
   acceptGroupRequest(payload) {},
-  createGroupPost(payload) {},
 
   createEvent(payload) {},
   goingToEvent(payload) {},
   notGoingToEvent(payload) {},
-  getGroupInfo(payload) {},
   getEventInfo(payload) {},
   getChatList(payload) {},
-  getUserNotifications(payload) {
-    notificationsComponent.value.renderNotifications(payload);
-  },
 };

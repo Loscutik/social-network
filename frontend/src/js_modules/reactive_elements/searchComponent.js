@@ -8,5 +8,11 @@ export const searchComponent = ref({
     },
     renderSearchResults(payload) {
         this.searchResults = payload.data
+    },
+    getUserSearchResults(query) {
+        ws.request("searchGroupsUsers", query);
+    },
+    renderUserSearchResults(payload) {
+        this.searchResults = payload.data;
     }
 })

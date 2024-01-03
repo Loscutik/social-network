@@ -15,6 +15,7 @@ import { groupInfoComponent } from '../js_modules/reactive_elements/groupsCompon
 import JoinGroupButton from '../components/buttons/JoinGroupButton.vue';
 import LeaveGroupButton from '../components/buttons/LeaveGroupButton.vue';
 import { atBottom, scrollAtBottomListener } from '../js_modules/scrollListener';
+import AddGroupMemberSearch from '../components/search/AddGroupMemberSearch.vue';
 const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
 const groupID = useRoute().params.id // the current group id of the route
   const newPostText="Add post to group"
@@ -29,7 +30,6 @@ const groupID = useRoute().params.id // the current group id of the route
     ws.loadPageAfterWsOpen(initialVerify)
     
   })
-  
   
   function getNewPosts() { // have this activate when at the bottom of posts
     postsComponent.value.getGroupPosts(groupID, offset.value)
@@ -63,11 +63,12 @@ const groupID = useRoute().params.id // the current group id of the route
       <div id="allPostData" class="content-center flex flex-col">
         <span class="ml-60 h-12 pl-12 pr-12">{{ groupInfoComponent.groupInfo.description }}</span>
         <div v-if="verifyComponent.verified">
-                
+
+          <AddGroupMemberSearch></AddGroupMemberSearch>
           <LeaveGroupButton :group-i-d="groupID"></LeaveGroupButton>
           <NewPostBox :new-post-text="newPostText"/>
-
           <PostList></PostList>
+          
         </div>
         <div v-else>
           <BlockedPostList></BlockedPostList>
