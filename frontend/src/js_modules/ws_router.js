@@ -1,6 +1,8 @@
+import { useRoute } from "vue-router";
 import { commentsComponent } from "./reactive_elements/commentsComponent"
 import { followersComponent } from "./reactive_elements/followerComponent";
 import { groupInfoComponent, groupListComponent, groupMembersComponent } from "./reactive_elements/groupsComponent"
+import { notificationsComponent } from "./reactive_elements/notificationComponent";
 import { postsComponent } from "./reactive_elements/postComponent"
 import { searchComponent } from "./reactive_elements/searchComponent";
 import { currentUser, userComponent } from "./reactive_elements/userComponent"
@@ -64,16 +66,24 @@ export const wsResponseRouter = {
     followersComponent.value.renderFollowStatus(payload);
   },
   followUser(payload) {
-    followersComponent.value.followStatus = payload.data.followStatus;
+    followersComponent.value.followStatus = payload.data;
+
     if (payload.data.followStatus == "following") {
-      followersComponent.value.getFollowers(payload.data.id); // to re-render follower/following list
-      followersComponent.value.getFollowing(payload.data.id);
+      const userID = useRoute().params.id;
+      followersComponent.value.getFollowers(userID); // to re-render follower/following list
+      followersComponent.value.getFollowing(userID);
     }
   },
   unFollowUser(payload) {
     followersComponent.value.followStatus = payload.data;
     followersComponent.value.getFollowers(payload.data);
     followersComponent.value.getFollowing(payload.data);
+  },
+  declineFollowRequest(payload) {
+    notificationsComponent.value.removeNotification(payload.data.Id);
+  },
+  acceptFollowRequest(payload) {
+    notificationsComponent.value.removeNotification(payload.data.Id);
   },
   //misc
   setProfileType(payload) {
@@ -87,17 +97,18 @@ export const wsResponseRouter = {
     }
   },
   leaveGroup(payload) {
-    groupMembersComponent.value.renderLeaveGroup()
+    groupMembersComponent.value.renderLeaveGroup();
   },
   // WIP
   getGroupProfile(payload) {
-    groupInfoComponent.value.renderGroupInfo(payload)
+    groupInfoComponent.value.renderGroupInfo(payload);
   },
   createGroup(payload) {
     groupListComponent.value.renderNewGroup(payload);
   },
-  addUserToGroup(payload) {  // TODO: make it work with requesting/accepting
-    window.location.reload()
+  addUserToGroup(payload) {
+    // TODO: make it work with requesting/accepting
+    window.location.reload();
   },
   // TODO
 
@@ -115,12 +126,14 @@ export const wsResponseRouter = {
   decineGroupRequest(payload) {},
   acceptGroupRequest(payload) {},
   createGroupPost(payload) {},
-  declineFollowRequest(payload) {},
-  acceptFollowRequest(payload) {},
+
   createEvent(payload) {},
   goingToEvent(payload) {},
   notGoingToEvent(payload) {},
   getGroupInfo(payload) {},
   getEventInfo(payload) {},
-  getChatList(payload) {}
+  getChatList(payload) {},
+  getUserNotifications(payload) {
+    notificationsComponent.value.renderNotifications(payload);
+  },
 };

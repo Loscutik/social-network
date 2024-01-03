@@ -107,45 +107,52 @@ func ReplyGetFollowStatus(app *application.Application, currConnection *wsconnec
 }
 
 func ReplyAcceptFollowRequest(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	userID, err := parse.PayloadToString(message.Payload)
+	//userID, err := parse.PayloadToString(message.Payload)
+	followResponse, err := parse.PayloadToFollowReply(message.Payload)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
 
-	if webmodel.IsEmpty(userID) {
+	if webmodel.IsEmpty(followResponse.UserID) {
 		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
 	}
 
-	err = app.DBModel.SetFollowStatus(userID, currConnection.Session.User.ID, models.FOLLOW_STATUS_FOLLOWING)
+	err = app.DBModel.SetFollowStatus(followResponse.UserID, currConnection.Session.User.ID, models.FOLLOW_STATUS_FOLLOWING)
 	if err == models.ErrNoRecords {
-		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no request to follow from user '%s' to user '%s'", userID, currConnection.Session.User.ID))
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no request to follow from user '%s' to user '%s'", followResponse.UserID, currConnection.Session.User.ID))
 	}
 	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", userID, currConnection.Session.User.ID), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", followResponse.UserID, currConnection.Session.User.ID), err)
 	}
-
-	return userID, nil
+	err = app.DBModel.MarkNotificationRead(followResponse.Id)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", followResponse.UserID, currConnection.Session.User.ID), err)
+	}
+	return followResponse, nil
 }
 
 func ReplyDeclineFollowRequest(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	userID, err := parse.PayloadToString(message.Payload)
+
+	followResponse, err := parse.PayloadToFollowReply(message.Payload)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
-
-	if webmodel.IsEmpty(userID) {
+	if webmodel.IsEmpty(followResponse.UserID) {
 		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
 	}
 
-	err = app.DBModel.DeleteFollowing(userID, currConnection.Session.User.ID)
+	err = app.DBModel.DeleteFollowing(followResponse.UserID, currConnection.Session.User.ID)
 	if err == models.ErrNoRecords {
-		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no request to follow from user '%s' to user '%s'", userID, currConnection.Session.User.ID))
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no request to follow from user '%s' to user '%s'", followResponse.UserID, currConnection.Session.User.ID))
 	}
 	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", userID, currConnection.Session.User.ID), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", followResponse.UserID, currConnection.Session.User.ID), err)
 	}
-
-	return userID, nil
+	err = app.DBModel.MarkNotificationRead(followResponse.Id)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("error setting notification '%v' in DB failed", followResponse.Id), err)
+	}
+	return followResponse, nil
 }
 
 func ReplyUnFollowUser(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {

@@ -35,7 +35,7 @@ func (dbm *DBModel) GetUserUnReadNotification(userID string) ([]*models.Notifica
 	var notes []*models.Notification
 	q := `SELECT id, userID, fromUserID, type, body, groupID, postID , read, dateCreate
 			FROM 'notifications'
-			WHERE userID = ? and read=0
+			WHERE userID = ? AND read=0
 	`
 	rows, err := dbm.DB.Query(q, userID)
 	if err != nil {
@@ -53,4 +53,18 @@ func (dbm *DBModel) GetUserUnReadNotification(userID string) ([]*models.Notifica
 	}
 
 	return notes, nil
+}
+
+func (dbm *DBModel) MarkNotificationRead(notificationID int) error {
+	q := `UPDATE notifications
+	SET read = 1
+	WHERE
+	id = ?`
+
+	_, err := dbm.DB.Exec(q, notificationID)
+	if err != nil {
+		return err
+	}
+
+	return nil
 }

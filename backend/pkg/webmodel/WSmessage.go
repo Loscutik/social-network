@@ -55,7 +55,8 @@ const (
 	AcceptFollowRequest  = "acceptFollowRequest"
 	UnFollowUser         = "unFollowUser"
 
-	NewNotification = "newNotification"
+	NewNotification      = "newNotification"
+	GetUserNotifications = "getUserNotifications"
 
 	SearchGroupsUsers = "searchGroupsUsers"
 
