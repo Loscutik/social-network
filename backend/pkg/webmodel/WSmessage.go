@@ -34,7 +34,8 @@ const (
 	OfflineUser   = "offlineUser"
 
 	CreateGroup          = "createGroup"
-	GetGroup             = "getGroup"
+	GetGroupProfile      = "getGroupProfile"
+	LeaveGroup           = "leaveGroup"
 	RequestToJoinToGroup = "requestToJoinToGroup"
 	AddUserToGroup       = "addUserToGroup"
 	GroupMembers         = "groupMembers"
@@ -55,7 +56,8 @@ const (
 	AcceptFollowRequest  = "acceptFollowRequest"
 	UnFollowUser         = "unFollowUser"
 
-	NewNotification = "newNotification"
+	NewNotification      = "newNotification"
+	GetUserNotifications = "getUserNotifications"
 
 	SearchGroupsUsers     = "searchGroupsUsers"
 	SearchUsersNotInGroup = "searchUsersNotInGroup"
@@ -63,6 +65,9 @@ const (
 	SetProfileType = "setProfileType" // PUBLIC = 0,	PRIVATE = 1
 
 	LikePost = "likePost"
+
+	// verification
+	VerifyGroupView = "verifyGroupView"
 )
 
 // --------------------- privacy status --------------------------------

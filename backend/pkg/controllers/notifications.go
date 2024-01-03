@@ -9,6 +9,7 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
 func deleteNotification(app *application.Application, forUserID, fromUserID, noteType, body string) (*models.Notification, error) {
@@ -75,36 +76,20 @@ func createNotificationForGroup(app *application.Application, forUserID, fromUse
 	return note, nil
 }
 
-func ReplyGetNotificationByType(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	// groupID, err := parse.PayloadToString(message.Payload)
-	// if err != nil {
-	// 	return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for groupID: %s", message.Payload), err)
-	// }
+func ReplyGetUserNotifications(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	userID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
+	}
 
-	// if webmodel.IsEmpty(groupID) {
-	// 	return nil, currConnection.WSBadRequest(app, message, "groupID is empty")
-	// }
+	if webmodel.IsEmpty(userID) {
+		return nil, currConnection.WSBadRequest(app, message, "groupID is empty")
+	}
 
-	// group, err:=app.DBModel.GetGroupByID(groupID)
-	// if err != nil {
-	// 	return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no group with id '%s'", groupID))
-	// }
+	notifications, err := app.DBModel.GetUserUnReadNotification(userID)
+	if err != nil {
+		return nil, fmt.Errorf("getting notifications for user (id'%s') failed", userID)
+	}
 
-	// note, err := createNotificationForGroup(app,
-	// 	group.CreatorID,
-	// 	currConnection.Session.User.ID,
-	// 	webmodel.NOTE_JOIN_GROUP_REQUEST,
-	// 	fmt.Sprintf("user' %s' wants to join group '%s'", currConnection.Session.User.UserName, group.Name),
-	// 	groupID,
-	// )
-	// if err != nil {
-	// 	return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", group.CreatorID), err)
-	// }
-
-	// err = currConnection.SendMessageToUser(app, group.CreatorID, webmodel.NewNotification, note)
-	// if err != nil {
-	// 	return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", group.CreatorID), err)
-	// }
-
-	return "requested", nil
+	return notifications, nil
 }

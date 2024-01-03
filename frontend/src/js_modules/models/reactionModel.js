@@ -7,10 +7,10 @@ export class reactionModel {
     postLike(postID) {
         return new reactionModel("post", postID, true);
     }
-    commentLike(commentID) {
+    /* commentLike(commentID) {
         this.messageType = "comment";
         this.postID = postID;
         this.reaction = true;
         return this;
-    }
+    } */
 }

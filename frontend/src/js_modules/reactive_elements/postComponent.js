@@ -7,17 +7,18 @@ export const postsComponent = ref({
   posts: [],
   //awaitPayload: any, // perhaps have it update this in the request and if the req is sucessful, then use it in response/rendering
   renderPostsPortion(payload) {
-    this.posts = payload.data;
+    if (payload.data != null) {
+      payload.data.forEach((post) => {
+        this.posts.push(post);
+      });
+    }
   },
   // new post
   submitNewPost(event) {
     ws.request("newPost", formToObj(event));
   },
-  submitNewGroupPost(event) {
-    ws.request("newGroupPost", formToObj(event));
-  },
   renderNewPost(payload) {
-    if (this.posts.length == 0) {
+    if (!this.posts.length) {
       // to prevent errors
       this.posts.push(payload.data);
     } else {

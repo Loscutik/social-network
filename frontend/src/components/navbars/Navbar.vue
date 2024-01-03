@@ -29,3 +29,9 @@ import SearchBar from '../search/SearchBar.vue';
     </div>
   </header>
 </template>
+
+<style scoped>
+.navbar {
+  z-index: 3;
+}
+</style>

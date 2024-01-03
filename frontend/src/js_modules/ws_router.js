@@ -1,9 +1,12 @@
+import { useRoute } from "vue-router";
 import { commentsComponent } from "./reactive_elements/commentsComponent"
 import { followersComponent } from "./reactive_elements/followerComponent";
-import { groupListComponent, groupMembersComponent } from "./reactive_elements/groupsComponent"
+import { groupInfoComponent, groupListComponent, groupMembersComponent } from "./reactive_elements/groupsComponent"
+import { notificationsComponent } from "./reactive_elements/notificationComponent";
 import { postsComponent } from "./reactive_elements/postComponent"
 import { searchComponent } from "./reactive_elements/searchComponent";
 import { currentUser, userComponent } from "./reactive_elements/userComponent"
+import { verifyComponent } from "./reactive_elements/verifyPageView";
 
 // routes the response from websocket to various functions for components
 
@@ -52,6 +55,12 @@ export const wsResponseRouter = {
   userGroups(payload) {
     groupListComponent.value.renderGroups(payload);
   },
+  leaveGroup(payload) {
+    groupMembersComponent.value.renderLeaveGroup();
+  },
+  getGroupProfile(payload) {
+    groupInfoComponent.value.renderGroupInfo(payload);
+  },
   //followers
   userFollowers(payload) {
     followersComponent.value.renderFollowers(payload);
@@ -63,10 +72,12 @@ export const wsResponseRouter = {
     followersComponent.value.renderFollowStatus(payload);
   },
   followUser(payload) {
-    followersComponent.value.followStatus = payload.data.followStatus;
     if (payload.data.followStatus == "following") {
+      followersComponent.value.followStatus = payload.data.followStatus;
       followersComponent.value.getFollowers(payload.data.id); // to re-render follower/following list
       followersComponent.value.getFollowing(payload.data.id);
+    } else {
+      followersComponent.value.followStatus = payload.data;
     }
   },
   unFollowUser(payload) {
@@ -74,17 +85,33 @@ export const wsResponseRouter = {
     followersComponent.value.getFollowers(payload.data);
     followersComponent.value.getFollowing(payload.data);
   },
+  declineFollowRequest(payload) {
+    notificationsComponent.value.removeNotification(payload.data.Id);
+  },
+  acceptFollowRequest(payload) {
+    notificationsComponent.value.removeNotification(payload.data.Id);
+  },
   //misc
   setProfileType(payload) {
     userComponent.value.renderProfileType(payload);
   },
+  verifyGroupView(payload) {
+    verifyComponent.value.handleVerification(payload);
+  },
 
+  // notifications
+  getUserNotifications(payload) {
+    notificationsComponent.value.renderNotifications(payload);
+  },
   // WIP
 
   createGroup(payload) {
-    groupListComponent.value.renderGroups(payload);
+    groupListComponent.value.renderNewGroup(payload);
   },
-
+  addUserToGroup(payload) {
+    // TODO: make it work with requesting/accepting
+    window.location.reload();
+  },
   // TODO
 
   chatPortion(payload) {
@@ -95,4 +122,16 @@ export const wsResponseRouter = {
   sendMessageToOpendChat(payload) {
     "sends a message from another user to current client";
   },
+
+  inviteUserToGroup(payload) {},
+  joinGroup(payload) {},
+
+  decineGroupRequest(payload) {},
+  acceptGroupRequest(payload) {},
+
+  createEvent(payload) {},
+  goingToEvent(payload) {},
+  notGoingToEvent(payload) {},
+  getEventInfo(payload) {},
+  getChatList(payload) {},
 };

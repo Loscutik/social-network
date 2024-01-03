@@ -80,7 +80,7 @@ func (dbm *DBModel) GetGroupByID(id string) (models.Group, error) {
 	group.ID = id
 
 	group.Members, err = dbm.GetListOfMembers(id)
-	if err != nil  {
+	if err != nil {
 		return group, fmt.Errorf("GetGroupByID: getting list of members failed: %w", err)
 	}
 
@@ -153,8 +153,8 @@ func (dbm *DBModel) AddGroupChatMessage(groupID string, authorID string, content
 		return "", fmt.Errorf("AddGroupMessage: generate new UUID failed: %w", err)
 	}
 
-	groupMembersID, err := dbm.getGroupMembersID(groupID, authorID)
-	if err ==models.ErrNoRecords{
+	groupMembersID, err := dbm.GetGroupMembersID(groupID, authorID)
+	if err == models.ErrNoRecords {
 		return "", nil
 	}
 	if err != nil {
@@ -232,7 +232,7 @@ func createQuerySelectGroupChatMessages(fields, condition string) (query string)
 returns id of the row in group_members table for a given group and user
 used in AddGroupMessage
 */
-func (dbm *DBModel) getGroupMembersID(groupID string, authorID string) (int, error) {
+func (dbm *DBModel) GetGroupMembersID(groupID string, authorID string) (int, error) {
 	var id int
 	q := `SELECT id FROM group_members WHERE groupID=? AND userID=? `
 	row := dbm.DB.QueryRow(q, groupID, authorID)

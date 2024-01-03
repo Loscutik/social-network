@@ -101,3 +101,9 @@ func PayloadToUserOptionForEvent(payload json.RawMessage) (webmodel.UserOptionFo
 	err := json.Unmarshal(payload, &groupEvent)
 	return groupEvent, err
 }
+
+func PayloadToFollowResponseWithNotificationID(payload json.RawMessage) (webmodel.FollowResponseWithNotificationID, error) {
+	var groupEvent webmodel.FollowResponseWithNotificationID
+	err := json.Unmarshal(payload, &groupEvent)
+	return groupEvent, err
+}

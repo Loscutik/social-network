@@ -5,13 +5,22 @@ import ws from "../ws";
 export const notificationsComponent = ref({
   notifications: [],
   getNotifications(userID) {
-    ws.request("userNotifications", userID);
+    ws.request("getUserNotifications", userID);
   },
   renderNotifications(payload) {
-    this.notifications = payload.data;
+    if (payload.data!= null) {
+      this.notifications = payload.data;
+    }
+    
   },
   newNotification(payload) {
     // add notification visual element
     this.notifications.unshift(payload.data);
   },
+  removeNotification(notificationID) {
+    let i = this.notifications
+      .map((notification) => notification.id)
+      .indexOf(notificationID);
+    this.notifications.splice(i, 1);
+  }
 });

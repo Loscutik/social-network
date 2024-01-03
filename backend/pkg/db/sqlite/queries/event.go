@@ -15,7 +15,7 @@ func (dbm *DBModel) CreateEvent(event models.Event) (string, error) {
 		return "", fmt.Errorf("CreateEvent: generate new UUID failed failed: %w", err)
 	}
 
-	createByID, err := dbm.getGroupMembersID(event.GroupID, event.CreatorID)
+	createByID, err := dbm.GetGroupMembersID(event.GroupID, event.CreatorID)
 	if err == models.ErrNoRecords {
 		return "", err
 	}

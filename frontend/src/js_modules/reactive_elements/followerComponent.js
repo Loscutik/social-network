@@ -1,6 +1,7 @@
 import ws from "../ws";
 import { ref } from "vue";
 import { currentUser } from "./userComponent";
+import { notificationsComponent } from "./notificationComponent";
 
 
 export const followersComponent = ref({
@@ -21,21 +22,27 @@ export const followersComponent = ref({
     this.following = payload.data; // displays the followers
   },
   followUser(userID) {
-    ws.request("followUser", userID)
+    ws.request("followUser", userID);
   },
   unFollowUser(userID) {
-    ws.request("unFollowUser", userID)
+    ws.request("unFollowUser", userID);
   },
   getFollowStatus(userID) {
-    ws.request("getFollowStatus", userID)
+    ws.request("getFollowStatus", userID);
   },
   renderFollowStatus(payload) {
-    this.followStatus = payload.data
+    this.followStatus = payload.data;
   },
   displayFollowingBar() {
-    this.displayFollowBar = "following"
+    this.displayFollowBar = "following";
   },
   displayFollowerBar() {
-    this.displayFollowBar = "followers"
+    this.displayFollowBar = "followers";
+  },
+  acceptFollowRequest(payload) {
+    ws.request("acceptFollowRequest", payload);
+  },
+  declineFollowRequest(payload) {
+    ws.request("declineFollowRequest", payload);
   },
 });

@@ -43,30 +43,6 @@ func ReplyCreateGroup(app *application.Application, currConnection *wsconnection
 	return group, nil
 }
 
-/*	sends group with its members and POSTS_ON_POSTSVIEW(10) last posts.  */
-func ReplyGetGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	groupID, err := parse.PayloadToString(message.Payload)
-	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for groupID: %s", message.Payload), err)
-	}
-
-	if webmodel.IsEmpty(groupID) {
-		return nil, currConnection.WSBadRequest(app, message, "groupID is empty")
-	}
-
-	group, err := app.DBModel.GetGroupByID(groupID)
-	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("getting group (id '%s') from DB failed", groupID), err)
-	}
-
-	group.Posts, err = app.DBModel.GetPostsInGroup(group.ID, currConnection.Session.User.ID, webmodel.POSTS_ON_POSTSVIEW, 0)
-	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("getting posts in the group (id '%s') from DB failed", groupID), err)
-	}
-
-	return group, nil
-}
-
 // TODO change it to accept joinGroupRequest
 func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userGroup, err := parse.PayloadToGroupUser(message.Payload)
@@ -170,4 +146,40 @@ func saveGroupToDB(app *application.Application, currConnection *wsconnection.Us
 
 	app.InfoLog.Printf("New Group '%s' is created. id: '%s'", groupData.Title, id)
 	return id, nil
+}
+
+
+func ReplyGetGroupProfile(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	groupID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a new group: %s", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(groupID) {
+		return nil, currConnection.WSBadRequest(app, message, "groupID is empty")
+	}
+	
+	group, err := app.DBModel.GetGroupByID(groupID)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Could not get group from db with id: %s", message.Payload), err)
+	}
+
+	return group, nil
+}
+
+func ReplyLeaveGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	groupID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a new group: %s", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(groupID) {
+		return nil, currConnection.WSBadRequest(app, message, "groupID is empty")
+	}
+	
+	err = app.DBModel.DeletUserFromGroup(groupID, currConnection.Client.UserID)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Could not get group from db with id: %s", message.Payload), err)
+	}
+	return "", nil
 }
