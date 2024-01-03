@@ -28,7 +28,7 @@ func ReplyNewPost(app *application.Application, currConnection *wsconnection.Use
 		return nil, err
 	}
 
-	// posts, err := getPosts(app, currConnection, 0, POSTS_ON_POSTSVIEW)
+	// posts, err := getPosts(app, currConnection, 0, webmodel.POSTS_ON_POSTSVIEW)
 	// if err != nil {
 	// 	return nil, err
 	// }

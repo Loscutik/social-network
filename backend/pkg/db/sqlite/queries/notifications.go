@@ -46,7 +46,7 @@ func (dbm *DBModel) GetUserUnReadNotification(userID string) ([]*models.Notifica
 		note := &models.Notification{}
 		err := rows.Scan(&note.ID, &note.UserID, &note.FromUserID, &note.Type, &note.Body, &note.GroupID, &note.PostID, &note.Read, &note.DateCreate)
 		if err != nil {
-			return notes, fmt.Errorf("GetUserUnReadNotification row scan failed: %w", err)
+			return notes, fmt.Errorf("GetUserUnReadNotification: row scan failed: %w", err)
 		}
 
 		notes = append(notes, note)

@@ -33,10 +33,12 @@ const (
 	NewOnlineUser = "newOnlineUser"
 	OfflineUser   = "offlineUser"
 
-	CreateGroup    = "createGroup"
-	AddUserToGroup = "addUserToGroup"
-	GroupMembers   = "groupMembers"
-	UserGroups     = "userGroups"
+	CreateGroup          = "createGroup"
+	GetGroup             = "getGroup"
+	RequestToJoinToGroup = "requestToJoinToGroup"
+	AddUserToGroup       = "addUserToGroup"
+	GroupMembers         = "groupMembers"
+	UserGroups           = "userGroups"
 
 	CreateGroupEvent         = "createGroupEvent"
 	GetGroupEvent            = "getGroupEvent"
@@ -55,18 +57,34 @@ const (
 
 	NewNotification = "newNotification"
 
-	SearchGroupsUsers = "searchGroupsUsers"
+	SearchGroupsUsers     = "searchGroupsUsers"
+	SearchUsersNotInGroup = "searchUsersNotInGroup"
 
 	SetProfileType = "setProfileType" // PUBLIC = 0,	PRIVATE = 1
 
 	LikePost = "likePost"
 )
+
+// --------------------- privacy status --------------------------------
 const NUM_OF_PROFILE_TYPES = 2
 
 const (
 	PUBLIC = iota
 	PRIVATE
 	CHOSEN // access for chosen users
+)
+
+// --------------------- content's portions --------------------------------
+const (
+	POSTS_ON_POSTSVIEW    = 10
+	CHAT_MESSAGES_PORTION = 10
+)
+
+// --------------------- notification's types -------------------------------
+const (
+	NOTE_FOLLOW_REQUEST     = "follow request"
+	NOTE_JOIN_GROUP_REQUEST = "join group request"
+	NOTE_INVITE_TO_GROUP    = "invite to group"
 )
 
 var ErrWarning = errors.New("Warning")

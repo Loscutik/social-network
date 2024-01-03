@@ -2,6 +2,7 @@ package tests
 
 import (
 	"fmt"
+	"reflect"
 	//"forum/controllers/chat"
 	"testing"
 	"time"
@@ -217,6 +218,89 @@ func TestChangeUsersProfileType(t *testing.T) {
 
 		if test.prtype != res {
 			t.Fatalf("Expected %v, got %v", test.prtype, res)
+		}
+	}
+}
+
+func TestGetUsers(t *testing.T) {
+	db, err := sqlite.OpenDatabase(T_DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := queries.DBModel{DB: db}
+
+	tests := []struct {
+		groupID     string
+		searchQuery string
+		exp         []*models.UserBase
+	}{
+		{
+			groupID: "",
+			exp: []*models.UserBase{
+				{ID: "1", UserName: "no"},
+				{ID: "2", UserName: "test1"},
+				{ID: "3", UserName: "test2"},
+				{ID: "4", UserName: "test22"},
+			},
+		},
+		{
+			groupID:     "3",
+			searchQuery: "te",
+			exp: []*models.UserBase{
+				{ID: "2", UserName: "test1"},
+				{ID: "3", UserName: "test2"},
+				{ID: "4", UserName: "test22"},
+			},
+		},
+		{
+			groupID:     "3",
+			searchQuery: "2",
+			exp: []*models.UserBase{
+				{ID: "3", UserName: "test2"},
+				{ID: "4", UserName: "test22"},
+			},
+		},
+		{
+			groupID:     "2",
+			searchQuery: "te",
+			exp: []*models.UserBase{
+				{ID: "4", UserName: "test22"},
+			},
+		},
+		{
+			groupID:     "2",
+			searchQuery: "1",
+			exp:         nil,
+		},
+		{
+			groupID:     "3",
+			searchQuery: "1",
+			exp: []*models.UserBase{
+				{ID: "2", UserName: "test1"},
+			},
+		},
+		{
+			groupID:     "3",
+			searchQuery: "f",
+			exp:         nil,
+		},
+	}
+
+	for i, test := range tests {
+		var err error
+		var res []*models.UserBase
+		if test.groupID == ""{
+			res, err = f.GetAllUsers()	
+		}else {
+			res, err = f.GetUsersByPartialNameNotInGroup(test.searchQuery,test.groupID)
+		}
+		if err != nil {
+			t.Fatalf("test #%d,Error: %#v",i,err)
+		}
+
+		if !reflect.DeepEqual(test.exp,res) {
+			t.Fatalf("Test#%d. Expected %v, got %v",i, test.exp, res)
 		}
 	}
 }

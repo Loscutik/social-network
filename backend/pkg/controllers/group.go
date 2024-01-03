@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"errors"
 	"fmt"
 	"time"
 
@@ -44,8 +43,33 @@ func ReplyCreateGroup(app *application.Application, currConnection *wsconnection
 	return group, nil
 }
 
+/*	sends group with its members and POSTS_ON_POSTSVIEW(10) last posts.  */
+func ReplyGetGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	groupID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for groupID: %s", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(groupID) {
+		return nil, currConnection.WSBadRequest(app, message, "groupID is empty")
+	}
+
+	group, err := app.DBModel.GetGroupByID(groupID)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("getting group (id '%s') from DB failed", groupID), err)
+	}
+
+	group.Posts, err = app.DBModel.GetPostsInGroup(group.ID, currConnection.Session.User.ID, webmodel.POSTS_ON_POSTSVIEW, 0)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("getting posts in the group (id '%s') from DB failed", groupID), err)
+	}
+
+	return group, nil
+}
+
+// TODO change it to accept joinGroupRequest
 func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	userGroup, err := parse.PayloadToUserInGroup(message.Payload)
+	userGroup, err := parse.PayloadToGroupUser(message.Payload)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
@@ -55,15 +79,16 @@ func ReplyAddUserToGroup(app *application.Application, currConnection *wsconnect
 		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
-	err = app.DBModel.AddUserToGroup(userGroup.GroupID, userGroup.UserID)
+	err = app.DBModel.AddUserToGroup(userGroup.GroupID, userGroup.User)
 	if err != nil {
 		return nil, handleErrAddToDB(app, currConnection, message,
-			fmt.Sprintf("user (id '%s') to group (id '%s')", userGroup.UserID, userGroup.GroupID), err)
+			fmt.Sprintf("user (id '%s') to group (id '%s')", userGroup.User, userGroup.GroupID), err)
 	}
 
 	return userGroup, nil
 }
 
+/*  sends the list of the group's members */
 func ReplyGroupMembers(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	groupID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
@@ -82,6 +107,7 @@ func ReplyGroupMembers(app *application.Application, currConnection *wsconnectio
 	return members, nil
 }
 
+/* sends the list of groups which the current user belongs to */
 func ReplyUserGroups(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	userID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
@@ -98,6 +124,41 @@ func ReplyUserGroups(app *application.Application, currConnection *wsconnection.
 	return groups, nil
 }
 
+func ReplyRequestToJoinToGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	groupID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for groupID: %s", message.Payload), err)
+	}
+
+	if webmodel.IsEmpty(groupID) {
+		return nil, currConnection.WSBadRequest(app, message, "groupID is empty")
+	}
+	
+	group, err:=app.DBModel.GetGroupByID(groupID)
+	if err != nil {
+		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no group with id '%s'", groupID))
+	}
+
+
+	note, err := createNotificationForGroup(app,
+		group.CreatorID,
+		currConnection.Session.User.ID,
+		webmodel.NOTE_JOIN_GROUP_REQUEST,
+		fmt.Sprintf("user' %s' wants to join group '%s'", currConnection.Session.User.UserName, group.Name),
+		groupID,
+	)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", group.CreatorID), err)
+	}
+
+	err = currConnection.SendMessageToUser(app, group.CreatorID, webmodel.NewNotification, note)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", group.CreatorID), err)
+	}
+
+	return "requested", nil
+}
+
 /* saves new group in DB and returns its ID */
 func saveGroupToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, groupData webmodel.Group) (string, error) {
 	var err error
@@ -109,22 +170,4 @@ func saveGroupToDB(app *application.Application, currConnection *wsconnection.Us
 
 	app.InfoLog.Printf("New Group '%s' is created. id: '%s'", groupData.Title, id)
 	return id, nil
-}
-
-func OpenGroupChat(app *application.Application, groupID string) (models.Chat, error) {
-	groupChat := models.Chat{ID: groupID, Type: models.GROUP_CHAT}
-	var err error
-	groupChat.Name, err = app.DBModel.GetGroupNameByID(groupID)
-	if errors.Is(err, models.ErrNoRecords) {
-		return models.Chat{}, fmt.Errorf("no group with id %s", groupID)
-	}
-	if err != nil {
-		return models.Chat{}, fmt.Errorf("get the group id from DB failed: %v", err)
-	}
-
-	groupChat.Messages, err = app.DBModel.GetGroupChatMessagesByGroupId(groupID, CHAT_MESSAGES_PORTION, 0)
-	if err != nil {
-		return groupChat, fmt.Errorf("get the group chat messages from DB failed: %v", err)
-	}
-	return groupChat, nil
 }

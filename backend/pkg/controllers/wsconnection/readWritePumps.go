@@ -165,7 +165,7 @@ func SendOfflineUserToUsers(app *application.Application, currConnection *UsersC
 	onlineUsers := app.Hub.GetOnlineUsers()
 
 	var errs error
-	userOff := webmodel.UserRes{
+	userOff := webmodel.UserOnline{
 		ID:       userOffID,
 		UserName: userOffUserName,
 	}

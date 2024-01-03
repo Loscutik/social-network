@@ -16,10 +16,6 @@ const (
 
 const POST_PREVIEW_LENGTH = 450
 
-const (
-POSTS_ON_POSTSVIEW    = 10
-CHAT_MESSAGES_PORTION = 10
-)
 
 const USER_IMAGES_DIR = "./images"
 

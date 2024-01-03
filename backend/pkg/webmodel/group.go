@@ -26,23 +26,18 @@ func (g Group) Validate() string {
 	return ""
 }
 
-type UserInGroup struct {
+type GroupUser struct {
 	GroupID  string `json:"groupId"`
-	UserID   string `json:"userId"`
-	UserName string `json:"userName"`
+	User     string `json:"user"` // ID or search string
 }
 
-func (ug UserInGroup) Validate() string {
+func (ug GroupUser) Validate() string {
 	if IsEmpty(ug.GroupID) {
 		return "GroupID is missing"
 	}
 
-	if IsEmpty(ug.UserID) {
-		return "UserID is missing"
-	}
-
-	if IsEmpty(ug.UserName) {
-		return "UserName is missing"
+	if IsEmpty(ug.User) {
+		return "User is missing"
 	}
 
 	return ""

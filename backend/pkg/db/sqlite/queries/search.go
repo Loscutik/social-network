@@ -6,9 +6,9 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
 
-func (dbm *DBModel) GetListOfSearchResults(query string) ([]models.SearchResult, error) {
+func (dbm *DBModel) GetListOfSearchResults(searchQuery string) ([]models.SearchResult, error) {
 	results := []models.SearchResult{}
-	query = "%" + query + "%"
+	searchQuery = "%" + searchQuery + "%"
 	q := `SELECT id, title, 'groups'
 			FROM groups
 			WHERE title LIKE ?
@@ -17,7 +17,7 @@ func (dbm *DBModel) GetListOfSearchResults(query string) ([]models.SearchResult,
 			FROM users
 			WHERE userName LIKE ?
 	`
-	rows, err := dbm.DB.Query(q, query, query)
+	rows, err := dbm.DB.Query(q, searchQuery, searchQuery)
 	if err != nil {
 		return results, err
 	}
@@ -33,3 +33,4 @@ func (dbm *DBModel) GetListOfSearchResults(query string) ([]models.SearchResult,
 	}
 	return results, nil
 }
+

@@ -12,7 +12,7 @@ import (
 
 const (
 	ConstFields    = ` u.id, u.userName, u.email, u.dateCreate, u.dateBirth, u.gender, u.firstName, u.lastName, u.profileType `
-	UserBaseFields = ` u.id, u.userName `
+	UserBaseFields = ` id, userName `
 )
 
 /*
@@ -93,10 +93,10 @@ func (dbm *DBModel) GetFilteredUsersOrderedByMessagesToGivenUser(userIDs models.
 	return users, nil
 }
 
-func (dbm *DBModel) getUsersByCondition(condition string) ([]*models.UserBase, error) {
-	q := `SELECT ` + UserBaseFields + ` FROM users u ` + condition
+func (dbm *DBModel) getUsersByCondition(condition string, arguments ...any) ([]*models.UserBase, error) {
+	q := `SELECT ` + UserBaseFields + ` FROM users  ` + condition
 
-	rows, err := dbm.DB.Query(q)
+	rows, err := dbm.DB.Query(q, arguments...)
 	if err != nil {
 		return nil, err
 	}
@@ -117,6 +117,13 @@ func (dbm *DBModel) getUsersByCondition(condition string) ([]*models.UserBase, e
 	}
 
 	return users, nil
+}
+
+func (dbm *DBModel) GetUsersByPartialNameNotInGroup(searchQuery, groupID string) ([]*models.UserBase, error) {
+	searchQuery = "%" + searchQuery + "%"
+	condition := `WHERE userName LIKE ? AND 0 = (SELECT count(*) FROM group_members WHERE userID = users.id AND groupID = ?)`
+	
+	return dbm.getUsersByCondition(condition, searchQuery, groupID)
 }
 
 /*

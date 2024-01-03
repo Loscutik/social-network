@@ -69,11 +69,14 @@ func ReplyFollowUser(app *application.Application, currConnection *wsconnection.
 			return nil, currConnection.WSError(app, "insert following to DB failed", err)
 		}
 		note, err := createNotificationFromUser(app, userID, currConnection.Session.User.ID,
-			models.NOTE_FOLLOW_REQUEST, fmt.Sprintf("%s wants to follow you", currConnection.Session.User.UserName))
+			webmodel.NOTE_FOLLOW_REQUEST, fmt.Sprintf("%s wants to follow you", currConnection.Session.User.UserName))
 		if err != nil {
 			return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", userID), err)
 		}
-		currConnection.SendMessageToUser(app, userID, webmodel.NewNotification, note)
+		err = currConnection.SendMessageToUser(app, userID, webmodel.NewNotification, note)
+		if err != nil {
+			return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", userID), err)
+		}
 
 		return followStatus, nil
 	}

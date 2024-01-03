@@ -18,10 +18,6 @@ type Notification struct {
 	DateCreate time.Time      `json:"dateCreate"`
 }
 
-const (
-	NOTE_FOLLOW_REQUEST = "follow request"
-)
-
 func (n *Notification) String() string {
 	if n == nil {
 		return "nil"
