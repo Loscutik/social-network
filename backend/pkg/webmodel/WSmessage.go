@@ -33,13 +33,17 @@ const (
 	NewOnlineUser = "newOnlineUser"
 	OfflineUser   = "offlineUser"
 
-	CreateGroup      = "createGroup"
-	AddUserToGroup   = "addUserToGroup"
-	GroupMembers     = "groupMembers"
-	UserGroups       = "userGroups"
-	CreateGroupEvent = "createGroupEvent"
-	GetGroupProfile  = "getGroupProfile"
-	LeaveGroup       = "leaveGroup"
+	CreateGroup    = "createGroup"
+	AddUserToGroup = "addUserToGroup"
+	GroupMembers   = "groupMembers"
+	UserGroups     = "userGroups"
+
+	CreateGroupEvent         = "createGroupEvent"
+	GetGroupEvent            = "getGroupEvent"
+	SetUserOptionForEvent    = "setUserOptionForEvent"
+	ChangeUserOptionForEvent = "changeUserOptionForEvent"
+	GetGroupProfile          = "getGroupProfile"
+	LeaveGroup               = "leaveGroup"
 
 	GetUserProfile = "getUserProfile"
 
@@ -61,6 +65,13 @@ const (
 
 	//verification
 	VerifyGroupView = "verifyGroupView"
+)
+const NUM_OF_PROFILE_TYPES = 2
+
+const (
+	PUBLIC = iota
+	PRIVATE
+	CHOSEN // access for chosen users
 )
 
 var ErrWarning = errors.New("Warning")

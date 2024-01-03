@@ -74,3 +74,26 @@ func (ug Event) Validate() string {
 	}
 	return ""
 }
+
+const NUM_OF_EVENT_OPTIONS = 2
+const (
+	EVENT_NOT_GOING = iota
+	EVENT_GOING
+)
+
+type UserOptionForEvent struct {
+	EventID string `json:"eventID"`
+	Option  int    `json:"option"`
+}
+
+func (uo UserOptionForEvent) Validate() string {
+	if IsEmpty(uo.EventID) {
+		return "EventID is missing"
+	}
+
+	if uo.Option < 0 || uo.Option >= NUM_OF_EVENT_OPTIONS {
+		return "Wrong option"
+	}
+
+	return ""
+}
