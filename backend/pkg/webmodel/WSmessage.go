@@ -28,6 +28,7 @@ const (
 	InputChatMessage       = "inputChatMessage"
 	CloseChat              = "closeChat"
 	ChatPortion            = "chatPortion"
+	GetChatList            = "getChatList"
 
 	OnlineUsers   = "onlineUsers"
 	NewOnlineUser = "newOnlineUser"
