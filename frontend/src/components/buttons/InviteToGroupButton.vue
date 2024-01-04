@@ -7,13 +7,12 @@ const props = defineProps({
     userID: String,
     userName: String
 })
-function joinGroup() {
-    //groupMembersComponent.value.addUserToGroup(groupID, props.userID, props.userName)
-    console.log(groupID, props.userID, props.userName)
+function inviteToGroup() {
+    groupMembersComponent.value.inviteUserToGroup(groupID, props.userID)
 }
 
 </script>
 
 <template>
-    <button @click="joinGroup" class=" gradient-animation text-white rounded-full">Invite To Group</button>
+    <button @click="inviteToGroup" class=" gradient-animation text-white rounded-full">Invite To Group</button>
 </template>

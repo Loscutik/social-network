@@ -14,7 +14,8 @@ const showNotifications = ref({
 <template>
     <button class="mr-4" title="Notifications" @click="showNotifications.show"><i class="material-icons">notifications</i></button> <!-- TODO: will need to get current user notifications in a reactive object -->
     <div v-if="showNotifications.visible" class="notification-list bg-purple-800">
-        <SingleNotification v-if="notificationsComponent.notifications.length" v-for="notification in notificationsComponent.notifications" :notification="notification" class="singleNotification">
+        <SingleNotification v-if="notificationsComponent.notifications.length" 
+        v-for="notification in notificationsComponent.notifications" :notification="notification" class="singleNotification">
         </SingleNotification>
         <span v-else class="singleNotification">No new notifications</span>
     </div>
@@ -32,7 +33,9 @@ const showNotifications = ref({
 
 .singleNotification {
     color: white;
-    /* border: solid 1px black; */
+    border: solid 1px black; 
     border-radius: 12px;
+    padding: 5px;
+    margin: 2px;
 }
 </style>

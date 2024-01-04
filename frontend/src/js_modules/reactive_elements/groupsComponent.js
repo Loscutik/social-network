@@ -29,26 +29,38 @@ export const groupMembersComponent = ref({
   renderMembers(payload) {
     this.members = payload.data; // displays the followers
   },
-  addUserToGroup(groupID, userID, userName) {
+  inviteUserToGroup(groupID, userID) {
     const payload = {
       groupID: groupID,
-      userID: userID,
-      userName: userName
+      user: userID,
     };
-    ws.request("addUserToGroup", payload);
+    ws.request("inviteToGroup", payload);
   },
-  /* joinGroup(groupID) {
-    ws.request("joinGroup", groupID)
-  }, */
+  joinGroup(groupID) {
+    ws.request("requestToJoinToGroup", groupID);
+  },
   renderJoinGroup(payload) {
-    window.location.reload()
+    window.location.reload();
   },
   leaveGroup(groupID) {
-    ws.request("leaveGroup", groupID)
+    ws.request("leaveGroup", groupID);
   },
   renderLeaveGroup(groupID) {
-    window.location.reload()
-  }
+    window.location.reload();
+  },
+
+  acceptGroupInvite(notificationID) {
+    ws.request("acceptInvitationToGroup", notificationID);
+  },
+  declineGroupInvite(notificationID) {
+    ws.request("declineInvitationToGroup", notificationID);
+  },
+  acceptGroupJoinRequest(notificationID) {
+    ws.request("acceptRequestToJoinGroup", notificationID);
+  },
+  declineGroupJoinRequest(notificationID) {
+    ws.request("declineRequestToJoinGroup", notificationID);
+  },
 });
 
 export const groupInfoComponent = ref({

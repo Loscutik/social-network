@@ -103,8 +103,32 @@ export const wsResponseRouter = {
   getUserNotifications(payload) {
     notificationsComponent.value.renderNotifications(payload);
   },
+  newNotification(payload) {
+    notificationsComponent.value.newNotification(payload)
+  },
   // WIP
-
+  acceptInvitationToGroup(payload) {
+    console.log("p");
+    notificationsComponent.value.getNotifications(
+      currentUser.value.userInfo.id
+    );
+  },
+  declineInvitationToGroup(payload) {
+    console.log("p");
+    notificationsComponent.value.getNotifications(currentUser.value.userInfo.id)
+  },
+  acceptRequestToJoinGroup(payload) {
+    console.log("p");
+    notificationsComponent.value.getNotifications(
+      currentUser.value.userInfo.id
+    );
+  },
+  declineRequestToJoinGroup(payload) {
+    console.log("p");
+    notificationsComponent.value.getNotifications(
+      currentUser.value.userInfo.id
+    );
+  },
   createGroup(payload) {
     groupListComponent.value.renderNewGroup(payload);
   },
@@ -123,11 +147,6 @@ export const wsResponseRouter = {
     "sends a message from another user to current client";
   },
 
-  inviteUserToGroup(payload) {},
-  joinGroup(payload) {},
-
-  decineGroupRequest(payload) {},
-  acceptGroupRequest(payload) {},
 
   createEvent(payload) {},
   goingToEvent(payload) {},

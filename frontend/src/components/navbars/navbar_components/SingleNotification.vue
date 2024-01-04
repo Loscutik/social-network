@@ -2,7 +2,8 @@
 import { RouterLink } from 'vue-router';
 import { followersComponent } from '../../../js_modules/reactive_elements/followerComponent';
 import { routerParams } from '../../../js_modules/models/routeParamModel';
-    
+    import { groupMembersComponent } from '../../../js_modules/reactive_elements/groupsComponent';
+import { convertDateToLocale } from '../../../js_modules/helpers';
     const props = defineProps({
         notification: Object
     })
@@ -14,27 +15,54 @@ import { routerParams } from '../../../js_modules/models/routeParamModel';
     function declineFollow() {
         followersComponent.value.declineFollowRequest({id: notificationID, userID: props.notification.fromUserId.String})
     }
+    function acceptGroupInvite() {
+        groupMembersComponent.value.acceptGroupInvite(notificationID)
+    }
+    function declineGroupInvite() {
+        groupMembersComponent.value.declineGroupInvite(notificationID)
+    }
+    function acceptGroupRequest() {
+        groupMembersComponent.value.acceptGroupJoinRequest(notificationID)
+    }
+    function declineGroupRequest() {
+        groupMembersComponent.value.declineGroupJoinRequest(notificationID)
+    }
 </script>
 
 
 
 <template>
     <div v-if="notification.type == 'follow request'" class="flex flex-col">
-        <RouterLink :to="new routerParams('profile', notification.fromUserId.String)">{{ notification.body }}</RouterLink>
+        <RouterLink :to="new routerParams('profile', notification.fromUserId.String)">
+            {{  notification.body }}
+            
+        </RouterLink>
+        <span>{{ convertDateToLocale(notification.dateCreate) }}</span> 
         <div class="flex-row">
+            
             <button class="text-center font-bold gradient-animation rounded cursor-pointer text-white" @click="acceptFollow">Accept</button>
             <button @click="declineFollow">Decline</button>
         </div>
     </div>
-    <div v-else-if="notification.type == 'group invite'" class="flex flex-col">
+    <div v-else-if="notification.type == 'invite to group'" class="flex flex-col">
         <RouterLink :to="new routerParams('profile', notification.fromUserId.String)">{{ notification.body }}</RouterLink>
+        <span>{{ convertDateToLocale(notification.dateCreate) }}</span> 
         <div class="flex-row">
-            <button class="text-center font-bold gradient-animation rounded cursor-pointer text-white" @click="acceptFollow">Accept</button>
-            <button @click="declineFollow">Decline</button>
+            <button class="text-center font-bold gradient-animation rounded cursor-pointer text-white" @click="acceptGroupInvite">Accept</button>
+            <button @click="declineGroupInvite">Decline</button>
+        </div>
+    </div>
+    <div v-else-if="notification.type == 'join group request'" class="flex flex-col">
+        <RouterLink :to="new routerParams('profile', notification.fromUserId.String)">{{ notification.body }}</RouterLink>
+        <span>{{ convertDateToLocale(notification.dateCreate) }}</span> 
+        <div class="flex-row">
+            <button class="text-center font-bold gradient-animation rounded cursor-pointer text-white" @click="acceptGroupRequest">Accept</button>
+            <button @click="declineGroupRequest">Decline</button>
         </div>
     </div>
     <div v-else>
         <p>{{ notification.body }}</p>
+        <span>{{ convertDateToLocale(notification.dateCreate) }}</span> 
     </div>
     
 </template>
