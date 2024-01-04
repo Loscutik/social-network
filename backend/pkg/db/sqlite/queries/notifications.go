@@ -74,7 +74,7 @@ func (dbm *DBModel) GetNotificationByID(id int) (*models.Notification, error) {
 }
 
 func (dbm *DBModel) MarkNotificationRead(notificationID int) error {
-	q := `UPDATE notifications
+	q := `UPDATE OR REPLACE notifications
 	SET read = 1
 	WHERE
 	id = ?`

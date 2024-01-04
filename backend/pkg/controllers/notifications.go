@@ -12,27 +12,6 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
-func deleteNotification(app *application.Application, forUserID, fromUserID, noteType, body string) (*models.Notification, error) {
-	note := &models.Notification{
-		UserID:     forUserID,
-		Type:       noteType,
-		Body:       body,
-		FromUserID: sql.NullString{String: fromUserID, Valid: true},
-		Read:       0,
-		DateCreate: time.Now(),
-	}
-
-	id, err := app.DBModel.AddNotification(note)
-	if err != nil {
-		return nil, fmt.Errorf("createNotificationFromUser: creating notification for user (id'%s') failed", forUserID)
-	}
-
-	note.ID = id
-
-	app.InfoLog.Printf("create a notification '%s' from user (id'%s') for user (id'%s')", noteType, fromUserID, forUserID)
-	return note, nil
-}
-
 func createNotificationFromUser(app *application.Application, forUserID, fromUserID, noteType, body string) (*models.Notification, error) {
 	note := &models.Notification{
 		UserID:     forUserID,
@@ -45,7 +24,7 @@ func createNotificationFromUser(app *application.Application, forUserID, fromUse
 
 	id, err := app.DBModel.AddNotification(note)
 	if err != nil {
-		return nil, fmt.Errorf("createNotificationFromUser: creating notification for user (id'%s') failed", forUserID)
+		return nil, fmt.Errorf("createNotificationFromUser: creating notification for user (id'%s') failed: %w", forUserID, err)
 	}
 
 	note.ID = id
@@ -67,7 +46,7 @@ func createNotificationForGroup(app *application.Application, forUserID, fromUse
 
 	id, err := app.DBModel.AddNotification(note)
 	if err != nil {
-		return nil, fmt.Errorf("createNotificationFromUser: creating notification for user (id'%s') failed", forUserID)
+		return nil, fmt.Errorf("createNotificationForGroup: creating notification for user (id'%s') failed: %w", forUserID, err)
 	}
 
 	note.ID = id
