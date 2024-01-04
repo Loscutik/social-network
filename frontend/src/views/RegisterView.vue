@@ -1,11 +1,14 @@
 <script setup>
 import { ref } from 'vue';
 import { sendRegister } from '../js_modules/requests.js';
-import { formToObj } from '../js_modules/helpers';
+import { encodeImageFileAsURL, formToObj } from '../js_modules/helpers';
     let error = ref()
     async function handleRegister(e) {
-        console.log(formToObj(e))
-        error.value = await sendRegister(e)
+        const form = formToObj(e)
+        
+        const fileData = await encodeImageFileAsURL(form.profileImage)
+        form.profileImage = fileData
+        error.value = await sendRegister(form, e)
     }
 </script>
 

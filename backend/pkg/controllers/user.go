@@ -2,6 +2,8 @@ package controllers
 
 import (
 	"fmt"
+	"path/filepath"
+	"strings"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
@@ -26,6 +28,8 @@ func ReplyGetUserProfile(app *application.Application, currConnection *wsconnect
 	if user == nil {
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("cannot find a user with id '%s'", userID))
 	}
+	user.ProfileImg = getUserImgUrl(userID)
+	fmt.Println("profile img: ", user.ProfileImg)
 	return user, nil
 }
 
@@ -45,4 +49,22 @@ func ReplySetProfileType(app *application.Application, currConnection *wsconnect
 	}
 
 	return profileType, nil
+}
+
+func getUserImgUrl(userID string) string { // need to get the file with extension based on the filename
+	imgUrl := strings.Join(strings.Split(findFile("data/img/profile/", userID+".*"), "/")[1:], "/")
+	return imgUrl
+}
+
+func findFile(targetDir string, pattern string) string {
+
+	matches, err := filepath.Glob(targetDir + pattern)
+	fmt.Println(matches)
+	if err != nil {
+		fmt.Println(err)
+	}
+	if len(matches) != 0 {
+		return matches[0]
+	}
+	return ""
 }

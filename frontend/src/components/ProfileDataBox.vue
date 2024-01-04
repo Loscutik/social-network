@@ -3,24 +3,29 @@
   import { currentUser, userComponent } from '../js_modules/reactive_elements/userComponent';
   import FollowButton from './buttons/FollowButton.vue';
 import { followersComponent } from '../js_modules/reactive_elements/followerComponent';
-import { computed, onMounted, ref } from 'vue';
-import ws from '../js_modules/ws';
+import { computed, onMounted, ref} from 'vue';
+
+
+
 const followerAmount = computed(() => followersComponent.value.followers == null ? 0 : followersComponent.value.followers.length)
 const followingAmount = computed(() => followersComponent.value.following == null ? 0 : followersComponent.value.following.length)
   const route = useRoute().params.id
   userComponent.value.userInfo.aboutMe = "I am ugly and i'm proud"
   
-  onMounted(() => {
-  })
   function changeProfileType(profileTypeReq) {
     currentUser.value.changeProfileType(profileTypeReq)
   }
+  const errorImgLoad = ref(false)
+
+
 </script>
 
 
 <template>
-    <div class="flex flex-col bg-[#423955] h-30 w-50 rounded"> <!-- Avatar -->
-        <img src="/favicon.ico" class="flex bg-[#ffffff] w-40 mt-10 ml-60">
+    <div v-if="userComponent.profileLoaded" class="flex flex-col bg-[#423955] h-30 w-50 rounded"> <!-- Avatar -->
+        <img v-if="userComponent.userInfo.profileImg!=''" :src="'http://localhost:8000/'+userComponent.userInfo.profileImg"
+        :alt="userComponent.userInfo.userName" @error="errorImgLoad=true" class="flex bg-[#ffffff] ">
+        <img v-else src="/favicon.ico" class="flex bg-[#ffffff] w-40 mt-10 ml-60">
       </div> 
     <p class="mt-10 ml-8 mb-1 font-bold text-center text-4xl">
       {{ userComponent.userInfo.firstName }} 

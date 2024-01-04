@@ -245,20 +245,26 @@ func (dbm *DBModel) GetUserBySession(uuid string) (*models.UserBase, string, tim
 /*
 adds the user to DB
 */
-func (dbm *DBModel) AddUser(user *models.User) error {
-	err := dbm.InsertUser(user)
+func (dbm *DBModel) AddUser(user *models.User) (string, error) {
+	userID, err := helpers.GenerateNewUUID()
+	if err != nil {
+		return "", err
+	}
+	user.ID = userID
+	err = dbm.InsertUser(user)
+
 	if err != nil {
 		errUnique := dbm.CheckUserByName(user.UserName)
 		if errUnique == nil {
-			return models.ErrUniqueUserName
+			return "", models.ErrUniqueUserName
 		}
 		errUnique = dbm.CheckUserByEmail(user.Email)
 		if errUnique == nil {
-			return models.ErrUniqueUserEmail
+			return "", models.ErrUniqueUserEmail
 		}
 	}
 
-	return nil
+	return userID, nil
 }
 
 /*
@@ -320,12 +326,9 @@ func (dbm *DBModel) CheckUserByEmail(email string) error {
 inserts the new user into DB. It doesn't do any check of unique data. But if DB have some restricts, it will return an error
 */
 func (dbm *DBModel) InsertUser(user *models.User) error {
-	userID, err := helpers.GenerateNewUUID()
-	if err != nil {
-		return err
-	}
+
 	q := `INSERT INTO users  (id, userName, email, password_hash, dateCreate, dateBirth, gender, firstName, lastName, profileType) VALUES (?,?,?,?,?,?,?,?,?,?)`
-	_, err = dbm.DB.Exec(q, userID, user.UserName, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName, user.ProfileType)
+	_, err := dbm.DB.Exec(q, user.ID, user.UserName, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName, user.ProfileType)
 	if err != nil {
 		return err
 	}

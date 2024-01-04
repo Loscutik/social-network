@@ -1,16 +1,9 @@
+import { formToObj } from "./helpers"
 import { currentUser } from "./reactive_elements/userComponent"
 import ws from "./ws"
 
 export async function sendLogin(event) {
-    const loginObj = {}
-    new FormData(event.target).forEach((formEntry, key) => {
-        if (key=="password") {
-            var hashedPassword = md5(formEntry)
-            loginObj[key] = hashedPassword
-        } else {
-            loginObj[key] = formEntry
-        }
-    })
+    const loginObj = formToObj(event)
     const init = {
         method: "POST",
         body: JSON.stringify(loginObj) 
@@ -34,24 +27,12 @@ export async function sendLogin(event) {
     }
 }
 
-export async function sendRegister(event) {
-    const loginObj = {}
-    const formData = new FormData(event.target)
-    formData.forEach((formEntry, key) => {
-        if (key=="password") {
-            var hashedPassword = md5(formEntry)
-            let encoder = new TextEncoder();
-            loginObj[key] = hashedPassword; // byte array of hashed password     encoder.encode(hashedPassword)
-        } else {
-            loginObj[key] = formEntry
-        }
-    })
+export async function sendRegister(registerObj, event) {
     const init = {
-        method: "POST",
-        body: JSON.stringify(loginObj), 
-        headers: {
-        }
-    }
+      method: "POST",
+      body: JSON.stringify(registerObj),
+      headers: {},
+    };
     try {
         const resp = await fetch("http://localhost:8000/registerUser", init)
         if (resp.ok) {
