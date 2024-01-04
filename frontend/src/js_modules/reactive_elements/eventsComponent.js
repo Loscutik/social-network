@@ -11,14 +11,19 @@ const eventsComponent = ref({
     this.eventsList = payload.data;
   },
   createGroupEvent(e) {
+    /* Title       string    `json:"title"`
+	Description string    `json:"description"`
+	GroupID     string    `json:"groupID"` */
     const payload = formToObj(e);
     ws.request("createGroupEvent", payload);
   },
   goingToEvent(eventID) {
-    ws.request("goingToEvent", eventID);
+    const init = {eventID: eventID, option: 1}
+    ws.request("setUserOptionForEvent", init);
   },
   noyGoingToEvent(eventID) {
-    ws.request("notGoingToEvent", eventID);
+    const init = { eventID: eventID, option: 0 };
+    ws.request("setUserOptionForEvent", init);
   },
 });
 

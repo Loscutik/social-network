@@ -1,6 +1,7 @@
 import { ref } from "vue";
-import {wsResponseRouter} from "./ws_router";
 import { payloadModel } from "./models/payloadModel";
+import { wsResponseRouter } from "../router/ws_router";
+
 class Socket {
     constructor() {
         this.connection = new WebSocket('ws://temp'); // to prevent some errors in components

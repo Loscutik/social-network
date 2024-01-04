@@ -29,6 +29,16 @@ export const groupMembersComponent = ref({
   renderMembers(payload) {
     this.members = payload.data; // displays the followers
   },
+
+  renderJoinGroup(payload) {
+    window.location.reload();
+  },
+  leaveGroup(groupID) {
+    ws.request("leaveGroup", groupID);
+  },
+  renderLeaveGroup(groupID) {
+    window.location.reload();
+  },
   inviteUserToGroup(groupID, userID) {
     const payload = {
       groupID: groupID,
@@ -39,16 +49,6 @@ export const groupMembersComponent = ref({
   joinGroup(groupID) {
     ws.request("requestToJoinToGroup", groupID);
   },
-  renderJoinGroup(payload) {
-    window.location.reload();
-  },
-  leaveGroup(groupID) {
-    ws.request("leaveGroup", groupID);
-  },
-  renderLeaveGroup(groupID) {
-    window.location.reload();
-  },
-
   acceptGroupInvite(notificationID) {
     ws.request("acceptInvitationToGroup", notificationID);
   },

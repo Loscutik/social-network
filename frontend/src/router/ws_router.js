@@ -1,12 +1,12 @@
 import { useRoute } from "vue-router";
-import { commentsComponent } from "./reactive_elements/commentsComponent"
-import { followersComponent } from "./reactive_elements/followerComponent";
-import { groupInfoComponent, groupListComponent, groupMembersComponent } from "./reactive_elements/groupsComponent"
-import { notificationsComponent } from "./reactive_elements/notificationComponent";
-import { postsComponent } from "./reactive_elements/postComponent"
-import { searchComponent } from "./reactive_elements/searchComponent";
-import { currentUser, userComponent } from "./reactive_elements/userComponent"
-import { verifyComponent } from "./reactive_elements/verifyPageView";
+import { commentsComponent } from "../js_modules/reactive_elements/commentsComponent"
+import { followersComponent } from "../js_modules/reactive_elements/followerComponent";
+import { groupInfoComponent, groupListComponent, groupMembersComponent } from "../js_modules/reactive_elements/groupsComponent"
+import { notificationsComponent } from "../js_modules/reactive_elements/notificationComponent";
+import { postsComponent } from "../js_modules/reactive_elements/postComponent"
+import { searchComponent } from "../js_modules/reactive_elements/searchComponent";
+import { currentUser, userComponent } from "../js_modules/reactive_elements/userComponent"
+import { verifyComponent } from "../js_modules/reactive_elements/verifyPageView";
 
 // routes the response from websocket to various functions for components
 

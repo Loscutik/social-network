@@ -12,8 +12,6 @@ export async function sendLogin(event) {
         const resp = await fetch("http://localhost:8000/loginUser", init)
         if (resp.ok) {
             const parsedResp = await resp.json()
-            console.log(parsedResp)
-            
             document.cookie = "userLoggedIn" + "=" + (parsedResp.SessionID || "")  +"; expires="+ Date.now()+3600 + ";SameSite=None; Secure; path=/";
             window.location.href = "/";
             // add the sessionID from response into cookies, then redirect the url to /home

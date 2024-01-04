@@ -4,7 +4,6 @@
     let error = ref()
     async function handleLogin(e) {
         error.value = await sendLogin(e)
-        console.log(error.value)
     }
 </script>
 
