@@ -90,12 +90,3 @@ func ReplySearchUsersNotInGroup(app *application.Application, currConnection *ws
 	return results, nil
 }
 
-func ReplyGetChatList(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-
-	results, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
-	if err != nil {
-		return nil, currConnection.WSError(app, "ReplySearchUsersNotInGroup: Failed to get search data from database", err)
-	}
-	
-	return results, nil
-}

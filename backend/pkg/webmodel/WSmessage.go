@@ -29,6 +29,7 @@ const (
 	CloseChat              = "closeChat"
 	ChatPortion            = "chatPortion"
 	GetChatList            = "getChatList"
+	SendMessageToChat      = "sendMessageToChat"
 
 	OnlineUsers   = "onlineUsers"
 	NewOnlineUser = "newOnlineUser"
@@ -50,6 +51,7 @@ const (
 	GetGroupEvent            = "getGroupEvent"
 	SetUserOptionForEvent    = "setUserOptionForEvent"
 	ChangeUserOptionForEvent = "changeUserOptionForEvent"
+	GetGroupEventsList       = "getGroupEventsList"
 
 	GetUserProfile = "getUserProfile"
 

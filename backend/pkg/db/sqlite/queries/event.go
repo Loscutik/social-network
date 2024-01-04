@@ -100,6 +100,37 @@ func (dbm *DBModel) GetEventByID(id string) (models.Event, error) {
 	return event, nil
 }
 
+func (dbm *DBModel) GetListOfGroupEvents(groupID string) ([]models.Event, error) {
+	var events []models.Event
+	q := `SELECT group_event.id, group_event.title, group_event.description, group_event.dateCreate, group_event.dateEvent
+		FROM 'group_event'
+		LEFT JOIN group_members ON group_event.createByID=group_members.id
+		WHERE group_members.groupID=? `
+
+	rows, err := dbm.DB.Query(q, groupID)
+	if err != nil {
+		return events, fmt.Errorf("GetListOfGroupRvents: query failed: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var event models.Event
+		err := rows.Scan(&event.ID, &event.Title, &event.Description,
+			&event.DateCreate, &event.DateEvent)
+		if err != nil {
+			return events, fmt.Errorf("GetListOfGroupRvents: row scan failed: %w", err)
+		}
+
+		events = append(events, event)
+	}
+
+	if err := rows.Err(); err != nil {
+		return events, fmt.Errorf("GetListOfGroupRvents: row scan failed: %w", err)
+	}
+
+	return events, nil
+}
+
 func (dbm *DBModel) getGroupMembersIDForEvent(eventID, userID string) (int, error) {
 	var id int
 	q := `SELECT id FROM group_members gm 
