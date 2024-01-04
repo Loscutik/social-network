@@ -81,17 +81,30 @@ func (dbm *DBModel) GetFollowStatus(followerID, followingID string) (string, err
 }
 
 func (dbm *DBModel) GetFollows(userID string) ([]models.UserBase, error) {
-	users, err := dbm.GetFollowers(userID)
+	q := `SELECT u.id, u.userName FROM users u
+		RIGHT JOIN (SELECT followingID as fl FROM followers
+		WHERE followerID = ? UNION SELECT followerID as fl FROM followers
+		WHERE followingID = ?) on u.id=fl`
+	rows, err := dbm.DB.Query(q, userID, userID)
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 
-	followings, err := dbm.GetFollowing(userID)
-	if err != nil {
+	var users []models.UserBase
+	for rows.Next() {
+		user := models.UserBase{}
+		err := rows.Scan(&user.ID, &user.UserName)
+		if err != nil {
+			return nil, err
+		}
+		users = append(users, user)
+	}
+
+	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 
-	users = append(users, followings...)
 	return users, nil
 }
 

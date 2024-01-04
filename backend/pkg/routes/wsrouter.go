@@ -25,7 +25,7 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 		webmodel.NewComment:          sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyNewComment)),
 
 		// webmodel.OpenChat:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyOpenPrivateChat)),
-		webmodel.SendMessageToOpendChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToChat)),
+		webmodel.GetChatList:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetChatList)),
 		// webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
 		webmodel.ChatPortion: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
 
@@ -43,6 +43,7 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 
 		webmodel.CreateGroupEvent:         sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroupEvent)),
 		webmodel.GetGroupEvent:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetGroupEvent)),
+		webmodel.GetGroupEventsList:       sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetGroupEventsList)),
 		webmodel.SetUserOptionForEvent:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySetUserOptionForEvent)),
 		webmodel.ChangeUserOptionForEvent: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChangeUserOptionForEvent)),
 
@@ -72,7 +73,10 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 }
 
 func CreateChatWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[string]Replier
-	return wsconnection.WSmux{}
+	return wsconnection.WSmux{
+		webmodel.SendMessageToChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToChat)),
+
+	}
 }
 
 var ErrNoPost = errors.New("could not find post")

@@ -119,6 +119,21 @@ func ReplyGetGroupEvent(app *application.Application, currConnection *wsconnecti
 	return event, nil
 }
 
-//TODO getlistevents
+func ReplyGetGroupEventsList(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	groupID, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for groupID: %s", message.Payload), err)
+	}
 
+	if webmodel.IsEmpty(groupID) {
+		return nil, currConnection.WSBadRequest(app, message, "userID is empty")
+	}
+
+	events, err := app.DBModel.GetListOfGroupEvents(groupID) 
+	if err != nil {
+		return nil, currConnection.WSError(app, "getting list of events from DB failed", err)
+	}
+
+	return events, nil
+}
 

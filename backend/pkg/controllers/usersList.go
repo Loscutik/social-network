@@ -89,3 +89,4 @@ func ReplySearchUsersNotInGroup(app *application.Application, currConnection *ws
 	
 	return results, nil
 }
+

@@ -11,7 +11,24 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
+/*
+sends list of the current user's followers and followings 
+*/
+func ReplyGetChatList(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 
+	results, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
+	if err != nil {
+		return nil, currConnection.WSError(app, "ReplySearchUsersNotInGroup: Failed to get search data from database", err)
+	}
+	
+	return results, nil
+}
+
+/*
+opens a new chat between user and recepient.
+used in OpenChat handler (to request /openChat/private?id=<recepientID>, userID will be the current user's ID)
+
+*/
 func OpenPrivateChat(app *application.Application, userID, recepientID string) (models.Chat, error) {
 	chat, err := app.DBModel.GetPrivateChat(userID, recepientID)
 	if errors.Is(err, models.ErrNoRecords) {
@@ -49,7 +66,10 @@ func OpenGroupChat(app *application.Application, groupID string) (models.Chat, e
 	}
 	return groupChat, nil
 }
-
+/*
+broadcasts messages to clients connected to the chat
+TODO add notification to the clients who don't join the chat at the moment
+*/
 func ReplySendMessageToChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	chatMessage, err := parse.PayloadToChatMessage(message.Payload)
 	if err != nil {

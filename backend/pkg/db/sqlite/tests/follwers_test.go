@@ -107,6 +107,55 @@ func TestGetFollowings(t *testing.T) {
 		}
 	}
 }
+func TestGetFollows(t *testing.T) {
+	db, err := sqlite.OpenDatabase(T_DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := queries.DBModel{DB: db}
+
+	tests := []struct {
+		userID string
+		exp    []models.UserBase
+	}{
+		{
+			userID: "1",
+			exp: []models.UserBase{
+				{ID: "2", UserName: "test1"},
+				{ID: "3", UserName: "test2"},
+				{ID: "4", UserName: "test22"},
+			},
+		},
+		{
+			userID: "3",
+			exp: []models.UserBase{
+				{ID: "1", UserName: "no"},
+				{ID: "2", UserName: "test1"},
+			},
+		},
+		{
+			userID: "4",
+			exp: []models.UserBase{
+				{ID: "1", UserName: "no"},
+			},
+		},
+		{
+			userID: "5",
+			exp:    nil,
+		},
+	}
+
+	for _, test := range tests {
+		res, err := f.GetFollows(test.userID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(res, test.exp) {
+			t.Fatalf("Expected %v, got %v", test.exp, res)
+		}
+	}
+}
 
 func TestAddDeleteFollower(t *testing.T) {
 	db, err := sqlite.OpenDatabase(T_DBPath)
