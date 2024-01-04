@@ -209,9 +209,6 @@ func (dbm *DBModel) GetPostsByCondition(condition string, argumentsForCondition 
 	}
 
 	if err := rows.Err(); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecords
-		}
 		return nil, err
 	}
 

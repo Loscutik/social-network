@@ -21,12 +21,33 @@ func OpenPrivateChat(app *application.Application, userID, recepientID string) (
 		return models.Chat{}, fmt.Errorf("get the chat id from DB failed: %v", err)
 	}
 
-	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(chat.ID, CHAT_MESSAGES_PORTION, 0)
+	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(chat.ID, webmodel.CHAT_MESSAGES_PORTION, 0)
 	if err != nil {
 		return chat, fmt.Errorf("get the chat messages from DB failed: %v", err)
 	}
 
 	return chat, nil
+}
+
+
+/* gets group chat from DB along with its CHAT_MESSAGES_PORTION(10) last messages. 
+If there is no group for the given groupID, it returns not nil error  */
+func OpenGroupChat(app *application.Application, groupID string) (models.Chat, error) {
+	groupChat := models.Chat{ID: groupID, Type: models.GROUP_CHAT}
+	var err error
+	groupChat.Name, err = app.DBModel.GetGroupNameByID(groupID)
+	if errors.Is(err, models.ErrNoRecords) {
+		return models.Chat{}, fmt.Errorf("no group with id %s", groupID)
+	}
+	if err != nil {
+		return models.Chat{}, fmt.Errorf("get the group id from DB failed: %v", err)
+	}
+
+	groupChat.Messages, err = app.DBModel.GetGroupChatMessagesByGroupId(groupID, webmodel.CHAT_MESSAGES_PORTION, 0)
+	if err != nil {
+		return groupChat, fmt.Errorf("get the group chat messages from DB failed: %v", err)
+	}
+	return groupChat, nil
 }
 
 func ReplySendMessageToChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
@@ -68,7 +89,7 @@ func ReplyChatPortion(app *application.Application, currConnection *wsconnection
 		Type: models.PRIVATE_CHAT,
 	}
 
-	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(currConnection.Client.Room.ID, CHAT_MESSAGES_PORTION, offset)
+	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(currConnection.Client.Room.ID, webmodel.CHAT_MESSAGES_PORTION, offset)
 	if err != nil {
 		return nil, currConnection.WSError(app, "get the next portion of chat messages from DB failed", err)
 	}

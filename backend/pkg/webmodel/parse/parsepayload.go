@@ -72,8 +72,8 @@ func PayloadToGroup(payload json.RawMessage) (webmodel.Group, error) {
 	return group, err
 }
 
-func PayloadToUserInGroup(payload json.RawMessage) (webmodel.UserInGroup, error) {
-	var userInGroup webmodel.UserInGroup
+func PayloadToGroupUser(payload json.RawMessage) (webmodel.GroupUser, error) {
+	var userInGroup webmodel.GroupUser
 	err := json.Unmarshal(payload, &userInGroup)
 	return userInGroup, err
 }
@@ -102,7 +102,7 @@ func PayloadToUserOptionForEvent(payload json.RawMessage) (webmodel.UserOptionFo
 	return groupEvent, err
 }
 
-func PayloadToFollowReply(payload json.RawMessage) (webmodel.FollowResponseWithNotificationID, error) {
+func PayloadToFollowResponseWithNotificationID(payload json.RawMessage) (webmodel.FollowResponseWithNotificationID, error) {
 	var groupEvent webmodel.FollowResponseWithNotificationID
 	err := json.Unmarshal(payload, &groupEvent)
 	return groupEvent, err

@@ -69,11 +69,14 @@ func ReplyFollowUser(app *application.Application, currConnection *wsconnection.
 			return nil, currConnection.WSError(app, "insert following to DB failed", err)
 		}
 		note, err := createNotificationFromUser(app, userID, currConnection.Session.User.ID,
-			models.NOTE_FOLLOW_REQUEST, fmt.Sprintf("%s wants to follow you", currConnection.Session.User.UserName))
+			webmodel.NOTE_FOLLOW_REQUEST, fmt.Sprintf("%s wants to follow you", currConnection.Session.User.UserName))
 		if err != nil {
 			return nil, currConnection.WSError(app, fmt.Sprintf("creating notification for user (id'%s') failed", userID), err)
 		}
-		currConnection.SendMessageToUser(app, userID, webmodel.NewNotification, note)
+		err = currConnection.SendMessageToUser(app, userID, webmodel.NewNotification, note)
+		if err != nil {
+			return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", userID), err)
+		}
 
 		return followStatus, nil
 	}
@@ -107,8 +110,8 @@ func ReplyGetFollowStatus(app *application.Application, currConnection *wsconnec
 }
 
 func ReplyAcceptFollowRequest(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	//userID, err := parse.PayloadToString(message.Payload)
-	followResponse, err := parse.PayloadToFollowReply(message.Payload)
+	// userID, err := parse.PayloadToString(message.Payload)
+	followResponse, err := parse.PayloadToFollowResponseWithNotificationID(message.Payload)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
@@ -124,16 +127,17 @@ func ReplyAcceptFollowRequest(app *application.Application, currConnection *wsco
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", followResponse.UserID, currConnection.Session.User.ID), err)
 	}
+
 	err = app.DBModel.MarkNotificationRead(followResponse.Id)
 	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", followResponse.UserID, currConnection.Session.User.ID), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("mark notification (id '%s') as read failed", followResponse.Id), err)
 	}
+	
 	return followResponse, nil
 }
 
 func ReplyDeclineFollowRequest(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-
-	followResponse, err := parse.PayloadToFollowReply(message.Payload)
+	followResponse, err := parse.PayloadToFollowResponseWithNotificationID(message.Payload)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for userID: %s", message.Payload), err)
 	}
@@ -148,10 +152,12 @@ func ReplyDeclineFollowRequest(app *application.Application, currConnection *wsc
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("set follow status from user '%s' to user '%s' in DB failed", followResponse.UserID, currConnection.Session.User.ID), err)
 	}
+
 	err = app.DBModel.MarkNotificationRead(followResponse.Id)
 	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("error setting notification '%v' in DB failed", followResponse.Id), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("mark notification (id '%s') as read failed", followResponse.Id), err)
 	}
+
 	return followResponse, nil
 }
 

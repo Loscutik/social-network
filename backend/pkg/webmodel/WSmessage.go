@@ -33,17 +33,22 @@ const (
 	NewOnlineUser = "newOnlineUser"
 	OfflineUser   = "offlineUser"
 
-	CreateGroup    = "createGroup"
-	AddUserToGroup = "addUserToGroup"
-	GroupMembers   = "groupMembers"
-	UserGroups     = "userGroups"
+	CreateGroup               = "createGroup"
+	GetGroupProfile           = "getGroupProfile"
+	LeaveGroup                = "leaveGroup"
+	RequestToJoinToGroup      = "requestToJoinToGroup"
+	InviteToGroup             = "inviteToGroup"
+	AcceptRequestToJoinGroup  = "acceptRequestToJoinGroup"
+	DeclineRequestToJoinGroup = "declineRequestToJoinGroup"
+	AcceptInvitationToGroup   = "acceptInvitationToGroup"
+	DeclineInvitationToGroup  = "declineInvitationToGroup"
+	GroupMembers              = "groupMembers"
+	UserGroups                = "userGroups"
 
 	CreateGroupEvent         = "createGroupEvent"
 	GetGroupEvent            = "getGroupEvent"
 	SetUserOptionForEvent    = "setUserOptionForEvent"
 	ChangeUserOptionForEvent = "changeUserOptionForEvent"
-	GetGroupProfile          = "getGroupProfile"
-	LeaveGroup               = "leaveGroup"
 
 	GetUserProfile = "getUserProfile"
 
@@ -58,21 +63,41 @@ const (
 	NewNotification      = "newNotification"
 	GetUserNotifications = "getUserNotifications"
 
-	SearchGroupsUsers = "searchGroupsUsers"
+	SearchGroupsUsers     = "searchGroupsUsers"
+	SearchUsersNotInGroup = "searchUsersNotInGroup"
 
 	SetProfileType = "setProfileType" // PUBLIC = 0,	PRIVATE = 1
 
 	LikePost = "likePost"
 
-	//verification
+	// verification
 	VerifyGroupView = "verifyGroupView"
 )
+
+// --------------------- privacy status --------------------------------
 const NUM_OF_PROFILE_TYPES = 2
 
 const (
 	PUBLIC = iota
 	PRIVATE
 	CHOSEN // access for chosen users
+)
+
+// --------------------- content's portions --------------------------------
+const (
+	POSTS_ON_POSTSVIEW    = 10
+	CHAT_MESSAGES_PORTION = 10
+)
+
+// --------------------- notification's types -------------------------------
+const (
+	NOTE_FOLLOW_REQUEST              = "follow request"
+	NOTE_JOIN_GROUP_REQUEST          = "join group request"
+	NOTE_INVITE_TO_GROUP             = "invite to group"
+	NOTE_JOIN_GROUP_REQUEST_ACCEPTED = "join group request accepted"
+	NOTE_JOIN_GROUP_REQUEST_DECLINED = "join group request declined"
+	NOTE_INVITE_TO_GROUP_ACCEPTED    = "invite to group accepted"
+	NOTE_INVITE_TO_GROUP_REJECTED    = "invite to group rejected"
 )
 
 var ErrWarning = errors.New("Warning")

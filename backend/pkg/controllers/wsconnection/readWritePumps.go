@@ -62,7 +62,7 @@ func (uc *UsersConnection) ReadPump(app *application.Application) {
 			if websocket.IsUnexpectedCloseError(err, websocket.CloseGoingAway, websocket.CloseAbnormalClosure) {
 				app.ErrLog.Printf("websocket connection %p to '%s' was unexpected closed: %#v", uc.Client.Conn, uc.Client.Conn.LocalAddr(), err)
 			}
-			app.InfoLog.Printf("ReadPump is closing connection %p  of client  '%s' : %#v", uc.Client.Conn, uc.Client, err)
+			app.ErrLog.Printf("ReadPump is closing connection %p  of client  '%s' : %#v", uc.Client.Conn, uc.Client, err)
 			break
 		}
 
@@ -165,7 +165,7 @@ func SendOfflineUserToUsers(app *application.Application, currConnection *UsersC
 	onlineUsers := app.Hub.GetOnlineUsers()
 
 	var errs error
-	userOff := webmodel.UserRes{
+	userOff := webmodel.UserOnline{
 		ID:       userOffID,
 		UserName: userOffUserName,
 	}

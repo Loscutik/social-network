@@ -12,7 +12,7 @@ import (
 
 const (
 	ConstFields    = ` u.id, u.userName, u.email, u.dateCreate, u.dateBirth, u.gender, u.firstName, u.lastName, u.profileType `
-	UserBaseFields = ` u.id, u.userName `
+	UserBaseFields = ` users.id, users.userName `
 )
 
 /*
@@ -26,7 +26,7 @@ func (dbm *DBModel) GetAllUsers() ([]*models.UserBase, error) {
 returns list of users who filtered by userIDs.CheckID(). userIDs has to implement CheckID method.
 */
 func (dbm *DBModel) GetFilteredUsers(userIDs models.IdChecker) ([]*models.UserBase, error) {
-	q := `SELECT ` + UserBaseFields + ` FROM users u `
+	q := `SELECT ` + UserBaseFields + ` FROM users `
 	rows, err := dbm.DB.Query(q)
 	if err != nil {
 		return nil, err
@@ -93,10 +93,10 @@ func (dbm *DBModel) GetFilteredUsersOrderedByMessagesToGivenUser(userIDs models.
 	return users, nil
 }
 
-func (dbm *DBModel) getUsersByCondition(condition string) ([]*models.UserBase, error) {
-	q := `SELECT ` + UserBaseFields + ` FROM users u ` + condition
+func (dbm *DBModel) getUsersByCondition(condition string, arguments ...any) ([]*models.UserBase, error) {
+	q := `SELECT ` + UserBaseFields + ` FROM users ` + condition
 
-	rows, err := dbm.DB.Query(q)
+	rows, err := dbm.DB.Query(q, arguments...)
 	if err != nil {
 		return nil, err
 	}
@@ -117,6 +117,13 @@ func (dbm *DBModel) getUsersByCondition(condition string) ([]*models.UserBase, e
 	}
 
 	return users, nil
+}
+
+func (dbm *DBModel) GetUsersByPartialNameNotInGroup(searchQuery, groupID string) ([]*models.UserBase, error) {
+	searchQuery = "%" + searchQuery + "%"
+	condition := `WHERE userName LIKE ? AND 0 = (SELECT count(*) FROM group_members WHERE userID = users.id AND groupID = ?)`
+	
+	return dbm.getUsersByCondition(condition, searchQuery, groupID)
 }
 
 /*
@@ -218,7 +225,7 @@ returns a user from DB by the email
 */
 func (dbm *DBModel) GetUserBySession(uuid string) (*models.UserBase, string, time.Time, error) {
 	q := `SELECT ` + UserBaseFields + `, s.id, s.expirySession 
-	FROM  users u INNER JOIN sessions s ON u.id=s.userID WHERE s.id=?`
+	FROM  users INNER JOIN sessions s ON users.id=s.userID WHERE s.id=?`
 
 	user := &models.UserBase{}
 	var uuidInDB sql.NullString

@@ -29,14 +29,19 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 		// webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
 		webmodel.ChatPortion: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
 
-		webmodel.CreateGroup:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
-		webmodel.AddUserToGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAddUserToGroup)),
-		webmodel.GroupMembers:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
-		webmodel.UserGroups:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
+		webmodel.CreateGroup:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
+		webmodel.GetGroupProfile:           sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetGroupProfile)),
+		webmodel.LeaveGroup:                sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyLeaveGroup)),
+		webmodel.RequestToJoinToGroup:      sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyRequestToJoinToGroup)),
+		webmodel.InviteToGroup:             sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyInviteToGroup)),
+		webmodel.AcceptRequestToJoinGroup:  sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAcceptRequestToJoinGroup)),
+		webmodel.DeclineRequestToJoinGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyDeclineRequestToJoinGroup)),
+		webmodel.AcceptInvitationToGroup:   sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyAcceptInvitationToGroup)),
+		webmodel.DeclineInvitationToGroup:  sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyDeclineInvitationToGroup)),
+		webmodel.GroupMembers:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGroupMembers)),
+		webmodel.UserGroups:                sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserGroups)),
 
 		webmodel.CreateGroupEvent:         sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroupEvent)),
-		webmodel.GetGroupProfile:          sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetGroupProfile)),
-		webmodel.LeaveGroup:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyLeaveGroup)),
 		webmodel.GetGroupEvent:            sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetGroupEvent)),
 		webmodel.SetUserOptionForEvent:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySetUserOptionForEvent)),
 		webmodel.ChangeUserOptionForEvent: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChangeUserOptionForEvent)),
@@ -52,7 +57,8 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 		webmodel.DeclineFollowRequest: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyDeclineFollowRequest)),
 		webmodel.UnFollowUser:         sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUnFollowUser)),
 
-		webmodel.SearchGroupsUsers: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySearchGroupsUsers)),
+		webmodel.SearchGroupsUsers:     sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySearchGroupsUsers)),
+		webmodel.SearchUsersNotInGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySearchUsersNotInGroup)),
 
 		webmodel.LikePost: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyReaction)),
 

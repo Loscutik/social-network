@@ -61,7 +61,4 @@ type UserOnline struct {
 	LastMessageDate string `json:"lastMessageDate"`
 }
 
-type UserRes struct {
-	ID       string `json:"id"`
-	UserName string `json:"userName"`
-}
+

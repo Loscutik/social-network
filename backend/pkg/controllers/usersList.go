@@ -8,6 +8,7 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wshub"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
 /*
@@ -68,4 +69,23 @@ func sendNewOnlineUserToClients(app *application.Application, currConnection *ws
 	app.Hub.SendMessageToUsers(wsMessage, usersID)
 
 	return nil
+}
+
+func ReplySearchUsersNotInGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	searchQuery, err := parse.PayloadToGroupUser(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("ReplySearchUsersNotInGroup: Invalid payload for GroupUser  '%s'", message.Payload), err)
+	}
+
+	errmessage := searchQuery.Validate()
+	if errmessage != "" {
+		return nil, currConnection.WSBadRequest(app, message, errmessage)
+	}
+
+	results, err := app.DBModel.GetUsersByPartialNameNotInGroup(searchQuery.User, searchQuery.GroupID)
+	if err != nil {
+		return nil, currConnection.WSError(app, "ReplySearchUsersNotInGroup: Failed to get search data from database", err)
+	}
+	
+	return results, nil
 }

@@ -58,6 +58,9 @@ func (dbm *DBModel) GetGroupNameByID(id string) (string, error) {
 	return groupName, nil
 }
 
+/*
+returns group with its members
+*/
 func (dbm *DBModel) GetGroupByID(id string) (models.Group, error) {
 	var group models.Group
 
@@ -113,6 +116,9 @@ func (dbm *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) 
 	return members, nil
 }
 
+/*
+returns list of groups which the user belongs to
+*/
 func (dbm *DBModel) GetListOfUserGroups(userID string) ([]models.Group, error) {
 	groups := []models.Group{}
 	q := `SELECT groupID, groups.title
