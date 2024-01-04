@@ -41,6 +41,9 @@ func (dbm *DBModel) AddPrivateChatMessage(chatID string, authorID string, conten
 	}
 
 	chatMembersID, err := dbm.getPrivateChatMembersID(chatID, authorID)
+	if err == models.ErrNoRecords {
+		return "", models.ErrAddConstaints
+	}
 	if err != nil {
 		return "", fmt.Errorf("failed in getting a chatMembersID: %w", err)
 	}

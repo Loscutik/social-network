@@ -17,7 +17,7 @@ func (dbm *DBModel) CreateGroup(title, description, creatorID string, dateCreate
 	}
 
 	q := `INSERT INTO groups (id, title, description, creatorID, dateCreate) VALUES (?,?,?,?,?);
-	INSERT INTO group_members (groupID, userID) VALUES (?,?);
+	INSERT INTO group_members (groupID, userID, isMember) VALUES (?,?, true);
 	`
 	err = dbm.runTransations(q, groupID, title, description, creatorID, dateCreate, groupID, creatorID)
 	if err != nil {
@@ -27,13 +27,24 @@ func (dbm *DBModel) CreateGroup(title, description, creatorID string, dateCreate
 	return groupID, nil
 }
 
-func (dbm *DBModel) AddUserToGroup(groupID, userID string) error {
-	q := `INSERT INTO group_members (groupID, userID) VALUES (?,?);`
-	_, err := dbm.DB.Exec(q, groupID, userID)
+func (dbm *DBModel) AddUserToGroup(groupID, userID string, isMember bool) error {
+	q := `INSERT INTO group_members (groupID, userID, isMember) VALUES (?,?,?);`
+	_, err := dbm.DB.Exec(q, groupID, userID, isMember)
 	if err != nil {
 		return fmt.Errorf("AddUserToGroup failed: %w", err)
 	}
 	return nil
+}
+
+func (dbm *DBModel) SetGroupMemberStatus(groupID, userID string, isMember bool) error {
+	q := `UPDATE group_members SET isMember=? WHERE  groupID=? AND userID=?`
+
+	res, err := dbm.DB.Exec(q, isMember, groupID, userID)
+	if err != nil {
+		return fmt.Errorf("SetMemberStatus failed: %w", err)
+	}
+
+	return dbm.checkUnique(res)
 }
 
 func (dbm *DBModel) DeletUserFromGroup(groupID, userID string) error {
@@ -91,7 +102,7 @@ func (dbm *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) 
 	var members []models.UserBase
 	q := `SELECT userID, users.userName FROM group_members
 	LEFT JOIN users ON group_members.userID=users.id 
-		 WHERE groupID=? `
+		 WHERE groupID=? AND isMember`
 
 	rows, err := dbm.DB.Query(q, groupID)
 	if err != nil {
@@ -124,7 +135,7 @@ func (dbm *DBModel) GetListOfUserGroups(userID string) ([]models.Group, error) {
 	q := `SELECT groupID, groups.title
 			FROM group_members
 			LEFT JOIN  groups ON group_members.groupID = groups.id
-			WHERE userID = ?
+			WHERE userID = ? AND isMember
 	`
 	rows, err := dbm.DB.Query(q, userID)
 	if err != nil {
@@ -155,7 +166,7 @@ func (dbm *DBModel) AddGroupChatMessage(groupID string, authorID string, content
 
 	groupMembersID, err := dbm.GetGroupMembersID(groupID, authorID)
 	if err == models.ErrNoRecords {
-		return "", nil
+		return "", models.ErrAddConstaints
 	}
 	if err != nil {
 		return "", fmt.Errorf("AddGroupMessage: getting a groupMembersID failed: %w", err)
@@ -218,7 +229,7 @@ func createQuerySelectGroupChatMessages(fields, condition string) (query string)
 	query = `
 		SELECT  ` + fields + ` 
 	    FROM group_chat
-	    LEFT JOIN group_members ON group_chat.group_membersID=group_members.id  
+	    INNER JOIN group_members ON group_chat.group_membersID=group_members.id  AND isMember
 		LEFT JOIN groups ON group_members.groupID=groups.id 
 		LEFT JOIN users ON group_members.userID=users.id 
 		` + condition + ` 
@@ -234,13 +245,13 @@ used in AddGroupMessage
 */
 func (dbm *DBModel) GetGroupMembersID(groupID string, authorID string) (int, error) {
 	var id int
-	q := `SELECT id FROM group_members WHERE groupID=? AND userID=? `
+	q := `SELECT id FROM group_members WHERE groupID=? AND userID=? AND isMember`
 	row := dbm.DB.QueryRow(q, groupID, authorID)
 
 	err := row.Scan(&id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return 0, models.ErrNoRecords
+			return 0, models.ErrAddConstaints
 		}
 		return 0, err
 	}

@@ -61,7 +61,7 @@ func createPostsPreview(posts []*models.Post) {
 
 func handleErrAddToDB(app *application.Application, uc *wsconnection.UsersConnection, requestMessage webmodel.WSMessage, whatNotSaved string, err error) error {
 	errmessage := fmt.Sprintf("save %s in DB failed", whatNotSaved)
-	if strings.Contains(err.Error(), "constraint") {
+	if strings.Contains(err.Error(), "constraint") || errors.Is(err, models.ErrNoRecords){
 		return uc.WSBadRequest(app, requestMessage, fmt.Sprintf("%s: %v", errmessage, err))
 	}
 	return uc.WSError(app, errmessage, err)

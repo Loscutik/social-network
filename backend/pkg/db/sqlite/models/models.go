@@ -28,6 +28,7 @@ var (
 	ErrUnique          = errors.New("unique constraint failed")
 	ErrUniqueUserName  = errors.New("user with the given name already exists")
 	ErrUniqueUserEmail = errors.New("user with the given email already exists")
+	ErrAddConstaints   = errors.New(" ADD to table constraint")
 )
 
 type ErrorMessage struct {

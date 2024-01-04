@@ -17,7 +17,7 @@ func (dbm *DBModel) CreateEvent(event models.Event) (string, error) {
 
 	createByID, err := dbm.GetGroupMembersID(event.GroupID, event.CreatorID)
 	if err == models.ErrNoRecords {
-		return "", err
+		return "", models.ErrAddConstaints
 	}
 	if err != nil {
 		return "", fmt.Errorf("CreateEvent: getting a groupMembersID failed: %w", err)
@@ -35,6 +35,9 @@ func (dbm *DBModel) CreateEvent(event models.Event) (string, error) {
 
 func (dbm *DBModel) AddEventMember(eventID, userID string, mark int) (int, error) {
 	groupMembersID, err := dbm.getGroupMembersIDForEvent(eventID, userID)
+	if err == models.ErrNoRecords {
+		return 0, models.ErrAddConstaints
+	}
 	if err != nil {
 		return 0, fmt.Errorf("AddEventMember: getting a groupMembersID failed: %w", err)
 	}
@@ -55,6 +58,9 @@ func (dbm *DBModel) AddEventMember(eventID, userID string, mark int) (int, error
 
 func (dbm *DBModel) ChangeEventMemberOption(eventID, userID string, mark int) error {
 	groupMembersID, err := dbm.getGroupMembersIDForEvent(eventID, userID)
+	if err == models.ErrNoRecords {
+		return models.ErrAddConstaints
+	}
 	if err != nil {
 		return fmt.Errorf("ChangeEventMemberOption: getting a groupMembersID failed: %w", err)
 	}

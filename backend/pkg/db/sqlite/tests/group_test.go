@@ -98,7 +98,7 @@ func TestAddDelUserToGroup(t *testing.T) {
 	row.Scan(&rowsNumberBefore)
 
 	new := struct{ groupID, userID string }{"3", "2"}
-	err = f.AddUserToGroup(new.groupID, new.userID)
+	err = f.AddUserToGroup(new.groupID, new.userID, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -233,7 +233,7 @@ func TestGetListOfMembers(t *testing.T) {
 			Members: []models.UserBase{
 				{ID: "1", UserName: "no"},
 				{ID: "2", UserName: "test1"},
-				{ID: "3", UserName: "test2"},
+				//{ID: "3", UserName: "test2"},
 			},
 		},
 		{
@@ -251,7 +251,7 @@ func TestGetListOfMembers(t *testing.T) {
 			t.Fatal(err)
 		}
 		if !reflect.DeepEqual(members, group.Members) {
-			t.Fatalf("Expected %v, got %v", members, group.Members)
+			t.Fatalf("Expected %v, got %v",group.Members, members)
 		}
 	}
 }
@@ -282,15 +282,22 @@ func TestGetListOfUserGroups(t *testing.T) {
 				{ID: "2", Name: "group2"},
 			},
 		},
+		{
+			userID: "3",
+			groups: []models.Group{
+				{ID: "1", Name: "group1"},
+				//{ID: "2", Name: "group2"},
+			},
+		},
 	}
 
-	for _, test := range testCases {
+	for i, test := range testCases {
 		groups, err := f.GetListOfUserGroups(test.userID)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if !reflect.DeepEqual(groups, test.groups) {
-			t.Fatalf("Expected %v, got %v", test.groups, groups)
+			t.Fatalf("test# %d: Expected %v, got %v",i, test.groups, groups)
 		}
 	}
 }
@@ -343,7 +350,7 @@ func TestGetGroupChatMessagesByGroupId(t *testing.T) {
 			offset:  0,
 			messages: []*models.ChatMessage{
 				{ID: "6", UserID: "1", UserName: "no", Content: "mess1 from 1 in 2", DateCreate: time.Date(2023, time.November, 22, 10, 55, 33, 656479916, time.UTC)},
-				{ID: "5", UserID: "2", UserName: "test1", Content: "mess1 from 2 in 2", DateCreate: time.Date(2023, time.November, 22, 10, 45, 23, 656479916, time.UTC)},
+				//{ID: "5", UserID: "2", UserName: "test1", Content: "mess1 from 2 in 2", DateCreate: time.Date(2023, time.November, 22, 10, 45, 23, 656479916, time.UTC)},
 			},
 		},
 		{
@@ -403,8 +410,8 @@ func TestGetGroupByID(t *testing.T) {
 				DateCreate: time.Date(2023, time.November, 24, 10, 55, 23, 656479916, time.UTC),
 				Members: []models.UserBase{
 					{ID: "1", UserName: "no"},
-					{ID: "2", UserName: "test1"},
-					{ID: "3", UserName: "test2"},
+					// {ID: "2", UserName: "test1"},
+					// {ID: "3", UserName: "test2"},
 				},
 			},
 		},
