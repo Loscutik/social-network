@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers"
@@ -20,18 +21,22 @@ func RegisterUser(app *application.Application) http.Handler {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
+		fmt.Println("registering user")
 		body := webmodel.UserCredentials{}
 		err := json.NewDecoder(r.Body).Decode(&body)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "RegisterUser: unmarshalling failed", err)
 			return
 		}
+
 		user, err := controllers.CreateUser(body)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "RegisterUser: creating user failed", err)
 			return
 		}
-		if err = app.DBModel.AddUser(user); err != nil {
+		userID, err := app.DBModel.AddUser(user)
+
+		if err != nil {
 			if errors.Is(err, models.ErrUniqueUserName) {
 				app.InfoLog.Println("cannot add user to DB: UserName already exists.")
 
@@ -59,7 +64,11 @@ func RegisterUser(app *application.Application) http.Handler {
 			errorhandle.ServerError(app, w, r, "RegisterUser: adding user to DB failed", err)
 			return
 		}
-
+		if body.ProfileImage != "" {
+			img := strings.Split(body.ProfileImage, ",")
+			bytes, _ := helpers.ConvertBase64ToImg(img[1])
+			_ = helpers.CreateUserImgFromBytes(bytes, userID, img[0])
+		}
 		w.WriteHeader(http.StatusOK) // if register was a success, then we send 200OK resp
 	})
 }
@@ -69,8 +78,8 @@ func LoginUser(app *application.Application) http.Handler {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
-fmt.Printf("req  method  %#v\nheader %#v\n", r.Method, r.Header)
-//TODO handle OPTIONS method if there is an unsafe request
+		fmt.Printf("req  method  %#v\nheader %#v\n", r.Method, r.Header)
+		//TODO handle OPTIONS method if there is an unsafe request
 		body := webmodel.UserCredentials{}
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			errorhandle.ServerError(app, w, r, "LoginUser: unmarshalling failed", err)

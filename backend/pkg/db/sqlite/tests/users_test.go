@@ -76,7 +76,7 @@ func TestInsertUser(t *testing.T) {
 	pass, _ = bcrypt.GenerateFromPassword([]byte("pass"), bcrypt.DefaultCost) // hash the password
 	user.Password = string(pass)
 
-	err = f.AddUser(&user)
+	_, err = f.AddUser(&user)
 	fmt.Printf(" err= %v\n", err)
 }
 

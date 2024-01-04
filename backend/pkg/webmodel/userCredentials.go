@@ -6,13 +6,14 @@ import (
 
 // TODO: add unmarshalling (move them from datamethods.go)
 type UserCredentials struct {
-	UserName    string `json:"userName"`
-	Email       string `json:"email,omitempty"`
-	Password    string `json:"password,omitempty"`
-	DateOfBirth string `json:"dateOfBirth,omitempty"`
-	Gender      string `json:"gender,omitempty"`
-	FirstName   string `json:"firstName,omitempty"`
-	LastName    string `json:"lastName,omitempty"`
+	UserName     string `json:"userName"`
+	Email        string `json:"email,omitempty"`
+	Password     string `json:"password,omitempty"`
+	DateOfBirth  string `json:"dateOfBirth,omitempty"`
+	Gender       string `json:"gender,omitempty"`
+	FirstName    string `json:"firstName,omitempty"`
+	LastName     string `json:"lastName,omitempty"`
+	ProfileImage string
 }
 
 func (u *UserCredentials) Validate() string {

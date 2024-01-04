@@ -15,5 +15,5 @@ function joinGroup() {
 </script>
 
 <template>
-    <button @click="joinGroup" class="centerContent gradient-animation text-white rounded-full">Invite To Group</button>
+    <button @click="joinGroup" class=" gradient-animation text-white rounded-full">Invite To Group</button>
 </template>

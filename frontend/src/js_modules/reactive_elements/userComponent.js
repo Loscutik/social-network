@@ -1,7 +1,8 @@
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import ws from "../ws";
 import { followersComponent } from "./followerComponent";
 import { useRoute } from "vue-router";
+import { convertDateToDateString } from "../helpers";
 
 
 export const currentUser = ref({
@@ -42,7 +43,9 @@ export const userComponent = ref({
     userName: "",
     profileType: 1,
     aboutMe: "",
+    profileImg: "",
   },
+  profileLoaded : false,
   checkUserExists(userID) {
     ws.request("checkUserExist", userID);
   },
@@ -63,3 +66,15 @@ export const userComponent = ref({
   },
   
 });
+
+watch(
+  () => userComponent.value.userInfo.id,
+  (userID) => {
+    if (userID != "") {
+      userComponent.value.profileLoaded = true;
+      userComponent.value.userInfo.dateOfBirth = convertDateToDateString(
+        userComponent.value.userInfo.dateOfBirth
+      );
+    }
+  }
+);

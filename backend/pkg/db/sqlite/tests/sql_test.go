@@ -60,7 +60,7 @@ func TestCreateDB(t *testing.T) {
 	pass, _ := bcrypt.GenerateFromPassword([]byte("pass"), bcrypt.DefaultCost) // hash the password
 	user.Password = string(pass)
 
-	err = db.AddUser(&user)
+	_, err = db.AddUser(&user)
 	if err != nil {
 		t.Fatal(err)
 	}

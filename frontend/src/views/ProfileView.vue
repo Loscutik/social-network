@@ -13,6 +13,9 @@
   import BlockedPostList from "../components/posts/BlockedPostList.vue";
   import { atBottom, scrollAtBottomListener } from "../js_modules/scrollListener";
   import {verifyComponent} from "../js_modules/reactive_elements/verifyPageView"
+  
+  userComponent.value.userInfo.profileImg = "" // to prevent wrong images loading
+
   const route = useRoute().params.id
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts
