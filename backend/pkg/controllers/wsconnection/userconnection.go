@@ -70,6 +70,8 @@ func (uc *UsersConnection) SendMessageToUser(app *application.Application, userI
 		return uc.WSErrCreateMessage(app, err)
 	}
 
-	app.Hub.SendMessageToUsers(wsMessage, []string{userID})
+	chanSentMarks := make(chan map[string]bool)
+	chanSentMarks <- map[string]bool{userID:false}
+	app.Hub.SendMessageToUsers(wsMessage, chanSentMarks)
 	return nil
 }

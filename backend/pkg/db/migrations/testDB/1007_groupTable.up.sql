@@ -2,12 +2,12 @@ INSERT INTO 'groups' (id, title, description, creatorID, dateCreate) VALUES ('1'
 INSERT INTO 'groups' (id, title, description, creatorID, dateCreate) VALUES ('2', 'group2', 'group2 by user 2, id 2', '2', '2023-11-24 10:55:23.656479916+00:00');
 INSERT INTO 'groups' (id, title, description, creatorID, dateCreate) VALUES ('3', 'group3', 'group3 by user 1, id 3', '1', '2023-11-25 10:55:23.656479916+00:00');
 
-INSERT INTO 'group_members' (groupID, userID) VALUES ('1', '2');
-INSERT INTO 'group_members' (groupID, userID) VALUES ('1', '3');
-INSERT INTO 'group_members' (groupID, userID) VALUES ('2', '2');
-INSERT INTO 'group_members' (groupID, userID) VALUES ('2', '1');
-INSERT INTO 'group_members' (groupID, userID) VALUES ('2', '3');
-INSERT INTO 'group_members' (groupID, userID) VALUES ('3', '1');
+INSERT INTO 'group_members' (groupID, userID, isMember) VALUES ('1', '2', true);
+INSERT INTO 'group_members' (groupID, userID, isMember) VALUES ('1', '3', true);
+INSERT INTO 'group_members' (groupID, userID, isMember) VALUES ('2', '2', true);
+INSERT INTO 'group_members' (groupID, userID, isMember) VALUES ('2', '1', true);
+INSERT INTO 'group_members' (groupID, userID, isMember) VALUES ('2', '3', true);
+INSERT INTO 'group_members' (groupID, userID, isMember) VALUES ('3', '1', true);
 
 INSERT INTO 'group_chat' (id, content, group_membersID, dateCreate) VALUES ('1', 'hello from 2 in 1', 1, '2023-11-22 10:05:23.656479916+00:00');
 INSERT INTO 'group_chat' (id, content, group_membersID, dateCreate) VALUES ('2', 'hello from 3 in 1', 2, '2023-11-22 10:15:23.656479916+00:00');

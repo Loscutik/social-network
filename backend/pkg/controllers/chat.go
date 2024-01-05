@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
@@ -11,23 +12,22 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
+
 /*
-sends list of the current user's followers and followings 
+sends list of the current user's followers and followings
 */
 func ReplyGetChatList(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-
 	results, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
 	if err != nil {
 		return nil, currConnection.WSError(app, "ReplySearchUsersNotInGroup: Failed to get search data from database", err)
 	}
-	
+
 	return results, nil
 }
 
 /*
 opens a new chat between user and recepient.
 used in OpenChat handler (to request /openChat/private?id=<recepientID>, userID will be the current user's ID)
-
 */
 func OpenPrivateChat(app *application.Application, userID, recepientID string) (models.Chat, error) {
 	chat, err := app.DBModel.GetPrivateChat(userID, recepientID)
@@ -46,9 +46,11 @@ func OpenPrivateChat(app *application.Application, userID, recepientID string) (
 	return chat, nil
 }
 
+/*
+	gets group chat from DB along with its CHAT_MESSAGES_PORTION(10) last messages.
 
-/* gets group chat from DB along with its CHAT_MESSAGES_PORTION(10) last messages. 
-If there is no group for the given groupID, it returns not nil error  */
+If there is no group for the given groupID, it returns not nil error
+*/
 func OpenGroupChat(app *application.Application, groupID string) (models.Chat, error) {
 	groupChat := models.Chat{ID: groupID, Type: models.GROUP_CHAT}
 	var err error
@@ -66,11 +68,12 @@ func OpenGroupChat(app *application.Application, groupID string) (models.Chat, e
 	}
 	return groupChat, nil
 }
+
 /*
 broadcasts messages to clients connected to the chat
 TODO add notification to the clients who don't join the chat at the moment
 */
-func ReplySendMessageToChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+func ReplySendMessageToPrivateChat(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	chatMessage, err := parse.PayloadToChatMessage(message.Payload)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a chat message: '%s'", message.Payload), err)
@@ -81,18 +84,48 @@ func ReplySendMessageToChat(app *application.Application, currConnection *wsconn
 		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
+	chatMembers, err := app.DBModel.GetPrivateChatMembers(currConnection.Client.Room.ID)
+	if err != nil {
+		return nil, currConnection.WSError(app, "get chat members from DB failed", err)
+	}
+
+	sentMarks := make(map[string]bool)
+	for _, member := range chatMembers {
+		if member != currConnection.Session.User.ID {
+			sentMarks[member] = false
+		}
+	}
+
 	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.Room.ID, currConnection.Session.User.ID, chatMessage.Content, nil, chatMessage.DateCreate)
 	if err != nil {
 		return nil, handleErrAddToDB(app, currConnection, message,
 			fmt.Sprintf("chat message ('%s') from userID '%s'", chatMessage.Content, currConnection.Session.User.ID), err)
 	}
 
-	wsMessage, err := createWsMessage(app, currConnection, chatMessage, id)
+	wsMessage, err := createWsMessage(app, currConnection, chatMessage, id) // create a new ws message with type webmodel.InputChatMessage
 	if err != nil {
 		return nil, currConnection.WSErrCreateMessage(app, err)
 	}
 
-	app.Hub.BroadcastMessageInRoom(wsMessage, currConnection.Client.Room)
+	chanSentMarks := make(chan map[string]bool)
+	chanSentMarks <- sentMarks
+	app.Hub.BroadcastMessageInRoom(wsMessage, currConnection.Client.Room, chanSentMarks)
+
+	sentMarks = <-chanSentMarks
+	if len(sentMarks) > 0 {
+		// the same message is sent to the "universal" WS connection for users	who don't open chat,
+		// so type webmodel.InputChatMessage must be handled in both type of wsconnection (chat and "universal")
+		app.Hub.BroadcastMessageInRoom(wsMessage, app.Hub.UniRoom, chanSentMarks) //TODO does it need to create a notification?
+	}
+
+	sentMarks = <-chanSentMarks
+	for userID := range sentMarks {
+		_, err := createNotificationFromUser(app, userID, currConnection.Session.User.ID,
+			webmodel.NOTE_NEW_PRIVATE_MESSAGE, fmt.Sprintf("you have a new message in the chat with %s", currConnection.Session.User.UserName))
+		if err != nil {
+			return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", userID), err)
+		}
+	}
 
 	return "sent", nil // reply to current user
 }
@@ -134,12 +167,13 @@ func createChat(app *application.Application, userID, recepientID string) (model
 }
 
 /*
-sends a chat message to the user stored in OpenedChatWith
+sends a chat message to the users in chat
 used in ReplySendMessageToChat
 */
 func createWsMessage(app *application.Application, currConnection *wsconnection.UsersConnection, chatMessage webmodel.ChatMessage, messageID string) (json.RawMessage, error) {
-	chatMessage.ID = messageID
+	chatMessage.MessageID = messageID
 	chatMessage.UserID = currConnection.Session.User.ID
 	chatMessage.UserName = currConnection.Client.UserName
+	chatMessage.DateCreate = time.Now()
 	return webmodel.CreateJSONMessage(webmodel.InputChatMessage, "success", chatMessage)
 }

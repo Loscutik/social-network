@@ -18,17 +18,19 @@ and the current user's online status to the other users
 func SendOnlineUsers(app *application.Application, currConnection *wsconnection.UsersConnection) error {
 	onlineUsers := app.Hub.GetOnlineUsers()
 
+	fmt.Println("starting online")
 	err := sendOnlineUsersToCurrentUser(app, currConnection, onlineUsers)
 	if err != nil && !errors.Is(err, webmodel.ErrWarning) {
 		return currConnection.WSError(app, fmt.Sprintf("send list of online users to the user %s faild", currConnection.Session.User), err)
 	}
-
+	
 	// send the new online user to the them followers/ings
 
 	err = sendNewOnlineUserToClients(app, currConnection)
 	if err != nil {
 		return errors.Join(webmodel.ErrWarning, err)
 	}
+	fmt.Println("stop online")
 
 	return nil
 }
@@ -61,12 +63,22 @@ func sendNewOnlineUserToClients(app *application.Application, currConnection *ws
 	if err != nil {
 		return currConnection.WSError(app, "getFollows from DB failed", err)
 	}
-	usersID := make([]string, len(users))
-	for i, u := range users {
-		usersID[i] = u.ID
+
+	chanUsers := make(chan map[string]bool)
+	usersId := make(map[string]bool)
+	for _, user := range users {
+		usersId[user.ID] = false
 	}
 
-	app.Hub.SendMessageToUsers(wsMessage, usersID)
+	app.Hub.SendMessageToUsers(wsMessage, chanUsers)
+	chanUsers <- usersId
+
+	// usersID := make([]string, len(users))
+	// for i, u := range users {
+	// 	usersID[i] = u.ID
+	// }
+
+	<-chanUsers
 
 	return nil
 }
@@ -86,7 +98,6 @@ func ReplySearchUsersNotInGroup(app *application.Application, currConnection *ws
 	if err != nil {
 		return nil, currConnection.WSError(app, "ReplySearchUsersNotInGroup: Failed to get search data from database", err)
 	}
-	
+
 	return results, nil
 }
-

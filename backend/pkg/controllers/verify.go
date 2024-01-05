@@ -24,7 +24,7 @@ func ReplyVerifyGroupView(app *application.Application, currConnection *wsconnec
 	_, err = app.DBModel.GetGroupMembersID(groupID, userID)
 	if err != nil {
 		if err == models.ErrNoRecords {
-			return false, nil
+			return false, models.ErrAddConstaints
 		}
 		return false, err
 	}
