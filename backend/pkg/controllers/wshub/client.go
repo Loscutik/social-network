@@ -50,6 +50,7 @@ func NewClient(hub *Hub, userID, userName string, room *Room, conn *websocket.Co
 }
 
 func (c *Client) WriteMessage(message []byte) {
+
 	c.ReceivedMessages <- message
 }
 

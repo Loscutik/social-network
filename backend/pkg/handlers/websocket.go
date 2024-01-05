@@ -147,6 +147,9 @@ func IndexWs(app *application.Application, wsReplyersSet wsconnection.WSmux) htt
 			Repliers: wsReplyersSet,
 		}
 
+		go currentConnection.WritePump(app)
+		go currentConnection.ReadPump(app)
+
 		if currentConnection.Session.IsLoggedin() {
 			err = controllers.SendOnlineUsers(app, currentConnection)
 			if err != nil && !errors.Is(err, webmodel.ErrWarning) {
@@ -156,7 +159,6 @@ func IndexWs(app *application.Application, wsReplyersSet wsconnection.WSmux) htt
 		}
 		app.InfoLog.Printf("registered new client: %s", currentConnection.Client)
 
-		go currentConnection.WritePump(app)
 
 		err = sendSession(app, currentConnection)
 		if err != nil && !errors.Is(err, webmodel.ErrWarning) {
@@ -164,7 +166,6 @@ func IndexWs(app *application.Application, wsReplyersSet wsconnection.WSmux) htt
 			return
 		}
 
-		go currentConnection.ReadPump(app)
 	}
 }
 

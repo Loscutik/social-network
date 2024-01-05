@@ -99,6 +99,8 @@ func (h *Hub) Run() {
 
 		case message := <-h.broadcast:
 			// h.rooms.Lock()
+			fmt.Println("start to send message in a room: ", message.content)
+
 			if h.isThereRoom(message.room) {
 				users := <-message.sentMarks
 				for _, client := range message.room.Clients.items {
@@ -114,6 +116,7 @@ func (h *Hub) Run() {
 
 					delete(users, client.UserID)
 				}
+
 				message.sentMarks <- users
 
 				if message.room.Clients.Len() == 0 {
@@ -122,6 +125,8 @@ func (h *Hub) Run() {
 			}
 		case message := <-h.sendToListOfUsers:
 			// h.rooms.Lock()
+			fmt.Println("start to send message in uni room: ", message.content)
+
 			users := <-message.sentMarks
 
 			for userID := range users {
@@ -139,6 +144,7 @@ func (h *Hub) Run() {
 					delete(users, userID)
 				}
 			}
+			fmt.Println("sent message in uni room: ", message.content)
 			message.sentMarks <- users
 
 			// h.rooms.Unlock()
@@ -187,6 +193,19 @@ func (h *Hub) UnRegisterClientFromHub(c *Client) {
 }
 
 func (h *Hub) GetOnlineUsers() MapID {
+	usersID := make(MapID, h.UniRoom.Clients.Len())
+	h.UniRoom.Clients.RLock()
+	defer h.UniRoom.Clients.RUnlock()
+	for userID, client := range h.UniRoom.Clients.items {
+		if userID != "" {
+			usersID[userID] = client
+		}
+	}
+
+	return usersID
+}
+
+func (h *Hub) GetOnlineStatusForUsers() MapID {
 	usersID := make(MapID, h.UniRoom.Clients.Len())
 	h.UniRoom.Clients.RLock()
 	defer h.UniRoom.Clients.RUnlock()

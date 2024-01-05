@@ -100,6 +100,7 @@ func (uc *UsersConnection) WritePump(app *application.Application) {
 		chann := uc.Client.ReceivedMessages
 		select {
 		case message, ok := <-chann:
+			fmt.Printf("write message %s\n", message)
 			if !ok {
 				// The hub closed the channel.
 				uc.Client.Conn.WriteMessage(websocket.CloseMessage, []byte{})
