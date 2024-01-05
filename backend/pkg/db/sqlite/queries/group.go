@@ -251,10 +251,26 @@ func (dbm *DBModel) GetGroupMembersID(groupID string, authorID string) (int, err
 	err := row.Scan(&id)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return 0, models.ErrAddConstaints
+			return 0, err // models.ErrAddConstaints ?
 		}
 		return 0, err
 	}
 
 	return id, nil
+}
+
+func (dbm *DBModel) CheckGroupMemberStatus(groupID string, authorID string) (int, error) {
+	var memberStatus int
+	q := `SELECT isMember FROM group_members WHERE groupID=? AND userID=?`
+	row := dbm.DB.QueryRow(q, groupID, authorID)
+
+	err := row.Scan(&memberStatus)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return -1, nil // models.ErrAddConstaints ?
+		}
+		return -1, err
+	}
+
+	return memberStatus, nil
 }

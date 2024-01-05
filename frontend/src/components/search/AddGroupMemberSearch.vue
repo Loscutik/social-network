@@ -3,13 +3,18 @@ import { ref, watch } from 'vue';
 import { searchComponent } from '../../js_modules/reactive_elements/searchComponent';
 import InviteToGroupButton from '../buttons/InviteToGroupButton.vue';
 import { currentUser } from '../../js_modules/reactive_elements/userComponent';
+    const props = defineProps({
+        groupID: String
+    })
+
+
     searchComponent.value.searchResults=[]
     const searchQuery = ref("")
     watch(() => searchQuery.value, query => { // make ws request to fetch users on every letter
         if (query == "") {
             searchComponent.value.searchResults=[]
         } else {
-            searchComponent.value.getUserSearchResults(query)
+            searchComponent.value.getUserSearchResultsForGroup(query, props.groupID)
         }
     })
 </script>
@@ -20,8 +25,8 @@ import { currentUser } from '../../js_modules/reactive_elements/userComponent';
         <input type="text" v-model="searchQuery" class="border">
         <ul>
             <li v-for="user in searchComponent.searchResults">
-                <div v-if="user.entityType=='profile' && user.id != currentUser.userInfo.id">
-                    {{ user.name }} <InviteToGroupButton :user-i-d="user.id" :user-name="user.name"></InviteToGroupButton>
+                <div v-if="user.id != currentUser.userInfo.id">
+                    {{ user.userName }} <InviteToGroupButton :user-i-d="user.id" :user-name="user.userName"></InviteToGroupButton>
                 </div>
                 
             </li>

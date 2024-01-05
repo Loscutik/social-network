@@ -15,6 +15,7 @@ type Post struct {
 	CommentsQuantity int        `json:"commentsQuantity,omitempty"`
 	GroupID          string     `json:"groupID,omitempty"`
 	Image            string     `json:"image,omitempty"`
+	Privacy          int        `json:"privacy,omitempty"` // 0 is public, 1 is private, 2 is friends
 }
 
 func (p *Post) String() string {

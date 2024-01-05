@@ -16,6 +16,7 @@ import JoinGroupButton from '../components/buttons/JoinGroupButton.vue';
 import LeaveGroupButton from '../components/buttons/LeaveGroupButton.vue';
 import { atBottom, scrollAtBottomListener } from '../js_modules/scrollListener';
 import AddGroupMemberSearch from '../components/search/AddGroupMemberSearch.vue';
+import RequestedButton from '../components/buttons/RequestedButton.vue';
 const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
 const groupID = useRoute().params.id // the current group id of the route
   const newPostText="Add post to group"
@@ -62,9 +63,9 @@ const groupID = useRoute().params.id // the current group id of the route
       <LeftGroupPageInfoBar></LeftGroupPageInfoBar>
       <div id="allPostData" class="content-center flex flex-col">
         <span class="ml-60 h-12 pl-12 pr-12">{{ groupInfoComponent.groupInfo.description }}</span>
-        <div v-if="verifyComponent.verified">
+        <div v-if="groupMembersComponent.currentMemberStatus==1 && verifyComponent.verified">
 
-          <AddGroupMemberSearch></AddGroupMemberSearch>
+          <AddGroupMemberSearch :group-i-d="groupID"></AddGroupMemberSearch>
           <LeaveGroupButton :group-i-d="groupID"></LeaveGroupButton>
           <NewPostBox :new-post-text="newPostText"/>
           <PostList></PostList>
@@ -72,7 +73,9 @@ const groupID = useRoute().params.id // the current group id of the route
         </div>
         <div v-else>
           <BlockedPostList></BlockedPostList>
-          <JoinGroupButton :group-i-d="groupID"></JoinGroupButton>
+          
+          <RequestedButton v-if="groupMembersComponent.currentMemberStatus==0"></RequestedButton>
+          <JoinGroupButton v-else :group-i-d="groupID" ></JoinGroupButton>
         </div>
       </div>
       

@@ -25,7 +25,7 @@ import { encodeImageFileAsURL, formToObj } from '../js_modules/helpers';
                 <input type="password" name="password" placeholder="Password*" class="w-full p-3 mb-4 border border-gray-400 rounded">
                 <p>Select a profile image:</p>
                 <input type="file" name="image" placeholder="Select an Image" 
-                class="w-full p-3 mb-4 border border-gray-400 rounded" accept="image/png, image/jpeg, image/jpg, image/gif">
+                class="w-full p-3 mb-4 border border-gray-400 rounded" accept="image/*">
                 
                 <input type="submit" value="Register" class="w-full p-3 text-white text-lg cursor-pointer gradient-animation rounded mb-10">
                 <router-link to="/login" class="login-link text-center text-white p-3 text-lg shadow-xl cursor-pointer gradient-animation rounded">Login instead</router-link>

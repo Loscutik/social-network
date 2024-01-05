@@ -13,8 +13,9 @@ export const groupListComponent = ref({
   renderGroups(payload) {
     this.groups = payload.data; // displays the groups
   },
-  createGroup(formEvent) {
-    ws.request("createGroup", formToObj(formEvent));
+  async createGroup(formEvent) {
+    const formObj = await formToObj(formEvent);
+    ws.request("createGroup", formObj);
   },
   renderNewGroup(payload) {
     this.groups.push(payload.data)
@@ -23,6 +24,7 @@ export const groupListComponent = ref({
 
 export const groupMembersComponent = ref({
   members: [],
+  currentMemberStatus: -1,
   getMembers(groupID) {
     ws.request("groupMembers", groupID);
   },

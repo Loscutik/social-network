@@ -23,7 +23,7 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 	if err != nil && !errors.Is(err, webmodel.ErrWarning) {
 		return currConnection.WSError(app, fmt.Sprintf("send list of online users to the user %s faild", currConnection.Session.User), err)
 	}
-	
+
 	// send the new online user to the them followers/ings
 
 	err = sendNewOnlineUserToClients(app, currConnection)

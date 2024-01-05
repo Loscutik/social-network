@@ -15,6 +15,9 @@ export const wsResponseRouter = {
   searchGroupsUsers(payload) {
     searchComponent.value.renderSearchResults(payload);
   },
+  searchUsersNotInGroup(payload) {
+    searchComponent.value.renderSearchResults(payload);
+  },
   getUserProfile(payload) {
     userComponent.value.renderUserInfo(payload);
   },
@@ -96,7 +99,7 @@ export const wsResponseRouter = {
     userComponent.value.renderProfileType(payload);
   },
   verifyGroupView(payload) {
-    verifyComponent.value.handleVerification(payload);
+    verifyComponent.value.handleGroupVerification(payload);
   },
 
   // notifications
@@ -104,7 +107,7 @@ export const wsResponseRouter = {
     notificationsComponent.value.renderNotifications(payload);
   },
   newNotification(payload) {
-    notificationsComponent.value.newNotification(payload)
+    notificationsComponent.value.newNotification(payload);
   },
   // WIP
   acceptInvitationToGroup(payload) {
@@ -114,8 +117,9 @@ export const wsResponseRouter = {
     );
   },
   declineInvitationToGroup(payload) {
-    console.log("p");
-    notificationsComponent.value.getNotifications(currentUser.value.userInfo.id)
+    notificationsComponent.value.getNotifications(
+      currentUser.value.userInfo.id
+    );
   },
   acceptRequestToJoinGroup(payload) {
     console.log("p");
@@ -125,9 +129,7 @@ export const wsResponseRouter = {
   },
   declineRequestToJoinGroup(payload) {
     console.log("p");
-    notificationsComponent.value.getNotifications(
-      currentUser.value.userInfo.id
-    );
+    notificationsComponent.value.getNotifications(currentUser.value.userInfo.id);
   },
   createGroup(payload) {
     groupListComponent.value.renderNewGroup(payload);
@@ -147,10 +149,21 @@ export const wsResponseRouter = {
     "sends a message from another user to current client";
   },
 
-
   createEvent(payload) {},
   goingToEvent(payload) {},
   notGoingToEvent(payload) {},
   getEventInfo(payload) {},
   getChatList(payload) {},
+
+  inviteToGroup(payload) {
+    console.log(payload);
+    const index = searchComponent.value.searchResults.findIndex((i) => {
+      return i.id === payload.data;
+    });
+    searchComponent.value.searchResults.splice(index, 1);
+  },
+  requestToJoinToGroup(payload) {
+    console.log("yeeee")
+    verifyComponent.value.verifyGroupView(useRoute().params.id)
+  }
 };

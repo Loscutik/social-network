@@ -3,6 +3,7 @@ import ws from "../ws";
 import { useRoute } from "vue-router";
 import { followersComponent } from "./followerComponent";
 import { currentUser, userComponent } from "./userComponent";
+import { groupMembersComponent } from "./groupsComponent";
 
 export const verifyComponent = ref({
   verified: false,
@@ -15,9 +16,10 @@ export const verifyComponent = ref({
     this.finishedVerification = true;
     this.verified = true;
   },
-  handleVerification(payload) {
-    if (payload.data) {
+  handleGroupVerification(payload) {
+    if (payload.data>=0) {
       this.verifyUser();
+      groupMembersComponent.value.currentMemberStatus = payload.data
     } else {
       this.rejectUser();
     }

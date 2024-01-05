@@ -9,8 +9,12 @@ export const searchComponent = ref({
     renderSearchResults(payload) {
         this.searchResults = payload.data
     },
-    getUserSearchResults(query) {
-        ws.request("searchGroupsUsers", query);
+    getUserSearchResultsForGroup(query, groupID) {
+        const payload = {
+            user: query,
+            groupID: groupID
+        }
+        ws.request("searchUsersNotInGroup", payload);
     },
     renderUserSearchResults(payload) {
         this.searchResults = payload.data;

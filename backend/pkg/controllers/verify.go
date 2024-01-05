@@ -5,7 +5,6 @@ import (
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
-	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
@@ -21,12 +20,11 @@ func ReplyVerifyGroupView(app *application.Application, currConnection *wsconnec
 	}
 	userID := currConnection.Session.User.ID
 
-	_, err = app.DBModel.GetGroupMembersID(groupID, userID)
+	memberStatus, err := app.DBModel.CheckGroupMemberStatus(groupID, userID)
 	if err != nil {
-		if err == models.ErrNoRecords {
-			return false, models.ErrAddConstaints
-		}
+		fmt.Println("db err: ", err)
 		return false, err
 	}
-	return true, nil
+	// check if status is requested or joined
+	return memberStatus, nil
 }

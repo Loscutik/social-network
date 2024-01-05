@@ -66,13 +66,13 @@ func ReplyFollowUser(app *application.Application, currConnection *wsconnection.
 		followStatus = models.FOLLOW_STATUS_REQUESTED
 		err = app.DBModel.AddFollowing(currConnection.Session.User.ID, userID, followStatus)
 		if err != nil {
-		return nil, handleErrAddToDB(app,currConnection,message, "following", err)
+			return nil, handleErrAddToDB(app, currConnection, message, "following", err)
 		}
 
 		note, err := createNotificationFromUser(app, userID, currConnection.Session.User.ID,
 			webmodel.NOTE_FOLLOW_REQUEST, fmt.Sprintf("%s wants to follow you", currConnection.Session.User.UserName))
 		if err != nil {
-		return nil, handleErrAddToDB(app,currConnection,message, fmt.Sprintf("notification for user (id'%s')", userID), err)
+			return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", userID), err)
 		}
 
 		err = currConnection.SendMessageToUser(app, userID, webmodel.NewNotification, note)
@@ -134,7 +134,7 @@ func ReplyAcceptFollowRequest(app *application.Application, currConnection *wsco
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("mark notification (id '%s') as read failed", followResponse.Id), err)
 	}
-	
+
 	return followResponse, nil
 }
 

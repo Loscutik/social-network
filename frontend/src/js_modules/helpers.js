@@ -4,27 +4,38 @@ export async function formToObj(ev) {
     const formObj = {}
     const formData = new FormData(ev.target)
 
-    for (const [key, formEntry] of formData) { // using for loop instead of foreach for await functionality
-      if (key == "password") {
-        var hashedPassword = md5(formEntry);
-        formObj[key] = hashedPassword; // byte array of hashed password
-      } else if (key == "image") {
-        if (!formEntry.name == "") {
-          formObj["imageType"] = formEntry.type.split('/')[1] // for displaying img right after posting it
-          const encodedImg = await encodeImageFileAsURL(formEntry); 
-          formObj[key] = encodedImg;
+    try {
+      for (const [key, formEntry] of formData) {
+        // using for loop instead of foreach for await functionality
+        if (key == "password") {
+          var hashedPassword = md5(formEntry);
+          formObj[key] = hashedPassword; // byte array of hashed password
+        } else if (key == "image") {
+          if (!formEntry.name == "") {
+            const imgData = formEntry.type.split("/");
+            if (imgData.includes("image")) {
+              formObj["imageType"] = imgData[1]; // for displaying img right after posting it
+              const encodedImg = await encodeImageFileAsURL(formEntry);
+              formObj[key] = encodedImg;
+            } else {
+              throw new Error("invalid file type")
+            }
+          }
+        } else {
+          formObj[key] = formEntry;
         }
-      } else {
-        formObj[key] = formEntry;
       }
+      return formObj;
+    } catch (err) {
+      return err
     }
-    console.log("done converting")
-    return formObj
 }
 
 export function convertDateToLocale(date) {
     const convertedDate = new Date(date)
-    return convertedDate.toLocaleString("en-GB", { timeZone: "UTC" });
+    return convertedDate.toLocaleString("en-GB", {
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, // gets the user's timezone
+    });
 }
 
 export function convertDateToDateString(date) {

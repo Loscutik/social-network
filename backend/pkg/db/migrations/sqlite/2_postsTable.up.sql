@@ -4,6 +4,7 @@ CREATE TABLE posts (
 	content TEXT NOT NULL,
 	images TEXT, 
 	category text,
+	postType INT NOT NULL DEFAULT 0,
 	userID TEXT NOT NULL,
 	dateCreate TIMESTAMP NOT NULL,
 	commentsQuantity INT NOT NULL,

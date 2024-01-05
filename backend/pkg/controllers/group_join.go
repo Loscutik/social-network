@@ -60,14 +60,16 @@ func ReplyInviteToGroup(app *application.Application, currConnection *wsconnecti
 	if errmessage != "" {
 		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
-
+	fmt.Println("we made it here")
 	group, err := app.DBModel.GetGroupByID(userGroup.GroupID)
 	if err != nil {
+		fmt.Println("we made it here22")
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no group with id '%s'", userGroup.GroupID))
 	}
 
 	err = app.DBModel.AddUserToGroup(group.ID, userGroup.User, false)
 	if err != nil {
+		fmt.Println("we made it here33333")
 		return nil, handleErrAddToDB(app, currConnection, message,
 			fmt.Sprintf("user (id '%s') to group (id '%s')", userGroup.User, group.ID), err)
 	}
@@ -80,11 +82,13 @@ func ReplyInviteToGroup(app *application.Application, currConnection *wsconnecti
 		group.ID,
 	)
 	if err != nil {
+		fmt.Println("jeees")
 		return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", userGroup), err)
 	}
 
 	err = currConnection.SendMessageToUser(app, userGroup.User, webmodel.NewNotification, note)
 	if err != nil {
+		fmt.Println("jeees2222")
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", userGroup.User), err)
 	}
 
@@ -131,7 +135,7 @@ func ReplyDeclineRequestToJoinGroup(app *application.Application, currConnection
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("delete member user (id '%s') from group (id '%s') failed", note.FromUserID.String, note.GroupID.String), err)
 	}
-	
+
 	newNote, err := createNotificationForGroup(app,
 		note.FromUserID.String,
 		currConnection.Session.User.ID,
