@@ -20,7 +20,7 @@ type Hub struct {
 
 	sendToListOfUsers chan *messageToListOfUsers
 
-	clientRegister chan *Client
+	clientRegister   chan *Client
 	clientUnregister chan *Client
 
 	roomRegister   chan *Room
@@ -48,13 +48,15 @@ func NewHub() *Hub {
 }
 
 type message struct {
-	content json.RawMessage
-	room    *Room
+	content   json.RawMessage
+	room      *Room
+	sentMarks chan map[string]bool
 }
 
 type messageToListOfUsers struct {
 	content json.RawMessage
-	usersID []string
+	//usersID []string
+	sentMarks chan map[string]bool
 }
 
 func (h *Hub) Run() {
@@ -90,7 +92,7 @@ func (h *Hub) Run() {
 					// TODO: if client.Room.Clients.Len() != 0 send a message fmt.Sprintf("user %s left the chat", client.UserName)
 				}
 
-				if client.Room.ID!=UNIVERSAL_ROOM_ID && client.Room.Clients.Len() == 0 {
+				if client.Room.ID != UNIVERSAL_ROOM_ID && client.Room.Clients.Len() == 0 {
 					h.rooms.Delete(client.Room.ID)
 				}
 			}
@@ -98,38 +100,62 @@ func (h *Hub) Run() {
 		case message := <-h.broadcast:
 			// h.rooms.Lock()
 			if h.isThereRoom(message.room) {
+				users := <-message.sentMarks
 				for _, client := range message.room.Clients.items {
-					select {
-					case client.ReceivedMessages <- message.content:
-					default:
-						// If the client's send buffer is full, then the hub assumes that the client is dead or stuck.
-						// In this case, the hub unregisters the client.
-						close(client.ReceivedMessages)
-						message.room.DeleteClient(client)
-					}
+					// select {
+					// case client.ReceivedMessages <- message.content:
+					// default:
+					// 	// If the client's send buffer is full, then the hub assumes that the client is dead or stuck.
+					// 	// In this case, the hub unregisters the client.
+					// 	close(client.ReceivedMessages)
+					// 	message.room.DeleteClient(client)
+					// }
+					sentMessageToClient(message.content, client)
+
+					delete(users, client.UserID)
 				}
+				message.sentMarks <- users
+
 				if message.room.Clients.Len() == 0 {
 					h.rooms.Delete(message.room.ID)
 				}
 			}
 		case message := <-h.sendToListOfUsers:
 			// h.rooms.Lock()
-			for _, userID := range message.usersID {
+			users := <-message.sentMarks
+
+			for userID := range users {
 				if client, ok := h.UniRoom.Clients.Get(userID); ok {
-					select {
-					case client.ReceivedMessages <- message.content:
-					default:
-						// If the client's send buffer is full, then the hub assumes that the client is dead or stuck.
-						// In this case, the hub unregisters the client.
-						close(client.ReceivedMessages)
-						h.UniRoom.DeleteClient(client)
-					}
+					// select {
+					// case client.ReceivedMessages <- message.content:
+					// default:
+					// 	// If the client's send buffer is full, then the hub assumes that the client is dead or stuck.
+					// 	// In this case, the hub unregisters the client.
+					// 	close(client.ReceivedMessages)
+					// 	h.UniRoom.DeleteClient(client)
+					// }
+					sentMessageToClient(message.content, client)
+
+					delete(users, userID)
 				}
 			}
+			message.sentMarks <- users
+
 			// h.rooms.Unlock()
 			// case client := <-h.OnlineUsersRequest:
 
 		}
+	}
+}
+
+func sentMessageToClient(messageContent json.RawMessage, client *Client) {
+	select {
+	case client.ReceivedMessages <- messageContent:
+	default:
+		// If the client's send buffer is full, then the hub assumes that the client is dead or stuck.
+		// In this case, the hub unregisters the client.
+		close(client.ReceivedMessages)
+		client.Room.DeleteClient(client)
 	}
 }
 
@@ -205,19 +231,21 @@ func (h *Hub) GetRoom(id string) (*Room, bool) {
 	return room, ok
 }
 
-func (h *Hub) BroadcastMessageInRoom(content json.RawMessage, room *Room) {
+func (h *Hub) BroadcastMessageInRoom(content json.RawMessage, room *Room, users chan map[string]bool) {
 	message := &message{
-		content: content,
-		room:    room,
+		content:   content,
+		room:      room,
+		sentMarks: users,
 	}
 
 	h.broadcast <- message
 }
 
-func (h *Hub) SendMessageToUsers(content json.RawMessage, usersID []string) {
+func (h *Hub) SendMessageToUsers(content json.RawMessage, users chan map[string]bool) {
 	message := &messageToListOfUsers{
 		content: content,
-		usersID: usersID,
+		//usersID: usersID, // TODO change to chan as above
+		sentMarks: users,
 	}
 
 	h.sendToListOfUsers <- message

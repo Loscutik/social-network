@@ -53,7 +53,7 @@ func (dbm *DBModel) AddPrivateChatMessage(chatID string, authorID string, conten
 	q := `INSERT INTO chat_messages (id, content, images, chat_membersID, dateCreate) VALUES (?,?,?,?)`
 	_, err = dbm.DB.Exec(q, id, content, strOfImages, chatMembersID, dateCreate)
 	if err != nil {
-		return "",  fmt.Errorf("AddPrivateChatMessage exec query failed: %w", err)
+		return "", fmt.Errorf("AddPrivateChatMessage exec query failed: %w", err)
 	}
 
 	return id, nil
@@ -112,6 +112,47 @@ func (dbm *DBModel) GetPrivateChat(usrID1, usrID2 string) (models.Chat, error) {
 	}
 
 	return chat, nil
+}
+
+func (dbm *DBModel) GetPrivateChatMembers(chatID string) ([2]string, error) {
+	var members [2]string
+
+	q := `SELECT userID  
+			FROM chat_members mb
+			WHERE mb.chatID=?
+	`
+
+	rows, err := dbm.DB.Query(q, chatID)
+	if err != nil {
+		return members, err
+	}
+
+	defer rows.Close()
+
+	counter := 0
+	for rows.Next() {
+		if counter == 2 {
+			return members, models.ErrTooManyRecords
+		}
+
+		var userID string
+
+		err := rows.Scan(&userID)
+		if err != nil {
+			return members, err
+		}
+
+		members[counter] = userID
+
+		counter++
+
+	}
+
+	if counter < 2 {
+		return members, fmt.Errorf("only %d members in private chat", counter)
+	}
+
+	return members, nil
 }
 
 /*

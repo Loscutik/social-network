@@ -66,7 +66,7 @@ func ReplyInviteToGroup(app *application.Application, currConnection *wsconnecti
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no group with id '%s'", userGroup.GroupID))
 	}
 
-	err = app.DBModel.AddUserToGroup(group.ID, currConnection.Session.User.ID, false)
+	err = app.DBModel.AddUserToGroup(group.ID, userGroup.User, false)
 	if err != nil {
 		return nil, handleErrAddToDB(app, currConnection, message,
 			fmt.Sprintf("user (id '%s') to group (id '%s')", userGroup.User, group.ID), err)

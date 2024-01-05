@@ -23,13 +23,13 @@ const (
 	DeletePost          = "deletePost"
 	NewComment          = "newComment"
 
-	OpenChat               = "openChat"
-	SendMessageToOpendChat = "sendMessageToOpendChat"
-	InputChatMessage       = "inputChatMessage"
-	CloseChat              = "closeChat"
-	ChatPortion            = "chatPortion"
-	GetChatList            = "getChatList"
-	SendMessageToChat      = "sendMessageToChat"
+	OpenChat                 = "openChat"
+	SendMessageToOpendChat   = "sendMessageToOpendChat"
+	InputChatMessage         = "inputChatMessage" 
+	CloseChat                = "closeChat"
+	ChatPortion              = "chatPortion"
+	GetChatList              = "getChatList"
+	SendMessageToPrivateChat = "sendMessageToChat"
 
 	OnlineUsers   = "onlineUsers"
 	NewOnlineUser = "newOnlineUser"
@@ -101,6 +101,7 @@ const (
 	NOTE_JOIN_GROUP_REQUEST_DECLINED = "join group request declined"
 	NOTE_INVITE_TO_GROUP_ACCEPTED    = "invite to group accepted"
 	NOTE_INVITE_TO_GROUP_REJECTED    = "invite to group rejected"
+	NOTE_NEW_PRIVATE_MESSAGE         = "new chat message"
 )
 
 var ErrWarning = errors.New("Warning")

@@ -12,6 +12,26 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
+func createNotificationForUser(app *application.Application, forUserID, noteType, body string) (*models.Notification, error) {
+	note := &models.Notification{
+		UserID:     forUserID,
+		Type:       noteType,
+		Body:       body,
+		Read:       0,
+		DateCreate: time.Now(),
+	}
+
+	id, err := app.DBModel.AddNotification(note)
+	if err != nil {
+		return nil, fmt.Errorf("createNotificationFromUser: creating notification for user (id'%s') failed: %w", forUserID, err)
+	}
+
+	note.ID = id
+
+	app.InfoLog.Printf("create a notification '%s' for user (id'%s')", noteType, forUserID)
+	return note, nil
+}
+
 func createNotificationFromUser(app *application.Application, forUserID, fromUserID, noteType, body string) (*models.Notification, error) {
 	note := &models.Notification{
 		UserID:     forUserID,

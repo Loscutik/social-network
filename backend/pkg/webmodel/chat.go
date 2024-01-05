@@ -5,7 +5,7 @@ import (
 )
 
 type ChatMessage struct {
-	ID         string    `json:"id,omitempty"`
+	MessageID  string    `json:"messageID,omitempty"`
 	UserID     string    `json:"userID,omitempty"` // server uses current user to identify the message's author and chat which the user is writing to
 	UserName   string    `json:"userName,omitempty"`
 	Content    string    `json:"content"`

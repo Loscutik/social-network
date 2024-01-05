@@ -61,12 +61,22 @@ func sendNewOnlineUserToClients(app *application.Application, currConnection *ws
 	if err != nil {
 		return currConnection.WSError(app, "getFollows from DB failed", err)
 	}
-	usersID := make([]string, len(users))
-	for i, u := range users {
-		usersID[i] = u.ID
+
+	usersId := make(map[string]bool)
+	for _, user := range users {
+			usersId[user.ID] = false
 	}
 
-	app.Hub.SendMessageToUsers(wsMessage, usersID)
+	chanUsers := make(chan map[string]bool)
+	chanUsers <- usersId
+	// usersID := make([]string, len(users))
+	// for i, u := range users {
+	// 	usersID[i] = u.ID
+	// }
+
+	app.Hub.SendMessageToUsers(wsMessage, chanUsers)
+
+	<-chanUsers
 
 	return nil
 }
