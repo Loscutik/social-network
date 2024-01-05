@@ -263,7 +263,6 @@ func (h *Hub) BroadcastMessageInRoom(content json.RawMessage, room *Room, users 
 func (h *Hub) SendMessageToUsers(content json.RawMessage, users chan map[string]bool) {
 	message := &messageToListOfUsers{
 		content: content,
-		//usersID: usersID, // TODO change to chan as above
 		sentMarks: users,
 	}
 

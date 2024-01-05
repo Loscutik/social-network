@@ -65,13 +65,22 @@ func (uc *UsersConnection) SendMessageToOtherClient(app *application.Application
 }
 
 func (uc *UsersConnection) SendMessageToUser(app *application.Application, userID string, messageType string, data any) error {
-	wsMessage, err := webmodel.CreateJSONMessage(messageType, "success", data)
-	if err != nil {
-		return uc.WSErrCreateMessage(app, err)
-	}
+    wsMessage, err := webmodel.CreateJSONMessage(messageType, "success", data)
+    if err != nil {
+        return uc.WSErrCreateMessage(app, err)
+    }
 
-	chanSentMarks := make(chan map[string]bool)
-	chanSentMarks <- map[string]bool{userID:false}
-	app.Hub.SendMessageToUsers(wsMessage, chanSentMarks)
-	return nil
+    // Create a channel
+    chanSentMarks := make(chan map[string]bool)
+
+    // Start a goroutine so that SendMessageToUser is not blocked and it can run
+    go func() {
+        // Send the user ID to the channel and close it
+        chanSentMarks <- map[string]bool{userID: false}
+        close(chanSentMarks)
+    }()
+
+    app.Hub.SendMessageToUsers(wsMessage, chanSentMarks)
+
+    return nil
 }
