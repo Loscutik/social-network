@@ -202,6 +202,7 @@ func (dbm *DBModel) GetPostsByCondition(condition string, argumentsForCondition 
 	// add the first post without condition
 	for rows.Next() {
 		post, err := scanRowToPost(rows)
+		post.Image = helpers.GetPostImgUrl(post.ID)
 		if err != nil {
 			return nil, err
 		}

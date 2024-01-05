@@ -2,9 +2,12 @@ import { ref } from "vue";
 import ws from "../ws";
 import { formToObj } from "../helpers";
 import { reactionModel } from "../models/reactionModel";
+import { submitPostImg } from "../requests";
 
 export const postsComponent = ref({
   posts: [],
+  temporaryPostImg: "",
+  temporaryPostImgType: "",
   //awaitPayload: any, // perhaps have it update this in the request and if the req is sucessful, then use it in response/rendering
   renderPostsPortion(payload) {
     if (payload.data != null) {
@@ -14,10 +17,26 @@ export const postsComponent = ref({
     }
   },
   // new post
-  submitNewPost(event) {
-    ws.request("newPost", formToObj(event));
+  async submitNewPost(event) {
+    const form = await formToObj(event); // TODO: image submit doesn't work with ws? change to ajax
+    
+    const image = form["image"]
+    if (image!== undefined) {
+      this.temporaryPostImg = image
+      this.temporaryPostImgType = form["imageType"]
+      console.log(this.temporaryPostImgType);
+      delete form["image"];
+      delete form["imageType"];
+      // handle image submission with ajax
+    }
+    ws.request("newPost", form);
   },
   renderNewPost(payload) {
+    if (this.temporaryPostImg != "") {
+      submitPostImg(this.temporaryPostImg, payload.data.id, this.temporaryPostImgType); // submit the post image with the post ID
+    }
+    this.temporaryPostImg=""
+    this.temporaryPostImgType=""
     if (!this.posts.length) {
       // to prevent errors
       this.posts.push(payload.data);

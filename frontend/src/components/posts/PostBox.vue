@@ -5,6 +5,7 @@ import { postsComponent } from '../../js_modules/reactive_elements/postComponent
 import PostComments from '../comments/PostComments.vue';
 import PostLikes from '../reactions/PostLikes.vue';
     const props = defineProps({
+        post: Object,
         title: String,
         body: String,
         userName: String,
@@ -33,6 +34,7 @@ import PostLikes from '../reactions/PostLikes.vue';
                 <p class="">{{ body }}</p>
             </div>
             </div>
+            <img v-if="post.image" :src="'http://localhost:8000/'+post.image">
             <PostLikes :likes="likes" :post-i-d="postID"></PostLikes>
             <PostComments :post-i-d="postID"></PostComments>
         </div>

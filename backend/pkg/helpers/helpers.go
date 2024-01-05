@@ -1,11 +1,8 @@
 package helpers
 
 import (
-	"encoding/base64"
-	"errors"
-	"net/http"
-	"os"
-	"strings"
+	"fmt"
+	"path/filepath"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -32,32 +29,14 @@ func ShortMessage(message []byte) []byte {
 	return message
 }
 
-func ConvertBase64ToImg(encodedImg string) ([]byte, error) {
-	dec, err := base64.StdEncoding.DecodeString(encodedImg)
+func FindFile(targetDir string, pattern string) string {
+
+	matches, err := filepath.Glob(targetDir + pattern)
 	if err != nil {
-		return nil, err
+		fmt.Println(err)
 	}
-	return dec, nil
-}
-
-func CreateUserImgFromBytes(bytes []byte, userID, imgType string) error {
-
-	mimeType := http.DetectContentType(bytes)
-	fileExtension := strings.Split(mimeType, "/")
-	if fileExtension[0] != "image" {
-		return errors.New("invalid file type as profile img")
+	if len(matches) != 0 {
+		return matches[0]
 	}
-	f, err := os.Create("data/img/profile/" + userID + "." + fileExtension[1])
-	if err != nil {
-		return err
-	}
-	defer f.Close()
-
-	if _, err := f.Write(bytes); err != nil {
-		return err
-	}
-	if err := f.Sync(); err != nil {
-		return err
-	}
-	return nil
+	return ""
 }

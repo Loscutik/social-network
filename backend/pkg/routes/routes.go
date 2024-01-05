@@ -53,7 +53,7 @@ func CreateAPIroutes(mux *http.ServeMux, app *application.Application, wsHandler
 	mux.Handle("/logout", handlers.LogoutUser(app))
 	mux.Handle("/loginUser", handlers.LoginUser(app))
 	mux.Handle("/registerUser", handlers.RegisterUser(app))
-
+	mux.Handle("/submitPostImg", handlers.SubmitPostImg(app))
 	mux.Handle("/img/", http.StripPrefix("/img/", http.FileServer(http.Dir("data/img"))))
 	// auth stuff
 	mux.Handle("/getUserPosts", routerMiddleware(app, handlers.GetUserPosts(app))) // for when user profile is clicked

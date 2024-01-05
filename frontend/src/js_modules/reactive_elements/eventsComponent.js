@@ -5,7 +5,7 @@ import ws from "../ws";
 const eventsComponent = ref({
   eventsList: [],
   getGroupEvents(groupID) {
-    ws.request("getGroupEvents", groupID);
+    ws.request("getGroupEventsList", groupID);
   },
   renderGroupEvents(payload) {
     this.eventsList = payload.data;
@@ -28,6 +28,7 @@ const eventsComponent = ref({
 });
 
 const eventMembers = ref({
+  creator: "",
     going: [],
     notGoing: []
 })

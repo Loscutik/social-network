@@ -21,7 +21,6 @@ func RegisterUser(app *application.Application) http.Handler {
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
-		fmt.Println("registering user")
 		body := webmodel.UserCredentials{}
 		err := json.NewDecoder(r.Body).Decode(&body)
 		if err != nil {
@@ -64,8 +63,8 @@ func RegisterUser(app *application.Application) http.Handler {
 			errorhandle.ServerError(app, w, r, "RegisterUser: adding user to DB failed", err)
 			return
 		}
-		if body.ProfileImage != "" {
-			img := strings.Split(body.ProfileImage, ",")
+		if body.Image != "" {
+			img := strings.Split(body.Image, ",")
 			bytes, _ := helpers.ConvertBase64ToImg(img[1])
 			_ = helpers.CreateUserImgFromBytes(bytes, userID, img[0])
 		}
@@ -75,6 +74,7 @@ func RegisterUser(app *application.Application) http.Handler {
 
 func LoginUser(app *application.Application) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Println("logging in user")
 		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
 		w.Header().Add("Access-Control-Allow-Credentials", "true")
 		w.Header().Add("Access-Control-Allow-Headers", "*")
@@ -149,7 +149,4 @@ func LogoutUser(app *application.Application) http.Handler {
 		w.WriteHeader(http.StatusOK)
 		w.Write([]byte(""))
 	})
-}
-
-func GetUserFollowers() {
 }

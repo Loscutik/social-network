@@ -4,11 +4,8 @@ import { sendRegister } from '../js_modules/requests.js';
 import { encodeImageFileAsURL, formToObj } from '../js_modules/helpers';
     let error = ref()
     async function handleRegister(e) {
-        const form = formToObj(e)
         
-        const fileData = await encodeImageFileAsURL(form.profileImage)
-        form.profileImage = fileData
-        error.value = await sendRegister(form, e)
+        error.value = await sendRegister(e)
     }
 </script>
 
@@ -27,7 +24,8 @@ import { encodeImageFileAsURL, formToObj } from '../js_modules/helpers';
                 <input type="text" name="userName" placeholder="Username" class="w-full p-3 mb-4 border border-gray-400 rounded">
                 <input type="password" name="password" placeholder="Password*" class="w-full p-3 mb-4 border border-gray-400 rounded">
                 <p>Select a profile image:</p>
-                <input type="file" name="profileImage" placeholder="Select an Image" class="w-full p-3 mb-4 border border-gray-400 rounded">
+                <input type="file" name="image" placeholder="Select an Image" 
+                class="w-full p-3 mb-4 border border-gray-400 rounded" accept="image/png, image/jpeg, image/jpg, image/gif">
                 
                 <input type="submit" value="Register" class="w-full p-3 text-white text-lg cursor-pointer gradient-animation rounded mb-10">
                 <router-link to="/login" class="login-link text-center text-white p-3 text-lg shadow-xl cursor-pointer gradient-animation rounded">Login instead</router-link>

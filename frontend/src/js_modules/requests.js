@@ -1,13 +1,13 @@
 import { formToObj } from "./helpers"
-import { currentUser } from "./reactive_elements/userComponent"
-import ws from "./ws"
+import { postsComponent } from "./reactive_elements/postComponent"
 
 export async function sendLogin(event) {
-    const loginObj = formToObj(event)
+    const loginObj = await formToObj(event)
     const init = {
         method: "POST",
         body: JSON.stringify(loginObj) 
     }
+    console.log(loginObj)
     try {
         const resp = await fetch("http://localhost:8000/loginUser", init)
         if (resp.ok) {
@@ -25,10 +25,12 @@ export async function sendLogin(event) {
     }
 }
 
-export async function sendRegister(registerObj, event) {
+export async function sendRegister(event) {
+    const form = await formToObj(event)
+
     const init = {
       method: "POST",
-      body: JSON.stringify(registerObj),
+      body: JSON.stringify(form),
       headers: {},
     };
     try {
@@ -38,7 +40,7 @@ export async function sendRegister(registerObj, event) {
         } else {
             
             const parsedResp = await resp.json()
-            throw new Error(parsedResp);
+            //throw new Error(parsedResp);
             console.log(parsedResp)
             return parsedResp.Errors
             
@@ -47,4 +49,32 @@ export async function sendRegister(registerObj, event) {
         console.log(err)
         alert(err)
     }
+}
+
+export async function submitPostImg(image, postID, imageType) {
+    const payload = {image:image,postID:postID}
+    const init = {
+        
+        method:"POST",
+        body: JSON.stringify(payload)
+    }
+    try {
+      const resp = await fetch("http://localhost:8000/submitPostImg", init);
+      if (resp.ok) {
+        // adding image to post after adding new post
+        const postImageURL = `img/post/${postID}.${imageType}`;
+        const objIndex = postsComponent.value.posts.findIndex((post) => post.id == postID);
+        postsComponent.value.posts[objIndex].image = postImageURL;
+      } else {
+        const parsedResp = await resp.json();
+        throw new Error(parsedResp);
+      }
+    } catch (err) {
+      console.log(err);
+      alert(err);
+    }
+}
+
+function hasValue(post, postID) {
+    return post.id == postID
 }

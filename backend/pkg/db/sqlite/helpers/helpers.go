@@ -2,6 +2,8 @@ package helpers
 
 import (
 	"database/sql"
+	"fmt"
+	"path/filepath"
 	"strings"
 
 	"github.com/google/uuid"
@@ -68,11 +70,29 @@ func SplitNullString(imagesStr sql.NullString) []string {
 	return nil
 }
 
-func StrToNullString(str string) sql.NullString{
+func StrToNullString(str string) sql.NullString {
 	var nullstr sql.NullString
 	if str != "" {
 		nullstr.String = str
 		nullstr.Valid = true
 	}
 	return nullstr
+}
+
+func GetPostImgUrl(postID string) string { // need to get the file with extension based on the filename
+	imgUrl := strings.Join(strings.Split(findFile("data/img/post/", postID+".*"), "/")[1:], "/")
+	return imgUrl
+}
+
+func findFile(targetDir string, pattern string) string {
+
+	matches, err := filepath.Glob(targetDir + pattern)
+	fmt.Println(matches)
+	if err != nil {
+		fmt.Println(err)
+	}
+	if len(matches) != 0 {
+		return matches[0]
+	}
+	return ""
 }

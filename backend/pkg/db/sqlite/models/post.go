@@ -14,6 +14,7 @@ type Post struct {
 	Comments         []*Comment `json:"comments,omitempty"`
 	CommentsQuantity int        `json:"commentsQuantity,omitempty"`
 	GroupID          string     `json:"groupID,omitempty"`
+	Image            string     `json:"image,omitempty"`
 }
 
 func (p *Post) String() string {
@@ -54,7 +55,6 @@ type Content struct {
 	Images       []string      `json:"-"`
 	UserReaction UserReactions `json:"userReaction,omitempty"` //-1 => no reaction
 }
-
 
 func (c *Content) String() string {
 	if c == nil {

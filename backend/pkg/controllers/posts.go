@@ -2,9 +2,11 @@ package controllers
 
 import (
 	"fmt"
+	"os"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
@@ -38,7 +40,12 @@ func ReplyDeletePost(app *application.Application, currConnection *wsconnection.
 	if err != nil {
 		return nil, currConnection.WSError(app, "delete posts from DB failed", err)
 	}
-
+	err = deletePostImg(postID)
+	if err != nil {
+		if !os.IsNotExist(err) { // if post doesn't have an image, ignore error
+			return nil, currConnection.WSError(app, "delete post image failed", err)
+		}
+	}
 	return postID, nil
 }
 
@@ -80,4 +87,13 @@ func ReplyUserPostsPortion(app *application.Application, currConnection *wsconne
 
 	createPostsPreview(posts)
 	return posts, nil
+}
+
+func deletePostImg(postID string) error {
+	imgUrl := helpers.FindFile("data/img/post/", postID+".*")
+	err := os.Remove(imgUrl)
+	if err != nil {
+		return err
+	}
+	return nil
 }

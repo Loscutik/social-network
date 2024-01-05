@@ -10,6 +10,7 @@ type Post struct {
 	Categories []string  `json:"categories,omitempty"`
 	DateCreate time.Time `json:"date,omitempty"`
 	GroupID    string    `json:"groupID,omitempty"`
+	Image      string    `json:"postImage,omitempty"`
 }
 
 func (p *Post) Validate() string {
@@ -57,4 +58,9 @@ func (p *UserPosts) Validate() string {
 	}
 
 	return ""
+}
+
+type PostImg struct {
+	Image  string
+	PostID string
 }

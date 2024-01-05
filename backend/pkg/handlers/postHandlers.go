@@ -6,10 +6,12 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/errorhandle"
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/helpers"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/session"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
@@ -73,6 +75,24 @@ func SubmitPost(app *application.Application) http.Handler {
 		}
 		// not needed w.WriteHeader(http.StatusOK)
 		w.Write(payload)
+	})
+}
+
+func SubmitPostImg(app *application.Application) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Add("Access-Control-Allow-Origin", "http://localhost:8080")
+		w.Header().Add("Access-Control-Allow-Credentials", "true")
+		w.Header().Add("Access-Control-Allow-Headers", "*")
+		imageData := &webmodel.PostImg{}
+		json.NewDecoder(r.Body).Decode(&imageData)
+
+		if imageData.Image != "" {
+			img := strings.Split(imageData.Image, ",")
+			bytes, _ := helpers.ConvertBase64ToImg(img[1])
+			_ = helpers.CreatePostImgFromBytes(bytes, imageData.PostID, img[0])
+		}
+
+		w.WriteHeader(http.StatusOK)
 	})
 }
 
