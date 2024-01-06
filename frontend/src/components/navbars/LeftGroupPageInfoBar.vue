@@ -32,6 +32,15 @@ function adminlistoc() {
     eventList.style.display = 'block';
   }
 }
+
+function openeventform() {
+  var eventList = document.getElementById("addeventform");
+  if (eventList.style.display === 'block' || eventList.style.display === '') {
+    eventList.style.display = 'none';
+  } else {
+    eventList.style.display = 'block';
+  }
+}
 </script>
 
 <template>
@@ -59,7 +68,7 @@ function adminlistoc() {
           <p class="font-medium">Events</p>
         </div>
               <ul id="eventlist" :style="{ display: 'none' }" class="p-3 block"> <!-- REPLACE WITH ACTUAL GROUP EVENT LIST-->
-                <button class="hoverButton gradient-animation mt-2 w-48 mb-4 pt-2 pb-2 text-center text-white font-bold rounded">Add an event</button>
+                <button @click="openeventform()" class="hoverButton gradient-animation mt-2 w-48 mb-4 pt-2 pb-2 text-center text-white font-bold rounded">Add an event</button>
                   <li v-for="(member,index) in groupMembersComponent.members" :key="member.id" class="flex mb-2 items-center chatlist cursor-pointer">
                   <ListLinkElement :link-location="'profile'" :link-name="member.userName" :link-param="member.id"></ListLinkElement>
                   </li>
