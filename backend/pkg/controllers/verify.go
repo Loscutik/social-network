@@ -22,7 +22,7 @@ func ReplyVerifyGroupView(app *application.Application, currConnection *wsconnec
 
 	memberStatus, err := app.DBModel.CheckGroupMemberStatus(groupID, userID)
 	if err != nil {
-		fmt.Println("db err: ", err)
+		app.ErrLog.Printf("checking group member status failed: %v", err)
 		return false, err
 	}
 	// check if status is requested or joined
