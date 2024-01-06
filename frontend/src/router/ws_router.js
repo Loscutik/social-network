@@ -18,6 +18,9 @@ export const wsResponseRouter = {
   searchUsersNotInGroup(payload) {
     searchComponent.value.renderSearchResults(payload);
   },
+  searchNotCloseFriends(payload) {
+    searchComponent.value.renderCloseFriendSearchResults(payload);
+  },
   getUserProfile(payload) {
     userComponent.value.renderUserInfo(payload);
   },
@@ -165,5 +168,6 @@ export const wsResponseRouter = {
   requestToJoinToGroup(payload) {
     console.log("yeeee")
     verifyComponent.value.verifyGroupView(useRoute().params.id)
-  }
+  },
+
 };

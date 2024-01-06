@@ -9,8 +9,8 @@ import (
 )
 
 type UsersConnection struct {
-	Session *session.Session
-	Client  *wshub.Client
+	Session  *session.Session
+	Client   *wshub.Client
 	Repliers WSmux
 }
 
@@ -69,9 +69,8 @@ func (uc *UsersConnection) SendMessageToUser(app *application.Application, userI
 	if err != nil {
 		return uc.WSErrCreateMessage(app, err)
 	}
-
 	chanSentMarks := make(chan map[string]bool)
-	chanSentMarks <- map[string]bool{userID:false}
+	chanSentMarks <- map[string]bool{userID: false} // TODO: gets stuck here
 	app.Hub.SendMessageToUsers(wsMessage, chanSentMarks)
 	return nil
 }

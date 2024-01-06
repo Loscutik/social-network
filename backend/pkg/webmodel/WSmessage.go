@@ -25,7 +25,7 @@ const (
 
 	OpenChat                 = "openChat"
 	SendMessageToOpendChat   = "sendMessageToOpendChat"
-	InputChatMessage         = "inputChatMessage" 
+	InputChatMessage         = "inputChatMessage"
 	CloseChat                = "closeChat"
 	ChatPortion              = "chatPortion"
 	GetChatList              = "getChatList"
@@ -68,6 +68,7 @@ const (
 
 	SearchGroupsUsers     = "searchGroupsUsers"
 	SearchUsersNotInGroup = "searchUsersNotInGroup"
+	SearchNotCloseFriends = "searchNotCloseFriends"
 
 	SetProfileType = "setProfileType" // PUBLIC = 0,	PRIVATE = 1
 

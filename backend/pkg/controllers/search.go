@@ -14,9 +14,24 @@ func ReplySearchGroupsUsers(app *application.Application, currConnection *wsconn
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid query '%s'", message.Payload), err)
 	}
-	results, err := app.DBModel.GetListOfSearchResults(searchQuery)
+	results, err := app.DBModel.GetListOfGroupsUsers(searchQuery)
 	if err != nil {
 		return nil, currConnection.WSError(app, "Failed to get search data from database", err)
 	}
+	return results, nil
+}
+
+func ReplySearchUsersNotFriends(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	searchQuery, err := parse.PayloadToString(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("ReplySearchUsersNotInGroup: Invalid payload for GroupUser  '%s'", message.Payload), err)
+	}
+	userID := currConnection.Session.User.ID
+
+	results, err := app.DBModel.GetListOfUsersNotFriends(searchQuery, userID)
+	if err != nil {
+		return nil, currConnection.WSError(app, "ReplySearchUsersNotInGroup: Failed to get search data from database", err)
+	}
+
 	return results, nil
 }
