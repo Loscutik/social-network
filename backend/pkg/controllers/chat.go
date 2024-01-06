@@ -1,7 +1,6 @@
 package controllers
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -89,41 +88,44 @@ func ReplySendMessageToPrivateChat(app *application.Application, currConnection 
 		return nil, currConnection.WSError(app, "get chat members from DB failed", err)
 	}
 
-	sentMarks := make(map[string]bool)
-	for _, member := range chatMembers {
-		if member != currConnection.Session.User.ID {
-			sentMarks[member] = false
-		}
-	}
-
 	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.Room.ID, currConnection.Session.User.ID, chatMessage.Content, nil, chatMessage.DateCreate)
 	if err != nil {
 		return nil, handleErrAddToDB(app, currConnection, message,
 			fmt.Sprintf("chat message ('%s') from userID '%s'", chatMessage.Content, currConnection.Session.User.ID), err)
 	}
 
-	wsMessage, err := createWsMessage(app, currConnection, chatMessage, id) // create a new ws message with type webmodel.InputChatMessage
-	if err != nil {
-		return nil, currConnection.WSErrCreateMessage(app, err)
+	chatMessage = fillInChatMessage(app, currConnection, chatMessage, id) // create a new ws message with type webmodel.InputChatMessage
+
+	jsonMessage, usersSentTo, err := currConnection.SendMessageToClientRoom(app, webmodel.InputChatMessage, chatMessage)
+
+	var memebersNotSentTo []string
+	for _, memberID := range chatMembers {
+		if memberID == currConnection.Session.User.ID {
+			continue
+		}
+		if _, ok := usersSentTo[memberID]; !ok {
+			memebersNotSentTo = append(memebersNotSentTo, memberID)
+		}
+
 	}
-
-	chanSentMarks := make(chan map[string]bool)
-	app.Hub.BroadcastMessageInRoom(wsMessage, currConnection.Client.Room, chanSentMarks)
-	chanSentMarks <- sentMarks
-
-	sentMarks = <-chanSentMarks
-	if len(sentMarks) > 0 {
+	if len(memebersNotSentTo) > 0 {
 		// the same message is sent to the "universal" WS connection for users	who don't open chat,
 		// so type webmodel.InputChatMessage must be handled in both type of wsconnection (chat and "universal")
-		app.Hub.BroadcastMessageInRoom(wsMessage, app.Hub.UniRoom, chanSentMarks) //TODO does it need to create a notification?
-	}
+		usersSentTo = currConnection.SendBytesToUsers(app, memebersNotSentTo, jsonMessage)
 
-	sentMarks = <-chanSentMarks
-	for userID := range sentMarks {
-		_, err := createNotificationFromUser(app, userID, currConnection.Session.User.ID,
-			webmodel.NOTE_NEW_PRIVATE_MESSAGE, fmt.Sprintf("you have a new message in the chat with %s", currConnection.Session.User.UserName))
-		if err != nil {
-			return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", userID), err)
+		var usersNotSentTo []string
+		for _, memberID := range memebersNotSentTo {
+			if _, ok := usersSentTo[memberID]; !ok {
+				usersNotSentTo = append(usersNotSentTo, memberID)
+			}
+		}
+
+		for _, userID := range usersNotSentTo {
+			_, err := createNotificationFromUser(app, userID, currConnection.Session.User.ID,
+				webmodel.NOTE_NEW_PRIVATE_MESSAGE, fmt.Sprintf("you have a new message in the chat with %s", currConnection.Session.User.UserName))
+			if err != nil {
+				return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", userID), err)
+			}
 		}
 	}
 
@@ -170,10 +172,10 @@ func createChat(app *application.Application, userID, recepientID string) (model
 sends a chat message to the users in chat
 used in ReplySendMessageToChat
 */
-func createWsMessage(app *application.Application, currConnection *wsconnection.UsersConnection, chatMessage webmodel.ChatMessage, messageID string) (json.RawMessage, error) {
+func fillInChatMessage(app *application.Application, currConnection *wsconnection.UsersConnection, chatMessage webmodel.ChatMessage, messageID string) webmodel.ChatMessage {
 	chatMessage.MessageID = messageID
 	chatMessage.UserID = currConnection.Session.User.ID
-	chatMessage.UserName = currConnection.Client.UserName
+	chatMessage.UserName = currConnection.Session.User.UserName
 	chatMessage.DateCreate = time.Now()
-	return webmodel.CreateJSONMessage(webmodel.InputChatMessage, "success", chatMessage)
+	return chatMessage
 }

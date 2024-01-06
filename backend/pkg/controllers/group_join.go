@@ -42,7 +42,7 @@ func ReplyRequestToJoinToGroup(app *application.Application, currConnection *wsc
 		return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", group.CreatorID), err)
 	}
 
-	err = currConnection.SendMessageToUser(app, group.CreatorID, webmodel.NewNotification, note)
+	_, _, err = currConnection.SendMessageToUser(app, group.CreatorID, webmodel.NewNotification, note)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", group.CreatorID), err)
 	}
@@ -62,12 +62,10 @@ func ReplyInviteToGroup(app *application.Application, currConnection *wsconnecti
 	}
 	group, err := app.DBModel.GetGroupByID(userGroup.GroupID)
 	if err != nil {
-
 		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no group with id '%s'", userGroup.GroupID))
 	}
 	err = app.DBModel.AddUserToGroup(group.ID, userGroup.User, false)
 	if err != nil {
-
 		return nil, handleErrAddToDB(app, currConnection, message,
 			fmt.Sprintf("user (id '%s') to group (id '%s')", userGroup.User, group.ID), err)
 	}
@@ -81,9 +79,8 @@ func ReplyInviteToGroup(app *application.Application, currConnection *wsconnecti
 	if err != nil {
 		return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", userGroup), err)
 	}
-	err = currConnection.SendMessageToUser(app, userGroup.User, webmodel.NewNotification, note)
-	if err != nil {
-
+	_, _, err = currConnection.SendMessageToUser(app, userGroup.User, webmodel.NewNotification, note)
+	if err != nil{
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", userGroup.User), err)
 	}
 	return userGroup.User, nil
@@ -111,7 +108,7 @@ func ReplyAcceptRequestToJoinGroup(app *application.Application, currConnection 
 		return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", note.FromUserID.String), err)
 	}
 
-	err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
+	_, _, err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", note.FromUserID.String), err)
 	}
@@ -141,7 +138,7 @@ func ReplyDeclineRequestToJoinGroup(app *application.Application, currConnection
 		return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", note.FromUserID.String), err)
 	}
 
-	err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
+	_, _, err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", note.FromUserID.String), err)
 	}
@@ -171,7 +168,7 @@ func ReplyAcceptInvitationToGroup(app *application.Application, currConnection *
 		return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", note.FromUserID.String), err)
 	}
 
-	err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
+	_, _, err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", note.FromUserID.String), err)
 	}
@@ -201,7 +198,7 @@ func ReplyDeclineInvitationToGroup(app *application.Application, currConnection 
 		return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", note.FromUserID.String), err)
 	}
 
-	err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
+	_, _, err = currConnection.SendMessageToUser(app, note.FromUserID.String, webmodel.NewNotification, newNote)
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", note.FromUserID.String), err)
 	}

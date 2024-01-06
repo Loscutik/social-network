@@ -75,7 +75,7 @@ func ReplyFollowUser(app *application.Application, currConnection *wsconnection.
 			return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", userID), err)
 		}
 
-		err = currConnection.SendMessageToUser(app, userID, webmodel.NewNotification, note)
+		_, _, err = currConnection.SendMessageToUser(app, userID, webmodel.NewNotification, note)
 		if err != nil {
 			return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", userID), err)
 		}

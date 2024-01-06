@@ -26,7 +26,7 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 
 	// send the new online user to the them followers/ings
 
-	err = sendNewOnlineUserToClients(app, currConnection)
+	err = currConnection.SendUserStatusToUsers(app, webmodel.UserOnline)
 	if err != nil {
 		return errors.Join(webmodel.ErrWarning, err)
 	}
@@ -39,48 +39,13 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 sends list of online users
 */
 func sendOnlineUsersToCurrentUser(app *application.Application, currConnection *wsconnection.UsersConnection, onlineUsers wshub.MapID) error {
-	users, err := app.DBModel.GetFilteredUsersOrderedByMessagesToGivenUser(onlineUsers, currConnection.Session.User.ID) // TODO: change it to followers/ingest
+	users, err := app.DBModel.GetFilteredFollowsOrderedByMessagesToGivenUser(onlineUsers, currConnection.Session.User.ID)
 	if err != nil {
 		return currConnection.WSError(app, "get the users from DB failed", err)
 	}
 
-	return currConnection.SendSuccessMessage(app, webmodel.OnlineUsers, users)
-}
-
-/*
-sends current user to the given client's user
-with the date of the last message sent from the current user to the client's user
-*/
-func sendNewOnlineUserToClients(app *application.Application, currConnection *wsconnection.UsersConnection) error {
-	user := webmodel.UserOnline{ID: currConnection.Session.User.ID, UserName: currConnection.Session.User.UserName}
-
-	wsMessage, err := webmodel.CreateJSONMessage(webmodel.NewOnlineUser, "success", user)
-	if err != nil {
-		return currConnection.WSErrCreateMessage(app, err)
-	}
-
-	users, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
-	if err != nil {
-		return currConnection.WSError(app, "getFollows from DB failed", err)
-	}
-
-	chanUsers := make(chan map[string]bool)
-	usersId := make(map[string]bool)
-	for _, user := range users {
-		usersId[user.ID] = false
-	}
-
-	app.Hub.SendMessageToUsers(wsMessage, chanUsers)
-	chanUsers <- usersId
-
-	// usersID := make([]string, len(users))
-	// for i, u := range users {
-	// 	usersID[i] = u.ID
-	// }
-
-	<-chanUsers
-
-	return nil
+	_, err = currConnection.SendSuccessMessage(app, webmodel.OnlineUsers, users)
+	return err
 }
 
 func ReplySearchUsersNotInGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {

@@ -304,24 +304,3 @@ func TestGetUsers(t *testing.T) {
 		}
 	}
 }
-
-// func TestGetFilteredUsersOrderedByMessageDate(t *testing.T) {
-// 	db, err := sqlite.OpenDatabase(DBPath)
-// 	if err != nil {
-// 		t.Fatal(err)
-// 	}
-// 	defer db.Close()
-// 	f := queries.DBModel{DB: db}
-
-// 	users := chat.MapID{1: nil, 2: nil, 3: nil, 4: nil, 5: nil, 6: nil, 7: nil, 8: nil, 9: nil, 10: nil}
-// 	// users :=  make(chat.MapID)
-
-// 	uss, err := f.GetFilteredUsersOrderedByMessagesToGivenUser(users, 4)
-// 	if err != nil {
-// 		t.Fatalf("error: %v", err)
-// 	}
-// 	fmt.Println("---------------")
-// 	for _, user := range uss {
-// 		fmt.Printf("user: = %v, last message: %s\n", user, user.LastMessageDate)
-// 	}
-// }

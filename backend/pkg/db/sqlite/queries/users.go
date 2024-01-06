@@ -52,47 +52,6 @@ func (dbm *DBModel) GetFilteredUsers(userIDs models.IdChecker) ([]*models.UserBa
 	return users, nil
 }
 
-/*
-returns list of users who filtered by userIDs.CheckID().
-The list is ordered in descending order by date of chat messages sent from the user in the list to the user 'forUserID',
-if there is no message from a user, shuch users will sort by their names.
-*/
-func (dbm *DBModel) GetFilteredUsersOrderedByMessagesToGivenUser(userIDs models.IdChecker, forUserID string) ([]*models.User, error) {
-	q := `SELECT u.id, u.userName , max(ms.dateCreate) FROM users u
-	LEFT JOIN (SELECT  mb.id as mbID,  mb.userID as UserID FROM chat_members mb
-		WHERE mb.userID!=? AND mb.chatID IN (SELECT chatID FROM chat_members WHERE userID=?)) 
-		userMb ON u.id=userMb.UserID 
-	LEFT JOIN chat_messages ms ON userMb.mbID=ms.chat_membersID
-	WHERE u.id!=?
-	GROUP BY u.id  ORDER BY ms.dateCreate desc, lower(userName)`
-
-	rows, err := dbm.DB.Query(q, forUserID, forUserID, forUserID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	var users []*models.User
-	for rows.Next() {
-		user := &models.User{}
-		var dateCreate sql.NullString
-		err := rows.Scan(&user.ID, &user.UserName, &dateCreate)
-		if err != nil {
-			return nil, err
-		}
-		if userIDs.CheckID(user.ID) {
-			user.LastMessageDate = dateCreate.String
-			users = append(users, user)
-		}
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return users, nil
-}
-
 func (dbm *DBModel) getUsersByCondition(condition string, arguments ...any) ([]*models.UserBase, error) {
 	q := `SELECT ` + UserBaseFields + ` FROM users ` + condition
 
@@ -122,7 +81,7 @@ func (dbm *DBModel) getUsersByCondition(condition string, arguments ...any) ([]*
 func (dbm *DBModel) GetUsersByPartialNameNotInGroup(searchQuery, groupID string) ([]*models.UserBase, error) {
 	searchQuery = "%" + searchQuery + "%"
 	condition := `WHERE userName LIKE ? AND 0 = (SELECT count(*) FROM group_members WHERE userID = users.id AND groupID = ?)`
-	
+
 	return dbm.getUsersByCondition(condition, searchQuery, groupID)
 }
 
@@ -326,7 +285,6 @@ func (dbm *DBModel) CheckUserByEmail(email string) error {
 inserts the new user into DB. It doesn't do any check of unique data. But if DB have some restricts, it will return an error
 */
 func (dbm *DBModel) InsertUser(user *models.User) error {
-
 	q := `INSERT INTO users  (id, userName, email, password_hash, dateCreate, dateBirth, gender, firstName, lastName, profileType) VALUES (?,?,?,?,?,?,?,?,?,?)`
 	_, err := dbm.DB.Exec(q, user.ID, user.UserName, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName, user.ProfileType)
 	if err != nil {

@@ -83,9 +83,9 @@ func (dbm *DBModel) GetFollowStatus(followerID, followingID string) (string, err
 func (dbm *DBModel) GetFollows(userID string) ([]models.UserBase, error) {
 	q := `SELECT u.id, u.userName FROM users u
 		RIGHT JOIN (SELECT followingID as fl FROM followers
-		WHERE followerID = ? UNION SELECT followerID as fl FROM followers
-		WHERE followingID = ?) on u.id=fl`
-	rows, err := dbm.DB.Query(q, userID, userID)
+		WHERE followerID = ? AND  followStatus = ? UNION SELECT followerID as fl FROM followers
+		WHERE followingID = ? AND  followStatus = ?) on u.id=fl`
+	rows, err := dbm.DB.Query(q, userID, models.FOLLOW_STATUS_FOLLOWING, userID, models.FOLLOW_STATUS_FOLLOWING)
 	if err != nil {
 		return nil, err
 	}
@@ -99,6 +99,62 @@ func (dbm *DBModel) GetFollows(userID string) ([]models.UserBase, error) {
 			return nil, err
 		}
 		users = append(users, user)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	return users, nil
+}
+
+/*
+returns list of users who filtered by userIDs.CheckID().
+The list is ordered in descending order by date of chat messages sent from the user in the list to the user 'forUserID',
+if there is no message from a user, shuch users will sort by their names.
+*/
+func (dbm *DBModel) GetFilteredFollowsOrderedByMessagesToGivenUser(userIDs models.IdChecker, forUserID string) ([]*models.User, error) {
+	// q := `SELECT u.id, u.userName , max(ms.dateCreate) FROM users u
+	// LEFT JOIN (SELECT  mb.id as mbID,  mb.userID as UserID FROM chat_members mb
+	// 	WHERE mb.userID!=? AND mb.chatID IN (SELECT chatID FROM chat_members WHERE userID=?))
+	// 	userMb ON u.id=userMb.UserID
+	// LEFT JOIN chat_messages ms ON userMb.mbID=ms.chat_membersID
+	// WHERE u.id!=?
+	// GROUP BY u.id  ORDER BY ms.dateCreate desc, lower(userName)`
+	q := `SELECT u.id, u.userName , max(ms.dateCreate) 
+		FROM users u
+		RIGHT JOIN 
+			(SELECT followingID as flID FROM followers
+			WHERE followerID = ? AND  followStatus = ? UNION SELECT followerID as flID FROM followers
+			WHERE followingID = ? AND  followStatus = ?) on u.id=flID
+
+		LEFT JOIN 
+			chat_members mb
+			ON u.id=mb.userID AND mb.chatID IN (SELECT chatID FROM chat_members WHERE userID=?)
+		LEFT JOIN 
+			chat_messages ms 
+			ON mb.id=ms.chat_membersID
+		WHERE u.id!=?
+		GROUP BY u.id  ORDER BY ms.dateCreate desc, lower(userName)`
+
+	rows, err := dbm.DB.Query(q, forUserID, models.FOLLOW_STATUS_FOLLOWING, forUserID, models.FOLLOW_STATUS_FOLLOWING, forUserID, forUserID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var users []*models.User
+	for rows.Next() {
+		user := &models.User{}
+		var dateCreate sql.NullString
+		err := rows.Scan(&user.ID, &user.UserName, &dateCreate)
+		if err != nil {
+			return nil, err
+		}
+		if userIDs.CheckID(user.ID) {
+			user.LastMessageDate = dateCreate.String
+			users = append(users, user)
+		}
 	}
 
 	if err := rows.Err(); err != nil {

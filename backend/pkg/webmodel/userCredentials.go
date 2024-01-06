@@ -55,8 +55,13 @@ func (u *UserCredentials) Validate() string {
 	return ""
 }
 
-type UserOnline struct {
-	ID              string `json:"id"`
-	UserName        string `json:"userName"`
-	LastMessageDate string `json:"lastMessageDate"`
+type UserBase struct {
+	ID       string `json:"id"`
+	UserName string `json:"userName"`
 }
+
+// type UserOnline struct {
+// 	ID              string `json:"id"`
+// 	UserName        string `json:"userName"`
+// 	LastMessageDate string `json:"lastMessageDate"`
+// }

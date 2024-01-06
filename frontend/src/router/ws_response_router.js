@@ -112,7 +112,16 @@ export const wsResponseRouter = {
   verifyGroupView(payload) {
     verifyComponent.value.handleGroupVerification(payload);
   },
-
+  // events
+  getGroupEventsList(payload) {
+    eventsComponent.value.eventsList = payload.data;
+  },
+  getGroupEvent(payload) {
+    eventInfo.value.renderEventInfo(payload);
+  },
+  createGroupEvent(payload) {
+    eventsComponent.value.eventsList.push(payload.data);
+  },
   // notifications
   getUserNotifications(payload) {
     notificationsComponent.value.renderNotifications(payload);
@@ -151,13 +160,7 @@ export const wsResponseRouter = {
     // TODO: make it work with requesting/accepting
     window.location.reload();
   },
-  // events
-  getGroupEventsList(payload) {
-    eventsComponent.value.eventsList = payload.data;
-  },
-  getGroupEvent(payload) {
-    eventInfo.value.renderEventInfo(payload);
-  },
+
   // TODO
 
   chatPortion(payload) {
@@ -169,7 +172,6 @@ export const wsResponseRouter = {
     "sends a message from another user to current client";
   },
 
-  createEvent(payload) {},
   goingToEvent(payload) {},
   notGoingToEvent(payload) {},
   getEventInfo(payload) {},
