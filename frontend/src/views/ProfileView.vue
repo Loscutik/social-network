@@ -47,7 +47,7 @@
   <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
     <div id="pageInfo" class="centerContent flex flex-col bg-[#ffffff] border border-gray-200 rounded mt-16 w-20 h-100">
 
-      <ProfileDataBox ></ProfileDataBox>
+      <ProfileDataBox></ProfileDataBox>
         
     </div>
     <PostList v-if="canSeePosts"></PostList>

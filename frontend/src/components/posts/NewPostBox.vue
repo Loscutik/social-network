@@ -34,7 +34,7 @@
             <input type="file" name="image" placeholder="Select an Image" id="postImage"
                 class="w-full p-3 mb-4 border border-gray-400 rounded" accept="image/*">
             <input v-if="useRoute().name=='groups'" type="hidden" name="groupID" :value="route">
-            <input type="submit" value="Post" :class="'flex hoverButton items-center justify-center text-center font-bold w-50 mt-8 gradient-animation rounded cursor-pointer h-10 text-white'" />
+            <input type="submit" value="Post" :class="'flex hoverButton items-center justify-center text-center font-bold w-52 ml-40 mr-40 mt-8 gradient-animation rounded cursor-pointer h-10 text-white'" />
         </form>
     </div>
 </template>

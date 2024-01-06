@@ -18,7 +18,7 @@ import CloseFriendsSearchResultList from '../navbars/navbar_components/CloseFrie
         <input type="text" class="rounded-full pl-4 pr-4 pt-1 pb-1 outline-none focus:outline-none text-[black]" v-model="searchQuery"
         placeholder="Add close friends">
     </div>
-    <CloseFriendsSearchResultList></CloseFriendsSearchResultList>
+    
 </template>
 
 <style scoped>

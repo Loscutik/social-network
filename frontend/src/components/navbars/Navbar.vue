@@ -1,6 +1,5 @@
 <script setup>
 import NotificationBox from './navbar_components/NotificationBox.vue';
-import CreateNewGroupBox from './navbar_components/CreateNewGroupBox.vue';
 import LogoutButton from './navbar_components/LogoutButton.vue';
 import { routerParams } from '../../js_modules/models/routeParamModel';
 import { currentUser } from '../../js_modules/reactive_elements/userComponent';
@@ -10,7 +9,7 @@ import CloseFriendsSearchResultList from './navbar_components/CloseFriendsSearch
 </script>
 
 <template>
-  <header class="navbar flex items-center w-full sticky shadow-md top-0 bg-purple-800 text-white text-m h-16">
+  <header class="navbar flex items-center w-full fixed shadow-md top-0 bg-purple-800 text-white text-m h-16">
     <router-link to="/">
         <img src="/favicon.ico" title="Go to the main page" alt="home" class="w-16 ml-4">
       </router-link>
@@ -25,7 +24,7 @@ import CloseFriendsSearchResultList from './navbar_components/CloseFriendsSearch
         
       <router-link class="flex" title="Profile" v-if="currentUser.userInfo.id!=''" :to="new routerParams('profile', currentUser.userInfo.id)">
         {{ currentUser.userInfo.userName }} <i class="material-icons mr-4 ml-4">account_circle</i></router-link>
-      <CreateNewGroupBox/>
+      
       <NotificationBox/>
     </div>
       <LogoutButton/>
