@@ -50,13 +50,13 @@ func NewHub() *Hub {
 type message struct {
 	content   json.RawMessage
 	room      *Room
-	sentMarks chan map[string]bool
+	usersSentTo chan map[string]bool
 }
 
 type messageToListOfUsers struct {
 	content json.RawMessage
-	//usersID []string
-	sentMarks chan map[string]bool
+	usersID []string
+	usersSentTo chan map[string]bool
 }
 
 func (h *Hub) Run() {
@@ -99,10 +99,9 @@ func (h *Hub) Run() {
 
 		case message := <-h.broadcast:
 			// h.rooms.Lock()
-			fmt.Println("start to send message in a room: ", message.content)
 
 			if h.isThereRoom(message.room) {
-				users := <-message.sentMarks
+				usersSentTo := make(map[string]bool)
 				for _, client := range message.room.Clients.items {
 					// select {
 					// case client.ReceivedMessages <- message.content:
@@ -114,10 +113,10 @@ func (h *Hub) Run() {
 					// }
 					sentMessageToClient(message.content, client)
 
-					delete(users, client.UserID)
+					usersSentTo[client.UserID] = true
 				}
 
-				message.sentMarks <- users
+				message.usersSentTo <- usersSentTo
 
 				if message.room.Clients.Len() == 0 {
 					h.rooms.Delete(message.room.ID)
@@ -127,9 +126,9 @@ func (h *Hub) Run() {
 			// h.rooms.Lock()
 			fmt.Println("start to send message in uni room: ", message.content)
 
-			users := <-message.sentMarks
+			usersSentTo := make(map[string]bool)
 
-			for userID := range users {
+			for _,userID := range message.usersID {
 				if client, ok := h.UniRoom.Clients.Get(userID); ok {
 					// select {
 					// case client.ReceivedMessages <- message.content:
@@ -141,11 +140,11 @@ func (h *Hub) Run() {
 					// }
 					sentMessageToClient(message.content, client)
 
-					delete(users, userID)
+					usersSentTo[client.UserID] = true
 				}
 			}
-			fmt.Println("sent message in uni room: ", message.content)
-			message.sentMarks <- users
+
+			message.usersSentTo <- usersSentTo
 
 			// h.rooms.Unlock()
 			// case client := <-h.OnlineUsersRequest:
@@ -250,22 +249,24 @@ func (h *Hub) GetRoom(id string) (*Room, bool) {
 	return room, ok
 }
 
-func (h *Hub) BroadcastMessageInRoom(content json.RawMessage, room *Room, users chan map[string]bool) {
+func (h *Hub) BroadcastMessageInRoom(content json.RawMessage, room *Room)  map[string]bool{
 	message := &message{
 		content:   content,
 		room:      room,
-		sentMarks: users,
+		usersSentTo: make(chan map[string]bool),
 	}
 
 	h.broadcast <- message
+	return <-message.usersSentTo	
 }
 
-func (h *Hub) SendMessageToUsers(content json.RawMessage, users chan map[string]bool) {
+func (h *Hub) SendMessageToUsers(content json.RawMessage, usersID []string)  map[string]bool {
 	message := &messageToListOfUsers{
 		content: content,
-		//usersID: usersID, // TODO change to chan as above
-		sentMarks: users,
+		usersID: usersID, // TODO change to chan as above
+		usersSentTo: make(chan map[string]bool),
 	}
 
 	h.sendToListOfUsers <- message
+	return <-message.usersSentTo	
 }

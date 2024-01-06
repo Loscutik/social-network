@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wshub"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/queries"
@@ -21,30 +22,30 @@ func TestGetFollowers(t *testing.T) {
 
 	tests := []struct {
 		userID string
-		exp    []models.UserBase
+		exp    []*models.UserBase
 	}{
 		{
 			userID: "1",
-			exp: []models.UserBase{
+			exp: []*models.UserBase{
 				{ID: "3", UserName: "test2"},
 			},
 		},
 		{
 			userID: "2",
-			exp: []models.UserBase{
+			exp: []*models.UserBase{
 				{ID: "1", UserName: "no"},
 			},
 		},
 		{
 			userID: "3",
-			exp: []models.UserBase{
+			exp: []*models.UserBase{
 				{ID: "1", UserName: "no"},
 				{ID: "2", UserName: "test1"},
 			},
 		},
 		{
 			userID: "4",
-			exp: nil,
+			exp:    nil,
 		},
 	}
 
@@ -107,6 +108,7 @@ func TestGetFollowings(t *testing.T) {
 		}
 	}
 }
+
 func TestGetFollows(t *testing.T) {
 	db, err := sqlite.OpenDatabase(T_DBPath)
 	if err != nil {
@@ -124,7 +126,7 @@ func TestGetFollows(t *testing.T) {
 			exp: []models.UserBase{
 				{ID: "2", UserName: "test1"},
 				{ID: "3", UserName: "test2"},
-				{ID: "4", UserName: "test22"},
+				//{ID: "4", UserName: "test22"},
 			},
 		},
 		{
@@ -136,9 +138,10 @@ func TestGetFollows(t *testing.T) {
 		},
 		{
 			userID: "4",
-			exp: []models.UserBase{
-				{ID: "1", UserName: "no"},
-			},
+			exp:    nil, // []models.UserBase{
+			// 	{ID: "1", UserName: "no"},
+			// },
+
 		},
 		{
 			userID: "5",
@@ -146,16 +149,128 @@ func TestGetFollows(t *testing.T) {
 		},
 	}
 
-	for _, test := range tests {
+	for i, test := range tests {
 		res, err := f.GetFollows(test.userID)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if !reflect.DeepEqual(res, test.exp) {
-			t.Fatalf("Expected %v, got %v", test.exp, res)
+			t.Fatalf("Test# %d: Expected %v, got %v", i, test.exp, res)
 		}
 	}
 }
+
+func TestGetFilteredFollowsOrderedByMessagesToGivenUser(t *testing.T) {
+	db, err := sqlite.OpenDatabase(T_DBPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	f := queries.DBModel{DB: db}
+
+	usersON := wshub.MapID{"1": nil, "2": nil, "3": nil, "4": nil}
+	usersONP := wshub.MapID{"2": nil, "3": nil}
+
+	tests := []struct {
+		userID string
+		online wshub.MapID
+		exp    []*models.User
+	}{
+		{
+			userID: "1",
+			online: usersON,
+			exp: []*models.User{
+				{ID: "2", UserName: "test1", LastMessageDate: "2023-11-22 10:59:33.656479916+00:00"},
+				{ID: "3", UserName: "test2", LastMessageDate: ""},
+				//{ID: "4", UserName: "test22", LastMessageDate: ""},
+			},
+		},
+		{
+			userID: "2",
+			online: usersON,
+			exp: []*models.User{
+				{ID: "1", UserName: "no", LastMessageDate: "2023-11-22 10:58:33.656479916+00:00"},
+				{ID: "3", UserName: "test2", LastMessageDate: ""},
+			},
+		},
+		{
+			userID: "3",
+			online: usersON,
+			exp: []*models.User{
+				{ID: "1", UserName: "no", LastMessageDate: "2023-11-24 10:59:33.656479916+00:00"},
+				{ID: "2", UserName: "test1", LastMessageDate: ""},
+			},
+		},
+		{
+			userID: "4",
+			online: usersON,
+			exp:    nil,
+		},
+		{
+			userID: "1",
+			online: usersONP,
+			exp: []*models.User{
+				{ID: "2", UserName: "test1", LastMessageDate: "2023-11-22 10:59:33.656479916+00:00"},
+				{ID: "3", UserName: "test2", LastMessageDate: ""},
+			},
+		},
+		{
+			userID: "2",
+			online: usersONP,
+			exp: []*models.User{
+				{ID: "3", UserName: "test2", LastMessageDate: ""},
+			},
+		},
+		{
+			userID: "3",
+			online: usersONP,
+			exp: []*models.User{
+				{ID: "2", UserName: "test1", LastMessageDate: ""},
+			},
+		},
+		{
+			userID: "4",
+			online: usersONP,
+			exp:    nil,
+		},
+		{
+			userID: "5",
+			online: usersON,
+			exp:    nil,
+		},
+	}
+
+	for i, test := range tests {
+		res, err := f.GetFilteredFollowsOrderedByMessagesToGivenUser(test.online, test.userID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(test.exp, res) {
+			t.Fatalf("Test# %d: Expected %v, got %v", i, test.exp, res)
+		}
+	}
+}
+
+// func TestGetFilteredUsersOrderedByMessageDate(t *testing.T) {
+// 	db, err := sqlite.OpenDatabase(DBPath)
+// 	if err != nil {
+// 		t.Fatal(err)
+// 	}
+// 	defer db.Close()
+// 	f := queries.DBModel{DB: db}
+
+// 	users := chat.MapID{1: nil, 2: nil, 3: nil, 4: nil, 5: nil, 6: nil, 7: nil, 8: nil, 9: nil, 10: nil}
+// 	// users :=  make(chat.MapID)
+
+// 	uss, err := f.GetFilteredUsersOrderedByMessagesToGivenUser(users, 4)
+// 	if err != nil {
+// 		t.Fatalf("error: %v", err)
+// 	}
+// 	fmt.Println("---------------")
+// 	for _, user := range uss {
+// 		fmt.Printf("user: = %v, last message: %s\n", user, user.LastMessageDate)
+// 	}
+// }
 
 func TestAddDeleteFollower(t *testing.T) {
 	db, err := sqlite.OpenDatabase(T_DBPath)

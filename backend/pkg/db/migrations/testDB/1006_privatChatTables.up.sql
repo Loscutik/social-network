@@ -10,3 +10,5 @@ INSERT INTO 'chat_messages' (id, content, chat_membersID, dateCreate) VALUES ('4
 INSERT INTO 'chat_messages' (id, content, chat_membersID, dateCreate) VALUES ('5', 'mes2 from 2 to 1', '2', '2023-11-22 10:58:23.656479916+00:00');
 INSERT INTO 'chat_messages' (id, content, chat_membersID, dateCreate) VALUES ('6', 'mes4 from 1 to 2', '1', '2023-11-22 10:58:33.656479916+00:00');
 INSERT INTO 'chat_messages' (id, content, chat_membersID, dateCreate) VALUES ('7', 'mes3 from 2 to 1', '2', '2023-11-22 10:59:33.656479916+00:00');
+INSERT INTO 'chat_messages' (id, content, chat_membersID, dateCreate) VALUES ('8', 'hello from 1 to 3', '3', '2023-11-23 10:59:33.656479916+00:00');
+INSERT INTO 'chat_messages' (id, content, chat_membersID, dateCreate) VALUES ('9', 'mes1 from 1 to 3', '3', '2023-11-24 10:59:33.656479916+00:00');

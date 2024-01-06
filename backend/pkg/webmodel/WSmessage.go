@@ -31,9 +31,9 @@ const (
 	GetChatList              = "getChatList"
 	SendMessageToPrivateChat = "sendMessageToChat"
 
-	OnlineUsers   = "onlineUsers"
-	NewOnlineUser = "newOnlineUser"
-	OfflineUser   = "offlineUser"
+	OnlineUsers = "onlineUsers"
+	UserOnline  = "newOnlineUser"
+	UserOffline = "offlineUser"
 
 	CreateGroup               = "createGroup"
 	GetGroupProfile           = "getGroupProfile"

@@ -38,7 +38,7 @@ var NewLine = []byte("\n")
 func (uc *UsersConnection) ReadPump(app *application.Application) {
 	defer func() {
 		// (online changes)app.Hub.UnRegisterFromHub(uc.Client)
-		err := DeleteClientAndSendUserOffline(app, uc, uc.Client)
+		err := uc.deleteClientAndSendUserOffline(app)
 		if err != nil {
 			app.ErrLog.Printf("ReadPump: error client delete: %v", err)
 		}
@@ -151,35 +151,10 @@ func writeMessage(app *application.Application, w io.WriteCloser, message []byte
 	return nil
 }
 
-func DeleteClientAndSendUserOffline(app *application.Application, uc *UsersConnection, client *wshub.Client) error {
-	app.Hub.UnRegisterClientFromHub(client)
-	if client.UserID != "" {
-		return SendOfflineUserToUsers(app, uc, client.UserID, client.UserName) // TODO make it use broadcasting
+func (uc *UsersConnection) deleteClientAndSendUserOffline(app *application.Application) error {
+	app.Hub.UnRegisterClientFromHub(uc.Client)
+	if uc.Session.User.ID != "" {
+		return uc.SendUserStatusToUsers(app, webmodel.UserOffline)
 	}
-	return nil
-}
-
-/*
-sends online status of the user (userOff) to the all online users.
-*/
-func SendOfflineUserToUsers(app *application.Application, currConnection *UsersConnection, userOffID, userOffUserName string) error {
-	onlineUsers := app.Hub.GetOnlineUsers()
-
-	var errs error
-	userOff := webmodel.UserOnline{
-		ID:       userOffID,
-		UserName: userOffUserName,
-	}
-
-	for _, client := range onlineUsers {
-		err := currConnection.SendMessageToOtherClient(app, client, webmodel.OfflineUser, userOff)
-		if err != nil {
-			errs = errors.Join(errs, currConnection.WSError(app, "SendOfflineUserToUsers failed", err))
-		}
-	}
-	if errs != nil {
-		return errors.Join(webmodel.ErrWarning, errs)
-	}
-
 	return nil
 }
