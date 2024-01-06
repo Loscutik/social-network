@@ -71,7 +71,7 @@ func (uc *UsersConnection) SendMessageToUser(app *application.Application, userI
 	}
 
 	chanSentMarks := make(chan map[string]bool)
-	chanSentMarks <- map[string]bool{userID:false}
 	app.Hub.SendMessageToUsers(wsMessage, chanSentMarks)
+	chanSentMarks <- map[string]bool{userID:false}
 	return nil
 }

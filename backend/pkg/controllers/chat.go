@@ -108,8 +108,8 @@ func ReplySendMessageToPrivateChat(app *application.Application, currConnection 
 	}
 
 	chanSentMarks := make(chan map[string]bool)
-	chanSentMarks <- sentMarks
 	app.Hub.BroadcastMessageInRoom(wsMessage, currConnection.Client.Room, chanSentMarks)
+	chanSentMarks <- sentMarks
 
 	sentMarks = <-chanSentMarks
 	if len(sentMarks) > 0 {
