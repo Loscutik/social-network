@@ -86,7 +86,7 @@ func ReplyInviteToGroup(app *application.Application, currConnection *wsconnecti
 
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", userGroup.User), err)
 	}
-	return "invited", nil
+	return userGroup.User, nil
 }
 
 func ReplyAcceptRequestToJoinGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
