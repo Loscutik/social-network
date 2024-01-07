@@ -6,16 +6,19 @@ export const chatComponent = ref({
   chats: [],
   messages: [],
   isChatOpen: false,
-  openChatWindow() {
+  openChatWindow(userID, recipientID) {
     chatComponent.value.isChatOpen = !chatComponent.value.isChatOpen;
+    if (chatComponent.value.isChatOpen) { //if chat is being opened, then run a function
+      chatComponent.value.OpenPrivateChat(userID, recipientID);
+    }
+  },
+  openSpecificChat(userID, recipientID) {
+    ws.request("openPrivateChat", userID, recipientID)
   },
   getChatList(userID) { //directed to ws_response_router.js
     ws.request("getChatList", userID);
   },
-  renderChatList(payload) { //recieves data from ReplyGetChatList
+  renderChatList(payload) { //receives data from ReplyGetChatList
     this.chatList = payload.data;
   },
-  openSpecificChat(userID, recipientID) {
-    ws.request("openSpecificChat", userID, recipientID)
-  }
 });

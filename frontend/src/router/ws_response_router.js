@@ -176,7 +176,7 @@ export const wsResponseRouter = {
   },
 
   // TODO
-
+  
   chatPortion(payload) {
     "handle chat in frontend";
   },

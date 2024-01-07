@@ -17,7 +17,7 @@
         <p class="font-medium">Friends</p>
       </div>
       <ul class="p-3 overflow-y-auto h-screen">
-        <li v-for="user in chatComponent.chatList" :key="user.ID" class="mb-2 flex items-center chatlist cursor-pointer" @click="openChatWindow()">
+        <li v-for="user in chatComponent.chatList" :key="user.ID" class="mb-2 flex items-center chatlist cursor-pointer" @click="chatComponent.openChatWindow(currentUser.value.userInfo.id, user.ID)">
           <img src="/favicon.ico" :alt="user.UserName" class="mr-2 h-8 w-8 rounded-full"/>
           <p class="text-sm font-medium">{{ user.UserName }}</p>
         </li>

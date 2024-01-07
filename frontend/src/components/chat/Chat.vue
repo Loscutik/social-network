@@ -1,5 +1,7 @@
 <script setup>
   import ws from '../../js_modules/ws';
+  import chatComponent from '../../js_modules/reactive_elements/chatComponent';
+  import { currentUser } from '../../js_modules/reactive_elements/userComponent';
 
   const messageBody = ref('');
   const messages = ref([]);
@@ -29,18 +31,14 @@
   const messageClass = (sender) => {
     return sender === 'userID_of_sender' ? 'mb-2 text-left' : 'mb-2 text-right';
   };
-
-  const openChatWindow = () => {
-    emit('open-chat');
-  };
 </script>
 
 <template>
-  <div v-if="viewChatbox" class="fixed bottom-3 right-20 flex flex-col h-400">
+  <div v-if="chatComponent.value.isChatOpen" class="fixed bottom-3 right-20 flex flex-col h-400">
     <!-- Top Area -->
     <div class="flex items-center justify-between rounded bg-blue-500 px-4 py-2 text-white">
       <span class="text-lg font-semibold">Receiver's Name</span>
-      <button class="text-xl font-bold" @click="openChatWindow">X</button>
+      <button class="text-xl font-bold" @click="chatComponent.value.openChatWindow(userID, recipientID)">X</button>
     </div>
 
     <!-- Center Area for messages -->
