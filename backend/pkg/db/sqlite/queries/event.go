@@ -160,10 +160,10 @@ func (dbm *DBModel) getGroupMembersIDForEvent(eventID, userID string) (int, erro
 func (dbm *DBModel) GetListOfUserOptionsForEvent(eventID string) ([]models.UserOptionForEvent, error) {
 	var userOptions []models.UserOptionForEvent
 	q := `SELECT users.id, users.userName, group_event_members.mark
-		FROM group_event_members gm 
+		FROM group_event_members  
 		LEFT JOIN group_members ON group_event_members.group_membersID=group_members.id 
 		LEFT JOIN users ON group_members.userID=users.id
-		WHERE gm.eventID=?  
+		WHERE group_event_members.group_eventID=?  
 	 `
 
 	rows, err := dbm.DB.Query(q, eventID)
