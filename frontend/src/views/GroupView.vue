@@ -62,7 +62,7 @@ const groupID = useRoute().params.id // the current group id of the route
 
     <Navbar></Navbar>
     
-    <div class="flex flex-row bg-[#faf7f2] mt-16">
+    <div class="flex flex-row bg-[#faf7f2] mt-8">
 
       <LeftGroupPageInfoBar></LeftGroupPageInfoBar>
       <div id="allPostData" class="content-center flex flex-col">

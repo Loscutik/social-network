@@ -40,24 +40,24 @@ import { convertDateToLocale } from '../../../js_modules/helpers';
         <span>{{ convertDateToLocale(notification.dateCreate) }}</span> 
         <div class="flex-row">
             
-            <button class="text-center font-bold gradient-animation rounded cursor-pointer text-white" @click="acceptFollow">Accept</button>
-            <button @click="declineFollow">Decline</button>
+            <button class="text-center pr-2 pl-2 mr-2 font-bold gradient-animation rounded cursor-pointer text-white" @click="acceptFollow">Accept</button>
+            <button class="rounded pr-2 pl-2 border shadow-sm border-gray-500" @click="declineFollow">Decline</button>
         </div>
     </div>
     <div v-else-if="notification.type == 'invite to group'" class="flex flex-col">
         <RouterLink :to="new routerParams('profile', notification.fromUserId.String)">{{ notification.body }}</RouterLink>
         <span>{{ convertDateToLocale(notification.dateCreate) }}</span> 
         <div class="flex-row">
-            <button class="text-center font-bold gradient-animation rounded cursor-pointer text-white" @click="acceptGroupInvite">Accept</button>
-            <button @click="declineGroupInvite">Decline</button>
+            <button class="text-center pr-2 pl-2 mr-2 font-bold gradient-animation rounded cursor-pointer text-white" @click="acceptGroupInvite">Accept</button>
+            <button class="rounded pr-2 pl-2 border shadow-sm border-gray-500" @click="declineGroupInvite">Decline</button>
         </div>
     </div>
     <div v-else-if="notification.type == 'join group request'" class="flex flex-col">
         <RouterLink :to="new routerParams('profile', notification.fromUserId.String)">{{ notification.body }}</RouterLink>
         <span>{{ convertDateToLocale(notification.dateCreate) }}</span> 
         <div class="flex-row">
-            <button class="text-center font-bold gradient-animation rounded cursor-pointer text-white" @click="acceptGroupRequest">Accept</button>
-            <button @click="declineGroupRequest">Decline</button>
+            <button class="text-center pr-2 pl-2 mr-2 font-bold gradient-animation rounded cursor-pointer text-white" @click="acceptGroupRequest">Accept</button>
+            <button class="rounded pr-2 pl-2 border shadow-sm border-gray-500" @click="declineGroupRequest">Decline</button>
         </div>
     </div>
     <div v-else>
