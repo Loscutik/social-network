@@ -1,6 +1,6 @@
 <script setup>
   import ws from '../../js_modules/ws';
-  import chatComponent from '../../js_modules/reactive_elements/chatComponent';
+  import { chatComponent } from '../../js_modules/reactive_elements/chatComponent';
   import { currentUser } from '../../js_modules/reactive_elements/userComponent';
 
   const messageBody = ref('');
@@ -34,7 +34,7 @@
 </script>
 
 <template>
-  <div v-if="chatComponent.value.isChatOpen" class="fixed bottom-3 right-20 flex flex-col h-400">
+  <div v-if="chatComponent.value.isChatOpen" class="fixed bottom-3 right-20 flex flex-col h-400 z-50">
     <!-- Top Area -->
     <div class="flex items-center justify-between rounded bg-blue-500 px-4 py-2 text-white">
       <span class="text-lg font-semibold">Receiver's Name</span>
