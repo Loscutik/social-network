@@ -10,6 +10,7 @@ import { eventInfo } from '../js_modules/reactive_elements/eventsComponent';
 import { eventsRender } from '../js_modules/reactive_elements/external_view_refs/viewRender';
 import { eventsComponent } from '../js_modules/reactive_elements/eventsComponent';
 import { useRoute } from 'vue-router';
+import { buttonStyle } from '../js_modules/consts';
 
 
 const eventID = useRoute().params.id
@@ -43,8 +44,10 @@ function loadPageData() {
         <span class="centerContent">Event description: {{ eventInfo.info.description }}</span>
 
         <span class="centerContent">Event date: {{ eventInfo.info.dateEvent }}</span>
-        <button @click="eventsRender.displayEventGoing">Going {{ eventInfo.going.length }}</button>
-        <button @click="eventsRender.displayEventNotGoing">Not going {{ eventInfo.notGoing.length }}</button>
+        <button @click="eventsRender.displayEventGoing">Going: ({{ eventInfo.going.length }})</button>
+        <button @click="eventsRender.displayEventNotGoing">Not going: ({{ eventInfo.notGoing.length }})</button>
+        <button @click="eventsComponent.goingToEvent(eventID)" :class="buttonStyle">I'm going to the event</button>
+        <button @click="eventsComponent.noyGoingToEvent(eventID)" :class="buttonStyle">I'm not going to the event</button>
       </div>
     </div>
     <Chatlist></Chatlist>
