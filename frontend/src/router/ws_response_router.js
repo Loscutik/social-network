@@ -75,6 +75,15 @@ export const wsResponseRouter = {
     });
     searchComponent.value.searchResults.splice(index, 1);
   },
+  requestToJoinToGroup(payload) {
+    verifyComponent.value.verifyGroupView(payload.data);
+  },
+  acceptInvitationToGroup(payload) {
+    notificationsComponent.value.getNotifications(
+      currentUser.value.userInfo.id
+    );
+    verifyComponent.value.verifyGroupView(payload.data);
+  },
   //followers
   userFollowers(payload) {
     followersComponent.value.renderFollowers(payload);
@@ -122,6 +131,9 @@ export const wsResponseRouter = {
   createGroupEvent(payload) {
     eventsComponent.value.eventsList.push(payload.data);
   },
+  setUserOptionForEvent(payload) {
+    eventsComponent.value.getEventInfo(payload.data.eventID);
+  },
   // notifications
   getUserNotifications(payload) {
     notificationsComponent.value.renderNotifications(payload);
@@ -130,12 +142,7 @@ export const wsResponseRouter = {
     notificationsComponent.value.newNotification(payload);
   },
   // WIP
-  acceptInvitationToGroup(payload) {
-    console.log("p");
-    notificationsComponent.value.getNotifications(
-      currentUser.value.userInfo.id
-    );
-  },
+
   declineInvitationToGroup(payload) {
     notificationsComponent.value.getNotifications(
       currentUser.value.userInfo.id
@@ -176,9 +183,4 @@ export const wsResponseRouter = {
   notGoingToEvent(payload) {},
   getEventInfo(payload) {},
   getChatList(payload) {},
-
-  requestToJoinToGroup(payload) {
-    console.log("yeeee");
-    verifyComponent.value.verifyGroupView(useRoute().params.id);
-  },
 };

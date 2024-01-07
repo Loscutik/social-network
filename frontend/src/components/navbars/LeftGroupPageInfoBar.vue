@@ -1,18 +1,10 @@
 <script setup>
-import { routerParams } from '../../js_modules/models/routeParamModel';
-import { groupMembersComponent } from '../../js_modules/reactive_elements/groupsComponent';
-import ListLinkElement from './navbar_components/ListLinkElement.vue';
 import { groupInfoComponent } from '../../js_modules/reactive_elements/groupsComponent';
-import AddGroupMemberSearch from '../../components/search/AddGroupMemberSearch.vue';
-import LeaveGroupButton from '../../components/buttons/LeaveGroupButton.vue';
-import {verifyComponent} from '../../js_modules/reactive_elements/verifyPageView'
-import { useRoute } from 'vue-router';
-import { ref } from 'vue';
 import { eventsRender, groupPageRender } from '../../js_modules/reactive_elements/external_view_refs/viewRender';
 import AdminList from './navbar_components/group_info_components/AdminList.vue';
 import EventList from './navbar_components/group_info_components/EventList.vue';
 import GroupAbout from './navbar_components/group_info_components/GroupAbout.vue';
-
+import GroupMemberList from './navbar_components/group_info_components/GroupMemberList.vue';
 
 
 </script>
@@ -38,6 +30,11 @@ import GroupAbout from './navbar_components/group_info_components/GroupAbout.vue
           <p class="font-medium">Administrators</p>
         </div>
         <AdminList/>
+        <div class="flex bg-[#1e0c48] cursor-pointer items-center shadow-md pl-2 font-merriweather text-white h-12">
+          <i class="material-icons mr-4" title="Administration">person</i>     
+          <p class="font-medium">Members</p>
+        </div>
+        <GroupMemberList></GroupMemberList>
         <div class="mb-20">
           <!--A technical div to make overflow scrolling look better-->
         </div>

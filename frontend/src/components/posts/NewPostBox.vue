@@ -23,10 +23,10 @@
             <textarea name="body" placeholder="Content" class="m-2 rounded border-2 border-purple-500 p-2" rows="4" required></textarea>
             <div v-if="useRoute().name!='groups'">
                 <label for="postPrivacy">Select post privacy:</label>
-                    <select name="postPrivacy" id="postPrivacy" >
-                        <option value="public" selected>Public</option> <!-- post is public by default -->
-                        <option value="private">Private</option>
-                        <option value="friends">Friends</option>
+                    <select name="postType" id="postPrivacy" >
+                        <option :value="0" selected>Public</option> <!-- post is public by default -->
+                        <option :value="1">Private</option>
+                        <option :value="2">Friends</option>
                     </select>
             </div>
             

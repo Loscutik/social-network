@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import { formToObj } from "../helpers";
+import { convertDateToLocale, formToObj } from "../helpers";
 import ws from "../ws";
 
 export const eventsComponent = ref({
@@ -40,24 +40,29 @@ export const eventInfo = ref({
     groupID: "string",
     creatorID: "string",
     creatorName: "string",
-    userOptions: [
-      {
-        userID: "string",
-        userName: "string",
-        option: 0,
-      },
-    ],
+    userOptions: "",
   },
   going: [],
   notGoing: [],
   renderEventInfo(payload) {
-    payload.data.userOptions.forEach(user => {
-      if (option==1) {
-        this.going.push(user)
-      } else {
-        this.notGoing.push(user)
-      }
-    });
+    this.going = []
+    this.notGoing = []
+    if (payload.data.userOptions != null) {
+      payload.data.userOptions.forEach((user) => {
+        if (user.option == 1) {
+          this.going.push(user);
+        } else {
+          this.notGoing.push(user);
+        }
+      });
+    }
+    payload.data.dateEvent = convertDateToLocale(payload.data.dateEvent);
     Object.assign(this.info, payload.data);
   },
 });
+/* 
+{
+      option: 0,
+      userID: "string",
+      userName: "string",
+    } */

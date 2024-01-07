@@ -12,8 +12,8 @@ import { eventsRender } from '../../js_modules/reactive_elements/external_view_r
                 <p class="font-medium mr-24">Going</p>
                 </div>
                 <ul class="p-3 overflow-y-auto h-screen"> <!-- going list -->
-                    <li v-for="user in eventInfo.going" :key="user.id" class="flex mb-2 items-center chatlist cursor-pointer">
-                        <ListLinkElement :link-location="'profile'" :link-name="user.name" :link-param="user.id"></ListLinkElement>
+                    <li v-for="user in eventInfo.going" :key="user.userID" class="flex mb-2 items-center chatlist cursor-pointer">
+                        <ListLinkElement :link-location="'profile'" :link-name="user.userName" :link-param="user.userID"> {{ user.userName }}</ListLinkElement>
                     </li>
                 </ul> 
             </div>
@@ -23,8 +23,8 @@ import { eventsRender } from '../../js_modules/reactive_elements/external_view_r
                 <p class="font-medium mr-24">Not going</p>
                 </div>
                 <ul class="p-3 overflow-y-auto h-screen"> <!-- not going list -->
-                    <li v-for="user in eventInfo.notGoing" :key="user.id" class="flex mb-2 items-center chatlist cursor-pointer">
-                        <ListLinkElement :link-location="'profile'" :link-name="user.name" :link-param="user.id"></ListLinkElement>
+                    <li v-for="user in eventInfo.notGoing" :key="user.userID" class="flex mb-2 items-center chatlist cursor-pointer">
+                        <ListLinkElement :link-location="'profile'" :link-name="user.userName" :link-param="user.userID"> {{ user.userName }}</ListLinkElement>
                     </li>
                 </ul> 
             </div>

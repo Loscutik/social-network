@@ -19,7 +19,7 @@ export const postsComponent = ref({
   // new post
   async submitNewPost(event) {
     const form = await formToObj(event); // TODO: image submit doesn't work with ws? change to ajax
-    
+    form["postType"] = parseInt(form["postType"]);
     const image = form["image"]
     if (image!== undefined) {
       this.temporaryPostImg = image
