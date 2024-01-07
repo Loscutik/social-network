@@ -1,6 +1,6 @@
 import { computed, ref, toRaw } from "vue";
 import ws from "../ws";
-import { formToObj } from "../helpers";
+import { formToObj } from "../helpers/helpers";
 
 export const commentsComponent = ref({
   comments: {},
@@ -16,8 +16,9 @@ export const commentsComponent = ref({
     
     this.comments[payload.data.id]= payload.data.comments;
   },
-  submitComment(event) {
-    ws.request("newComment", formToObj(event));
+  async submitComment(event) {
+    const payload = await formToObj(event);
+    ws.request("newComment", payload);
   },
   renderNewComment(payload) {
     if (Object.values(this.comments).includes(payload.data.id)) { // if comments already exist for this post, add more, else create new 

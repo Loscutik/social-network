@@ -14,7 +14,7 @@ import BlockedPostList from '../components/posts/BlockedPostList.vue';
 import { groupInfoComponent } from '../js_modules/reactive_elements/groupsComponent';
 import JoinGroupButton from '../components/buttons/JoinGroupButton.vue';
 import LeaveGroupButton from '../components/buttons/LeaveGroupButton.vue';
-import { atBottom, scrollAtBottomListener } from '../js_modules/scrollListener';
+import { atBottom, scrollAtBottomListener } from '../js_modules/helpers/scrollListener';
 import AddGroupMemberSearch from '../components/search/AddGroupMemberSearch.vue';
 import RequestedButton from '../components/buttons/RequestedButton.vue';
 import AddEvent from '../components/events/AddEvent.vue';
@@ -62,7 +62,7 @@ const groupID = useRoute().params.id // the current group id of the route
 
     <Navbar></Navbar>
     
-    <div class="flex flex-row bg-[#faf7f2] mt-16">
+    <div class="flex flex-row bg-[#faf7f2] mt-8">
 
       <LeftGroupPageInfoBar></LeftGroupPageInfoBar>
       <div id="allPostData" class="content-center flex flex-col">

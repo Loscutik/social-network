@@ -89,7 +89,12 @@ func SubmitPostImg(app *application.Application) http.Handler {
 		if imageData.Image != "" {
 			img := strings.Split(imageData.Image, ",")
 			bytes, _ := helpers.ConvertBase64ToImg(img[1])
-			_ = helpers.CreatePostImgFromBytes(bytes, imageData.PostID, img[0])
+			fileName, _ := helpers.CreatePostImgFromBytes(bytes, imageData.PostID, img[0])
+			app.DBModel.ModifyPost(imageData.PostID, "", "", []string{fileName})
+			payload, _ := json.Marshal(fileName)
+			w.WriteHeader(http.StatusOK)
+			w.Write(payload)
+			return
 		}
 
 		w.WriteHeader(http.StatusOK)

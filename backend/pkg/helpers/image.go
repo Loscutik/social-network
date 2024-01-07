@@ -16,46 +16,48 @@ func ConvertBase64ToImg(encodedImg string) ([]byte, error) {
 	return dec, nil
 }
 
-func CreateUserImgFromBytes(bytes []byte, userID, imgType string) error {
+func CreateUserImgFromBytes(bytes []byte, userID, imgType string) (string, error) {
 
 	mimeType := http.DetectContentType(bytes)
 	fileExtension := strings.Split(mimeType, "/")
 	if fileExtension[0] != "image" {
-		return errors.New("invalid file type as profile img")
+		return "", errors.New("invalid file type as profile img")
 	}
-	f, err := os.Create("data/img/profile/" + userID + "." + fileExtension[1])
+	fileName := userID + "." + fileExtension[1]
+	f, err := os.Create("data/img/profile/" + fileName)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer f.Close()
 
 	if _, err := f.Write(bytes); err != nil {
-		return err
+		return "", err
 	}
 	if err := f.Sync(); err != nil {
-		return err
+		return "", err
 	}
-	return nil
+	return fileName, nil
 }
 
-func CreatePostImgFromBytes(bytes []byte, postID, imgType string) error {
+func CreatePostImgFromBytes(bytes []byte, postID, imgType string) (string, error) {
 
 	mimeType := http.DetectContentType(bytes)
 	fileExtension := strings.Split(mimeType, "/")
 	if fileExtension[0] != "image" {
-		return errors.New("invalid file type as profile img")
+		return "", errors.New("invalid file type as profile img")
 	}
-	f, err := os.Create("data/img/post/" + postID + "." + fileExtension[1])
+	fileName := postID + "." + fileExtension[1]
+	f, err := os.Create("data/img/post/" + fileName)
 	if err != nil {
-		return err
+		return "", err
 	}
 	defer f.Close()
 
 	if _, err := f.Write(bytes); err != nil {
-		return err
+		return "", err
 	}
 	if err := f.Sync(); err != nil {
-		return err
+		return "", err
 	}
-	return nil
+	return fileName, nil
 }

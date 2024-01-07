@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import { convertDateToLocale, formToObj } from "../helpers";
+import { convertDateToLocale, formToObj } from "../helpers/helpers";
 import ws from "../ws";
 
 export const eventsComponent = ref({
@@ -40,7 +40,7 @@ export const eventInfo = ref({
     groupID: "string",
     creatorID: "string",
     creatorName: "string",
-    userOptions: "",
+    userOptions: [],
   },
   going: [],
   notGoing: [],

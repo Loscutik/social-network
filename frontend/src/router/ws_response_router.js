@@ -8,6 +8,8 @@ import { searchComponent } from "../js_modules/reactive_elements/searchComponent
 import { currentUser, userComponent } from "../js_modules/reactive_elements/userComponent"
 import { verifyComponent } from "../js_modules/reactive_elements/verifyPageView";
 import { eventInfo, eventsComponent } from "../js_modules/reactive_elements/eventsComponent";
+import ws from "../js_modules/ws";
+import { findIndexInArray } from "../js_modules/helpers/helpers";
 
 // routes the response from websocket to various functions for components
 
@@ -113,6 +115,10 @@ export const wsResponseRouter = {
   },
   acceptFollowRequest(payload) {
     notificationsComponent.value.removeNotification(payload.data.Id);
+  },
+  addCloseFriend(payload) {
+    const index = findIndexInArray(searchComponent.value.closeFriendSearchResults, payload.data, 'id');
+    searchComponent.value.closeFriendSearchResults.splice(index, 1)
   },
   //misc
   setProfileType(payload) {

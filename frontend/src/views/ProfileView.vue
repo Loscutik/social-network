@@ -11,7 +11,7 @@
   import PostList from '../components/posts/PostList.vue';
   import ProfileDataBox from "../components/ProfileDataBox.vue";
   import BlockedPostList from "../components/posts/BlockedPostList.vue";
-  import { atBottom, scrollAtBottomListener } from "../js_modules/scrollListener";
+ import { atBottom, scrollAtBottomListener } from '../js_modules/helpers/scrollListener';
   import {verifyComponent} from "../js_modules/reactive_elements/verifyPageView"
   
   userComponent.value.userInfo.profileImg = "" // to prevent wrong images loading

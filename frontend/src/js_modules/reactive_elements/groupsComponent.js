@@ -1,9 +1,7 @@
 
 import { ref } from "vue";
 import ws from "../ws";
-import { formToObj } from "../helpers";
-import { currentUser } from "./userComponent";
-import { RouterLink } from "vue-router";
+import { formToObj } from "../helpers/helpers";
 
 export const groupListComponent = ref({
   groups: [],
@@ -72,11 +70,12 @@ export const groupInfoComponent = ref({
     dateCreate: "",
     id: "",
     description: "",
+    creator_id: "451ed6cf-1275-4f1b-b15c-897129eb61ee",
   },
   getGroupInfo(groupID) {
     ws.request("getGroupProfile", groupID);
   },
   renderGroupInfo(payload) {
-    Object.assign(this.groupInfo, payload.data)
-  }
+    Object.assign(this.groupInfo, payload.data);
+  },
 });

@@ -1,5 +1,5 @@
 <script setup>
-import { convertDateToLocale } from '../../js_modules/helpers';
+import { convertDateToLocale } from '../../js_modules/helpers/helpers';
 import { routerParams } from '../../js_modules/models/routeParamModel';
 import { postsComponent } from '../../js_modules/reactive_elements/postComponent';
 import PostComments from '../comments/PostComments.vue';

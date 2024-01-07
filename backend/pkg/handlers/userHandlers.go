@@ -66,7 +66,7 @@ func RegisterUser(app *application.Application) http.Handler {
 		if body.Image != "" {
 			img := strings.Split(body.Image, ",")
 			bytes, _ := helpers.ConvertBase64ToImg(img[1])
-			_ = helpers.CreateUserImgFromBytes(bytes, userID, img[0])
+			_, _ = helpers.CreateUserImgFromBytes(bytes, userID, img[0])
 		}
 		w.WriteHeader(http.StatusOK) // if register was a success, then we send 200OK resp
 	})

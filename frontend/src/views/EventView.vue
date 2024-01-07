@@ -36,18 +36,22 @@ function loadPageData() {
 
     <Navbar></Navbar>
     <LeftEventPageInfoBar/>
-    <div class="flex flex-row bg-[#faf7f2] mt-16">
+    <div class="bg-[#faf7f2] mt-16">
     
       
-      <div id="allPostData" class="content-center flex flex-col">
-        <span class="centerContent">Event title: {{ eventInfo.info.title }}</span>
-        <span class="centerContent">Event description: {{ eventInfo.info.description }}</span>
+      <div id="allPostData" class="flex flex-col centerContent p-16 border border-gray-200 rounded bg-[#ffffff]">
+        <span class="">Event title: {{ eventInfo.info.title }}</span>
+        <span class="">Event description: {{ eventInfo.info.description }}</span>
 
-        <span class="centerContent">Event date: {{ eventInfo.info.dateEvent }}</span>
-        <button @click="eventsRender.displayEventGoing">Going: ({{ eventInfo.going.length }})</button>
-        <button @click="eventsRender.displayEventNotGoing">Not going: ({{ eventInfo.notGoing.length }})</button>
-        <button @click="eventsComponent.goingToEvent(eventID)" :class="buttonStyle">I'm going to the event</button>
-        <button @click="eventsComponent.noyGoingToEvent(eventID)" :class="buttonStyle">I'm not going to the event</button>
+        <span class="">Event date: {{ eventInfo.info.dateEvent }}</span>
+        <div class="flex flex-row">
+          <button class="hoverButton border shadow-md border-gray-500 m-4 w-52 pl-12 pr-12 pt-2 pb-2 text-gray-500 font-bold rounded" @click="eventsRender.displayEventGoing">Going: ({{ eventInfo.going.length }})</button>
+          <button class="hoverButton border shadow-md border-gray-500 m-4 w-52 pl-12 pr-12 pt-2 pb-2 text-gray-500 font-bold rounded" @click="eventsRender.displayEventNotGoing">Not going: ({{ eventInfo.notGoing.length }})</button>
+        </div>
+        <div class="flex flex-row">
+          <button @click="eventsComponent.goingToEvent(eventID)" :class="'hoverButton gradient-animation m-4 w-52 pl-12 pr-12 pt-2 pb-2 text-white font-bold rounded'">I'm going</button>
+          <button @click="eventsComponent.noyGoingToEvent(eventID)" :class="'hoverButton gradient-animation m-4 w-52 pl-12 pr-12 pt-2 pb-2 text-white font-bold rounded'">I'm not going</button>
+        </div>
       </div>
     </div>
     <Chatlist></Chatlist>
