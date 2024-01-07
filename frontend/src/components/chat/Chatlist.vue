@@ -1,25 +1,29 @@
 <script setup>
   import { onMounted, watch } from 'vue';
-import { chatComponent } from '../../js_modules/reactive_elements/chatComponent';
-  import { followersComponent } from "../../js_modules/reactive_elements/followerComponent";
+  import { chatComponent } from '../../js_modules/reactive_elements/chatComponent';
   import ws from '../../js_modules/ws';
   import { useRoute } from 'vue-router';
-import { currentUser } from '../../js_modules/reactive_elements/userComponent';
-function loadFollowing() {
-    followersComponent.value.getFollowing(currentUser.value.userInfo.id);
-  }
+  import { currentUser } from '../../js_modules/reactive_elements/userComponent';
   
-  watch(() => currentUser.value.userInfo.id, userID => {
-    console.log("user loaded chat, ", userID)
-    loadFollowing()
+  watch(() => currentUser.value.userInfo.id, userID => { //getChatList when userID changes
+    chatComponent.value.getChatList(userID)
   })
+  
+  /*
   onMounted(() => {
       if (currentUser.value.loaded) {
-          loadFollowing()
+          groupListComponent.value.getGroups(currentUser.value.userInfo.id)
       }
   })
-
-  
+  */
+  /*
+  onMounted(() => { // getChatList when page initially loads
+      if (currentUser.value.loaded) {
+        console.log("onMounted triggered, ", currentUser.value.userInfo.id)
+          getChatList(currentUser.value.userInfo.id)
+      }
+  })
+  */
 </script>
 
 <template>
@@ -29,10 +33,10 @@ function loadFollowing() {
         <p class="font-medium">Friends</p>
       </div>
       <ul class="p-3 overflow-y-auto h-screen">
-        <li v-for="friend in followersComponent.following" :key="friend" class="mb-2 flex items-center chatlist cursor-pointer">
-          <img :src="friend.avatar" :alt="friend.userName" class="mr-2 h-8 w-8 rounded-full"/>
-          <p class="text-sm font-medium">{{ friend.name }}</p>
-        </li>
+        <li v-for="user in chatComponent.chatList" :key="user.ID" class="mb-2 flex items-center chatlist cursor-pointer">
+        <!-- <img :src="user.avatar" :alt="user.UserName" class="mr-2 h-8 w-8 rounded-full"/> -->
+        <p class="text-sm font-medium">{{ user.UserName }}</p>
+      </li>
       </ul>
     </div>
   </div>
