@@ -9,11 +9,10 @@ export const chatComponent = ref({
   openChatWindow() {
     chatComponent.value.isChatOpen = !chatComponent.value.isChatOpen;
   },
-  getChatList(userID) {
+  getChatList(userID) { //directed to ws_response_router.js
     ws.request("getChatList", userID);
   },
-  renderChatList(payload) {
-    console.log("renderChatList payload: ", payload.data)
+  renderChatList(payload) { //recieves data from ReplyGetChatList
     this.chatList = payload.data;
   }
 });

@@ -2,6 +2,7 @@ package queries
 
 import (
 	"database/sql"
+	"fmt"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/db/sqlite/models"
 )
@@ -104,7 +105,7 @@ func (dbm *DBModel) GetFollows(userID string) ([]models.UserBase, error) {
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-
+		
 	return users, nil
 }
 
