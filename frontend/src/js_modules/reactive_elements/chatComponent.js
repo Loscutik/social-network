@@ -2,7 +2,7 @@ import { ref } from "vue";
 import ws from "../ws";
 
 export const chatComponent = ref({
-  chatList: [],
+  chatList: [], //list of users in the friends list
   chats: [],
   messages: [],
   isChatOpen: false,
@@ -14,5 +14,8 @@ export const chatComponent = ref({
   },
   renderChatList(payload) { //recieves data from ReplyGetChatList
     this.chatList = payload.data;
+  },
+  openSpecificChat(userID, recipientID) {
+    ws.request("openSpecificChat", userID, recipientID)
   }
 });

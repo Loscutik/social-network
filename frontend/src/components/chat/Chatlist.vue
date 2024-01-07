@@ -8,22 +8,6 @@
   watch(() => currentUser.value.userInfo.id, userID => { //getChatList when userID changes
     chatComponent.value.getChatList(userID)
   })
-  
-  /*
-  onMounted(() => {
-      if (currentUser.value.loaded) {
-          groupListComponent.value.getGroups(currentUser.value.userInfo.id)
-      }
-  })
-  */
-  /*
-  onMounted(() => { // getChatList when page initially loads
-      if (currentUser.value.loaded) {
-        console.log("onMounted triggered, ", currentUser.value.userInfo.id)
-          getChatList(currentUser.value.userInfo.id)
-      }
-  })
-  */
 </script>
 
 <template>
@@ -33,10 +17,10 @@
         <p class="font-medium">Friends</p>
       </div>
       <ul class="p-3 overflow-y-auto h-screen">
-        <li v-for="user in chatComponent.chatList" :key="user.ID" class="mb-2 flex items-center chatlist cursor-pointer">
-        <!-- <img :src="user.avatar" :alt="user.UserName" class="mr-2 h-8 w-8 rounded-full"/> -->
-        <p class="text-sm font-medium">{{ user.UserName }}</p>
-      </li>
+        <li v-for="user in chatComponent.chatList" :key="user.ID" class="mb-2 flex items-center chatlist cursor-pointer" @click="openChatWindow()">
+          <img src="/favicon.ico" :alt="user.UserName" class="mr-2 h-8 w-8 rounded-full"/>
+          <p class="text-sm font-medium">{{ user.UserName }}</p>
+        </li>
       </ul>
     </div>
   </div>
