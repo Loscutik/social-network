@@ -97,7 +97,10 @@ func ReplySendMessageToPrivateChat(app *application.Application, currConnection 
 	chatMessage = fillInChatMessage(app, currConnection, chatMessage, id) // create a new ws message with type webmodel.InputChatMessage
 
 	jsonMessage, usersSentTo, err := currConnection.SendMessageToClientRoom(app, webmodel.InputChatMessage, chatMessage)
-
+	if err != nil {
+		return nil, currConnection.WSError(app, "sending message to client room failed", err)
+	}
+	
 	var memebersNotSentTo []string
 	for _, memberID := range chatMembers {
 		if memberID == currConnection.Session.User.ID {

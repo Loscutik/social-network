@@ -6,7 +6,7 @@ import { currentUser } from '../../js_modules/reactive_elements/userComponent';
 import ListLinkElement from './navbar_components/ListLinkElement.vue';
 import CreateNewGroupBox from './navbar_components/CreateNewGroupBox.vue';
 watch(() => currentUser.value.userInfo.id, userID => {
-    console.log("user loaded, ", userID)
+    //console.log("user loaded, ", userID)
     groupListComponent.value.getGroups(userID)
 })
 onMounted(() => {

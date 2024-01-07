@@ -10,6 +10,7 @@ import { verifyComponent } from "../js_modules/reactive_elements/verifyPageView"
 import { eventInfo, eventsComponent } from "../js_modules/reactive_elements/eventsComponent";
 import ws from "../js_modules/ws";
 import { findIndexInArray } from "../js_modules/helpers/helpers";
+import { chatComponent } from "../js_modules/reactive_elements/chatComponent";
 
 // routes the response from websocket to various functions for components
 
@@ -188,5 +189,7 @@ export const wsResponseRouter = {
   goingToEvent(payload) {},
   notGoingToEvent(payload) {},
   getEventInfo(payload) {},
-  getChatList(payload) {},
+  getChatList(payload) {
+    chatComponent.value.renderChatList(payload);
+  },
 };
