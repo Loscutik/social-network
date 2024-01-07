@@ -50,8 +50,8 @@ func (dbm *DBModel) AddPost(post *models.Post) (*models.Post, error) {
 	}
 	// TODO may be get date from frontend - it could be more precise
 
-	q := `INSERT INTO posts (id, theme, content, images, category, userID, dateCreate, commentsQuantity, groupID) VALUES (?,?,?,?,?,?,?,?,?)`
-	_, err = dbm.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, strOfCategories, post.Content.UserID, post.Content.DateCreate, 0, groupID)
+	q := `INSERT INTO posts (id, theme, content, images, category, postType, userID, dateCreate, commentsQuantity, groupID) VALUES (?,?,?,?,?,?,?,?,?,?)`
+	_, err = dbm.DB.Exec(q, postID, post.Theme, post.Content.Text, strOfImages, strOfCategories, post.Privacy, post.Content.UserID, post.Content.DateCreate, 0, groupID)
 	if err != nil {
 		return nil, err
 	}
@@ -152,6 +152,7 @@ func (dbm *DBModel) GetPostsLikedByUser(userID string, limit, offset int) ([]*mo
 returns posts belonging to no group
 */
 func (dbm *DBModel) GetPostsNoGroup(userIDForReaction string, limit, offset int) ([]*models.Post, error) {
+	// TODO: get list of close friends, then also get posts by them, ignore other 'friends' posts who are not in the list of 'friends' (postType==2)
 	condition := ` WHERE p.groupID is NULL `
 	arguments := []any{}
 

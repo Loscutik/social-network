@@ -47,7 +47,7 @@ func ReplyRequestToJoinToGroup(app *application.Application, currConnection *wsc
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", group.CreatorID), err)
 	}
 
-	return "requested", nil
+	return groupID, nil
 }
 
 func ReplyInviteToGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
@@ -80,7 +80,7 @@ func ReplyInviteToGroup(app *application.Application, currConnection *wsconnecti
 		return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", userGroup), err)
 	}
 	_, _, err = currConnection.SendMessageToUser(app, userGroup.User, webmodel.NewNotification, note)
-	if err != nil{
+	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", userGroup.User), err)
 	}
 	return userGroup.User, nil
@@ -113,7 +113,7 @@ func ReplyAcceptRequestToJoinGroup(app *application.Application, currConnection 
 		return nil, currConnection.WSError(app, fmt.Sprintf("sending notification to user (id'%s') failed", note.FromUserID.String), err)
 	}
 
-	return "accepted", nil
+	return note.GroupID.String, nil
 }
 
 func ReplyDeclineRequestToJoinGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
