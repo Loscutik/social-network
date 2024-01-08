@@ -3,6 +3,7 @@ package wsconnection
 import (
 	"errors"
 	"fmt"
+	"runtime"
 	"runtime/debug"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
@@ -11,11 +12,19 @@ import (
 
 // WSError sends to the front-end side websocket connection `conn` a message of  type 'ERROR'  with the Payload= `errmessage`. It also logs the `errmessage` and `err` to the app.ErrLog logger.
 func (uc *UsersConnection) WSError(app *application.Application, errMessage string, err error) error {
+	funcName := ""
+	pc, _, _, ok := runtime.Caller(1)
+	details := runtime.FuncForPC(pc)
+	if ok && details != nil {
+		funcName = details.Name()
+	}
+
+	errMessage = funcName + ": " + errMessage
 	app.ErrLog.Output(2, fmt.Sprintf("websocket:: ERROR: %s: %v\nDebug Stack:  %s", errMessage, err, debug.Stack()))
 
 	wsMessage, err := webmodel.CreateJSONMessage(webmodel.ERROR, "serverError", errMessage)
 	if err != nil {
-		errText := fmt.Sprintf("websocket:: can't create serverError WSmessage: %v", err)
+		errText := fmt.Sprintf("websocket:: WSError:can't create serverError WSmessage: %v", err)
 		uc.Client.WriteMessage([]byte(`"` + errText + `"`))
 		app.ErrLog.Output(2, fmt.Sprintf("%s\nDebug Stack:  %s", errText, debug.Stack()))
 		return fmt.Errorf("%s: %#v", errText, err)
