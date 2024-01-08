@@ -100,7 +100,7 @@ func ReplySendMessageToPrivateChat(app *application.Application, currConnection 
 	if err != nil {
 		return nil, currConnection.WSError(app, "sending message to client room failed", err)
 	}
-	
+
 	var memebersNotSentTo []string
 	for _, memberID := range chatMembers {
 		if memberID == currConnection.Session.User.ID {
@@ -122,14 +122,14 @@ func ReplySendMessageToPrivateChat(app *application.Application, currConnection 
 				usersNotSentTo = append(usersNotSentTo, memberID)
 			}
 		}
-
-		for _, userID := range usersNotSentTo {
+		// TODO commented out notification atm for debugging purposes because UNIQUE constraint is preventing it from responing
+		/* for _, userID := range usersNotSentTo {
 			_, err := createNotificationFromUser(app, userID, currConnection.Session.User.ID,
 				webmodel.NOTE_NEW_PRIVATE_MESSAGE, fmt.Sprintf("you have a new message in the chat with %s", currConnection.Session.User.UserName))
 			if err != nil {
 				return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", userID), err)
 			}
-		}
+		} */
 	}
 
 	return "sent", nil // reply to current user

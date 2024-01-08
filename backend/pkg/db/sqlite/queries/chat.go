@@ -50,7 +50,7 @@ func (dbm *DBModel) AddPrivateChatMessage(chatID string, authorID string, conten
 
 	strOfImages := helpers.JoinToNullString(images)
 
-	q := `INSERT INTO chat_messages (id, content, images, chat_membersID, dateCreate) VALUES (?,?,?,?)`
+	q := `INSERT INTO chat_messages (id, content, images, chat_membersID, dateCreate) VALUES (?,?,?,?,?)`
 	_, err = dbm.DB.Exec(q, id, content, strOfImages, chatMembersID, dateCreate)
 	if err != nil {
 		return "", fmt.Errorf("AddPrivateChatMessage exec query failed: %w", err)

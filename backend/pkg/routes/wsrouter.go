@@ -27,7 +27,6 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 		// webmodel.OpenChat:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyOpenPrivateChat)),
 		webmodel.GetChatList: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetChatList)),
 		// webmodel.CloseChat:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCloseChat)),
-		webmodel.ChatPortion: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
 
 		webmodel.CreateGroup:               sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyCreateGroup)),
 		webmodel.GetGroupProfile:           sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyGetGroupProfile)),
@@ -77,6 +76,7 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 func CreateChatWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[string]Replier
 	return wsconnection.WSmux{
 		webmodel.SendMessageToPrivateChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToPrivateChat)),
+		webmodel.ChatPortion:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
 	}
 }
 

@@ -1,18 +1,13 @@
 <script setup>
 
-import { watch } from 'vue';
 import Navbar from '../components/navbars/Navbar.vue';
 import ws from '../js_modules/ws';
-import { verifyComponent } from '../js_modules/reactive_elements/verifyPageView';
-import Chatlist from '../components/chat/Chatlist.vue';
 import LeftEventPageInfoBar from '../components/navbars/LeftEventPageInfoBar.vue';
 import { eventInfo } from '../js_modules/reactive_elements/eventsComponent';
 import { eventsRender } from '../js_modules/reactive_elements/external_view_refs/viewRender';
 import { eventsComponent } from '../js_modules/reactive_elements/eventsComponent';
 import { useRoute } from 'vue-router';
-import { buttonStyle } from '../js_modules/consts';
-
-
+import ChatComponent from "../components/chat/ChatComponent.vue";
 const eventID = useRoute().params.id
 function loadPageData() {
     eventsComponent.value.getEventInfo(eventID)
@@ -54,10 +49,7 @@ function loadPageData() {
         </div>
       </div>
     </div>
-    <Chatlist></Chatlist>
-    <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>
-    <Chat v-if="chatComponent.isChatOpen"/> -->
-
+    <ChatComponent/>
   </div>
     
     

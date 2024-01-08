@@ -1,6 +1,7 @@
 import { ref } from "vue";
 
 export const atBottom = ref(false)
+export const atTop = ref(false);
 
 export function scrollAtBottomListener() {
     document.addEventListener("scroll", function (e) {

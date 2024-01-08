@@ -3,10 +3,10 @@ import Navbar from "../components/navbars/Navbar.vue";
 import { onMounted } from 'vue';
 import ws from '../js_modules/ws';
 import { useRoute } from 'vue-router';
-import Chatlist from '../components/chat/Chatlist.vue';
 import LeftMainPageInfoBar from '../components/navbars/LeftMainPageInfoBar.vue';
 import { searchComponent } from '../js_modules/reactive_elements/searchComponent';
 import SearchResultList from '../components/search/SearchResultList.vue';
+import ChatComponent from "../components/chat/ChatComponent.vue";
   const searchQuery = useRoute().params.id // the current group id of the route
 
   function loadPageData() {
@@ -26,6 +26,6 @@ import SearchResultList from '../components/search/SearchResultList.vue';
       <div id="postArea" class="col-span-6 content-center items-center">
         <SearchResultList></SearchResultList>
       </div>
-      <Chatlist></Chatlist>
+  <ChatComponent/>
   </div>
 </template>

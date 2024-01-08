@@ -21,7 +21,7 @@ import (
 
 const (
 	CREATE_CHAT_URL = "/openChat/"
-	JOIN_CHAT_URL   = "/joinChat"
+	JOIN_CHAT_URL   = "/joinChat/"
 )
 
 const (
@@ -272,7 +272,6 @@ If it failed sends an error response to w.
 func getChat(app *application.Application, w http.ResponseWriter, r *http.Request, currentUserID, goalID, chatType string) (models.Chat, bool) {
 	var chat models.Chat
 	var err error
-	fmt.Println(chatType)
 	switch chatType {
 	case PRIVATE_CHAT:
 		chat, err = controllers.OpenPrivateChat(app, currentUserID, goalID)
