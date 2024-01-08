@@ -41,6 +41,11 @@
       }
     }
   const newPostText="Add new post"
+
+  const openChatWindow = (userID, recipientID) => {
+      chatComponent.value.openChatWindow(userID, recipientID);
+    };
+  
 </script>
 
 <template>
@@ -51,6 +56,7 @@
         <NewPostBox :new-post-text="newPostText"/>
         <PostList></PostList>
       </div>
-      <Chatlist :is-chat-open="chatComponent.isChatOpen"></Chatlist>
+      <Chatlist @open-chat-window="openChatWindow"></Chatlist>
+      <Chat v-if="chatComponent.isChatOpen"></Chat>
   </div>
 </template>

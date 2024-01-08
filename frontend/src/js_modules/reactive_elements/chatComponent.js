@@ -7,9 +7,11 @@ export const chatComponent = ref({
   messages: [],
   isChatOpen: false,
   openChatWindow(userID, recipientID) {
-    this.isChatOpen = !isChatOpen;
-    //if (chatComponent.value.isChatOpen) { //if chat is being opened, then run a function
-      //chatComponent.value.OpenPrivateChat(userID, recipientID);
+    console.log("before", this.isChatOpen)
+    this.isChatOpen = !this.isChatOpen;
+    console.log("after", this.isChatOpen)
+    //if (chatComponent.value.isChatOpen) {
+    //  chatComponent.value.OpenPrivateChat(userID, recipientID);
     //}
   },
   openSpecificChat(userID, recipientID) {
