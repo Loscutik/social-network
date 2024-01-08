@@ -185,7 +185,6 @@ func OpenChat(app *application.Application, wsReplyersSet wsconnection.WSmux) ht
 	return func(w http.ResponseWriter, r *http.Request) {
 		// create chat and join current user to it
 		var err error
-
 		sess, ok := r.Context().Value(CTX_USER).(*session.Session)
 		if !ok {
 			errorhandle.Forbidden(app, w, r, "error getting session from request context")
@@ -206,7 +205,6 @@ func OpenChat(app *application.Application, wsReplyersSet wsconnection.WSmux) ht
 		if !ok {
 			return
 		}
-
 		chatRoom, err := getChatRoom(app.Hub, chat.ID, chatType)
 		if err != nil {
 			errorhandle.BadRequestError(app, w, r, err.Error())
@@ -274,6 +272,7 @@ If it failed sends an error response to w.
 func getChat(app *application.Application, w http.ResponseWriter, r *http.Request, currentUserID, goalID, chatType string) (models.Chat, bool) {
 	var chat models.Chat
 	var err error
+	fmt.Println(chatType)
 	switch chatType {
 	case PRIVATE_CHAT:
 		chat, err = controllers.OpenPrivateChat(app, currentUserID, goalID)

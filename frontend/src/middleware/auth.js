@@ -6,7 +6,7 @@ export default async function checkAuth() {
     const authenticated = await checkSessionID()
     if (authenticated) {
       if (ws.connection.readyState == 0) {
-        ws.launchWebsocket();
+        ws.launchWebsocket('websocket');
       }
       // if ws has not been launched already, launchWebsocket
       return true

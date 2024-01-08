@@ -1,8 +1,6 @@
 <script setup>
-  import { onMounted, watch } from 'vue';
+  import { watch } from 'vue';
   import { chatComponent } from '../../js_modules/reactive_elements/chatComponent';
-  import ws from '../../js_modules/ws';
-  import { useRoute } from 'vue-router';
   import { currentUser } from '../../js_modules/reactive_elements/userComponent';
   
   watch(() => currentUser.value.userInfo.id, userID => { //getChatList when userID changes
@@ -17,7 +15,7 @@
         <p class="font-medium">Friends</p>
       </div>
       <ul class="p-3 overflow-y-auto h-screen">
-        <li v-for="user in chatComponent.chatList" :key="user.id" class="mb-2 flex items-center chatlist cursor-pointer" @click="chatComponent.openChatWindow(currentUser.value.userInfo.id, user.ID)">
+        <li v-for="user in chatComponent.chatList" :key="user.id" class="mb-2 flex items-center chatlist cursor-pointer" @click="chatComponent.openCloseChatWindow(currentUser.userInfo.id, user.id)">
           <img src="/favicon.ico" :alt="user.userName" class="mr-2 h-8 w-8 rounded-full"/>
           <p class="text-sm font-medium">{{ user.userName }}</p>
         </li>
