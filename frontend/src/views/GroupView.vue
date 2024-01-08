@@ -14,9 +14,12 @@ import BlockedPostList from '../components/posts/BlockedPostList.vue';
 import { groupInfoComponent } from '../js_modules/reactive_elements/groupsComponent';
 import JoinGroupButton from '../components/buttons/JoinGroupButton.vue';
 import LeaveGroupButton from '../components/buttons/LeaveGroupButton.vue';
-import { atBottom, scrollAtBottomListener } from '../js_modules/scrollListener';
+import { atBottom, scrollAtBottomListener } from '../js_modules/helpers/scrollListener';
 import AddGroupMemberSearch from '../components/search/AddGroupMemberSearch.vue';
 import RequestedButton from '../components/buttons/RequestedButton.vue';
+import AddEvent from '../components/events/AddEvent.vue';
+import { eventsRender } from '../js_modules/reactive_elements/external_view_refs/viewRender';
+import { eventsComponent } from '../js_modules/reactive_elements/eventsComponent';
 const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
 const groupID = useRoute().params.id // the current group id of the route
   const newPostText="Add post to group"
@@ -38,6 +41,7 @@ const groupID = useRoute().params.id // the current group id of the route
   function loadPageData() {
       getNewPosts()
       scrollAtBottomListener()
+      eventsComponent.value.getGroupEvents(groupID)
   }
   
   watch(()=> verifyComponent.value.finishedVerification, verify => {
@@ -58,18 +62,15 @@ const groupID = useRoute().params.id // the current group id of the route
 
     <Navbar></Navbar>
     
-    <div class="flex flex-row bg-[#faf7f2]">
+    <div class="flex flex-row bg-[#faf7f2] mt-8">
 
       <LeftGroupPageInfoBar></LeftGroupPageInfoBar>
       <div id="allPostData" class="content-center flex flex-col">
-        <span class="ml-60 h-12 pl-12 pr-12">{{ groupInfoComponent.groupInfo.description }}</span>
-        <div v-if="groupMembersComponent.currentMemberStatus==1 && verifyComponent.verified">
-
-          <AddGroupMemberSearch :group-i-d="groupID"></AddGroupMemberSearch>
+        <AddEvent v-if="eventsRender.viewEventForm"></AddEvent>
+        <div v-if="verifyComponent.verified && groupMembersComponent.currentMemberStatus==1" >
           <LeaveGroupButton :group-i-d="groupID"></LeaveGroupButton>
           <NewPostBox :new-post-text="newPostText"/>
           <PostList></PostList>
-          
         </div>
         <div v-else>
           <BlockedPostList></BlockedPostList>

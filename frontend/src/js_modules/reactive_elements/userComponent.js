@@ -2,7 +2,7 @@ import { computed, ref, watch } from "vue";
 import ws from "../ws";
 import { followersComponent } from "./followerComponent";
 import { useRoute } from "vue-router";
-import { convertDateToDateString } from "../helpers";
+import { convertDateToDateString } from "../helpers/helpers";
 
 
 export const currentUser = ref({

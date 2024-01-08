@@ -10,6 +10,8 @@ export const notificationsComponent = ref({
   renderNotifications(payload) {
     if (payload.data!= null) {
       this.notifications = payload.data;
+    } else {
+      this.notifications = []
     }
     
   },

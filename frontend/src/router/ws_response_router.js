@@ -7,6 +7,10 @@ import { postsComponent } from "../js_modules/reactive_elements/postComponent"
 import { searchComponent } from "../js_modules/reactive_elements/searchComponent";
 import { currentUser, userComponent } from "../js_modules/reactive_elements/userComponent"
 import { verifyComponent } from "../js_modules/reactive_elements/verifyPageView";
+import { eventInfo, eventsComponent } from "../js_modules/reactive_elements/eventsComponent";
+import ws from "../js_modules/ws";
+import { findIndexInArray } from "../js_modules/helpers/helpers";
+import { chatComponent } from "../js_modules/reactive_elements/chatComponent";
 
 // routes the response from websocket to various functions for components
 
@@ -67,6 +71,22 @@ export const wsResponseRouter = {
   getGroupProfile(payload) {
     groupInfoComponent.value.renderGroupInfo(payload);
   },
+  inviteToGroup(payload) {
+    console.log(payload);
+    const index = searchComponent.value.searchResults.findIndex((i) => {
+      return i.id === payload.data;
+    });
+    searchComponent.value.searchResults.splice(index, 1);
+  },
+  requestToJoinToGroup(payload) {
+    verifyComponent.value.verifyGroupView(payload.data);
+  },
+  acceptInvitationToGroup(payload) {
+    notificationsComponent.value.getNotifications(
+      currentUser.value.userInfo.id
+    );
+    verifyComponent.value.verifyGroupView(payload.data);
+  },
   //followers
   userFollowers(payload) {
     followersComponent.value.renderFollowers(payload);
@@ -97,6 +117,10 @@ export const wsResponseRouter = {
   acceptFollowRequest(payload) {
     notificationsComponent.value.removeNotification(payload.data.Id);
   },
+  addCloseFriend(payload) {
+    const index = findIndexInArray(searchComponent.value.closeFriendSearchResults, payload.data, 'id');
+    searchComponent.value.closeFriendSearchResults.splice(index, 1)
+  },
   //misc
   setProfileType(payload) {
     userComponent.value.renderProfileType(payload);
@@ -104,7 +128,19 @@ export const wsResponseRouter = {
   verifyGroupView(payload) {
     verifyComponent.value.handleGroupVerification(payload);
   },
-
+  // events
+  getGroupEventsList(payload) {
+    eventsComponent.value.eventsList = payload.data;
+  },
+  getGroupEvent(payload) {
+    eventInfo.value.renderEventInfo(payload);
+  },
+  createGroupEvent(payload) {
+    eventsComponent.value.eventsList.push(payload.data);
+  },
+  setUserOptionForEvent(payload) {
+    eventsComponent.value.getEventInfo(payload.data.eventID);
+  },
   // notifications
   getUserNotifications(payload) {
     notificationsComponent.value.renderNotifications(payload);
@@ -113,12 +149,7 @@ export const wsResponseRouter = {
     notificationsComponent.value.newNotification(payload);
   },
   // WIP
-  acceptInvitationToGroup(payload) {
-    console.log("p");
-    notificationsComponent.value.getNotifications(
-      currentUser.value.userInfo.id
-    );
-  },
+
   declineInvitationToGroup(payload) {
     notificationsComponent.value.getNotifications(
       currentUser.value.userInfo.id
@@ -132,7 +163,9 @@ export const wsResponseRouter = {
   },
   declineRequestToJoinGroup(payload) {
     console.log("p");
-    notificationsComponent.value.getNotifications(currentUser.value.userInfo.id);
+    notificationsComponent.value.getNotifications(
+      currentUser.value.userInfo.id
+    );
   },
   createGroup(payload) {
     groupListComponent.value.renderNewGroup(payload);
@@ -141,6 +174,7 @@ export const wsResponseRouter = {
     // TODO: make it work with requesting/accepting
     window.location.reload();
   },
+
   // TODO
 
   chatPortion(payload) {
@@ -152,22 +186,10 @@ export const wsResponseRouter = {
     "sends a message from another user to current client";
   },
 
-  createEvent(payload) {},
   goingToEvent(payload) {},
   notGoingToEvent(payload) {},
   getEventInfo(payload) {},
-  getChatList(payload) {},
-
-  inviteToGroup(payload) {
-    console.log(payload);
-    const index = searchComponent.value.searchResults.findIndex((i) => {
-      return i.id === payload.data;
-    });
-    searchComponent.value.searchResults.splice(index, 1);
+  getChatList(payload) {
+    chatComponent.value.renderChatList(payload);
   },
-  requestToJoinToGroup(payload) {
-    console.log("yeeee")
-    verifyComponent.value.verifyGroupView(useRoute().params.id)
-  },
-
 };

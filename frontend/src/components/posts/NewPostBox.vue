@@ -23,18 +23,18 @@
             <textarea name="body" placeholder="Content" class="m-2 rounded border-2 border-purple-500 p-2" rows="4" required></textarea>
             <div v-if="useRoute().name!='groups'">
                 <label for="postPrivacy">Select post privacy:</label>
-                    <select name="postPrivacy" id="postPrivacy" >
-                        <option value="public" selected>Public</option> <!-- post is public by default -->
-                        <option value="private">Private</option>
-                        <option value="friends">Friends</option>
+                    <select name="postType" id="postPrivacy" >
+                        <option :value="0" selected>Public</option> <!-- post is public by default -->
+                        <option :value="1">Private</option>
+                        <option :value="2">Friends</option>
                     </select>
             </div>
             
             <label for="postImage">Select an image:</label>
             <input type="file" name="image" placeholder="Select an Image" id="postImage"
-                class="w-full p-3 mb-4 border border-gray-400 rounded" accept="image/*">
+                class="w-full p-3 mb-4 border-2 border-purple-500 rounded" accept="image/*">
             <input v-if="useRoute().name=='groups'" type="hidden" name="groupID" :value="route">
-            <input type="submit" value="Post" :class="'flex hoverButton items-center justify-center text-center font-bold w-50 mt-8 gradient-animation rounded cursor-pointer h-10 text-white'" />
+            <input type="submit" value="Post" :class="'flex hoverButton items-center justify-center text-center font-bold w-52 ml-40 mr-40 mt-8 gradient-animation rounded cursor-pointer h-10 text-white'" />
         </form>
     </div>
 </template>

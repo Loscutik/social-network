@@ -98,9 +98,9 @@ func ReplySendMessageToPrivateChat(app *application.Application, currConnection 
 
 	jsonMessage, usersSentTo, err := currConnection.SendMessageToClientRoom(app, webmodel.InputChatMessage, chatMessage)
 	if err != nil {
-		return nil, currConnection.WSError(app, "sending message failed", err)
+		return nil, currConnection.WSError(app, "sending message to client room failed", err)
 	}
-
+	
 	var memebersNotSentTo []string
 	for _, memberID := range chatMembers {
 		if memberID == currConnection.Session.User.ID {

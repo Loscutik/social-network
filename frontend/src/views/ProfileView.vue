@@ -11,7 +11,7 @@
   import PostList from '../components/posts/PostList.vue';
   import ProfileDataBox from "../components/ProfileDataBox.vue";
   import BlockedPostList from "../components/posts/BlockedPostList.vue";
-  import { atBottom, scrollAtBottomListener } from "../js_modules/scrollListener";
+ import { atBottom, scrollAtBottomListener } from '../js_modules/helpers/scrollListener';
   import {verifyComponent} from "../js_modules/reactive_elements/verifyPageView"
   
   userComponent.value.userInfo.profileImg = "" // to prevent wrong images loading
@@ -47,7 +47,7 @@
   <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
     <div id="pageInfo" class="centerContent flex flex-col bg-[#ffffff] border border-gray-200 rounded mt-16 w-20 h-100">
 
-      <ProfileDataBox ></ProfileDataBox>
+      <ProfileDataBox></ProfileDataBox>
         
     </div>
     <PostList v-if="canSeePosts"></PostList>

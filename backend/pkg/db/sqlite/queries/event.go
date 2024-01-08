@@ -42,7 +42,7 @@ func (dbm *DBModel) AddEventMember(eventID, userID string, mark int) (int, error
 		return 0, fmt.Errorf("AddEventMember: getting a groupMembersID failed: %w", err)
 	}
 
-	q := `INSERT INTO group_event_members (group_eventID, group_membersID, mark) VALUES (?,?,?)`
+	q := `INSERT OR REPLACE INTO group_event_members (group_eventID, group_membersID, mark) VALUES (?,?,?)` // maybe it works?
 	res, err := dbm.DB.Exec(q, eventID, groupMembersID, mark)
 	if err != nil {
 		return 0, fmt.Errorf("AddEventMember: exec query failed: %w", err)

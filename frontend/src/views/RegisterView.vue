@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue';
 import { sendRegister } from '../js_modules/requests.js';
-import { encodeImageFileAsURL, formToObj } from '../js_modules/helpers';
     let error = ref()
     async function handleRegister(e) {
         

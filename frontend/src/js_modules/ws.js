@@ -1,6 +1,6 @@
 import { ref } from "vue";
 import { payloadModel } from "./models/payloadModel";
-import { wsResponseRouter } from "../router/ws_router";
+import { wsResponseRouter } from "../router/ws_response_router";
 
 class Socket {
     constructor() {

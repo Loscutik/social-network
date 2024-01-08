@@ -11,6 +11,7 @@ type Post struct {
 	DateCreate time.Time `json:"date,omitempty"`
 	GroupID    string    `json:"groupID,omitempty"`
 	Image      string    `json:"postImage,omitempty"`
+	PostType   int       `json:"postType,omitempty"`
 }
 
 func (p *Post) Validate() string {

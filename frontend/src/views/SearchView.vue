@@ -20,7 +20,7 @@ import SearchResultList from '../components/search/SearchResultList.vue';
 </script>
 
 <template>
-    <div class="page-content bg-[#faf7f2] grid grid-cols-10">
+    <div class="page-content grid grid-cols-10">
       <Navbar class="col-span-10"></Navbar>
       <LeftMainPageInfoBar class="col-span-2"></LeftMainPageInfoBar>
       <div id="postArea" class="col-span-6 content-center items-center">

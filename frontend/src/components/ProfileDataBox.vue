@@ -31,11 +31,12 @@ const followingAmount = computed(() => followersComponent.value.following == nul
       {{ userComponent.userInfo.firstName }} 
       <span> {{ userComponent.userInfo.userName }} </span> 
       {{ userComponent.userInfo.lastName }} 
-      <i class="material-icons text-gray-400">edit</i>
     </p>
+    <div class="flex flex-row justify-center items-center mt-4">
         <button class="text-center text-sm" @click="followersComponent.displayFollowerBar">{{ followerAmount }} followers</button>
-        <span>|</span> 
+        <span class="mr-2 ml-2">|</span> 
         <button class="text-center text-sm" @click="followersComponent.displayFollowingBar">{{ followingAmount }} following</button>
+      </div>
         <div class="border border-gray-300 rounded ml-40 mr-40 mt-10 mb-10 p-8 text-gray-900">
           <p><i class="material-icons text-gray-400 mr-1">mail</i> {{ userComponent.userInfo.email }}</p>
           <p><i class="material-icons text-gray-400 mr-1">cake</i> {{ userComponent.userInfo.dateOfBirth }}</p>

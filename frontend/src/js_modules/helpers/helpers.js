@@ -1,4 +1,4 @@
-import { postsComponent } from "./reactive_elements/postComponent";
+import { postsComponent } from "../reactive_elements/postComponent";
 
 export async function formToObj(ev) {
     const formObj = {}
@@ -48,9 +48,18 @@ export function encodeImageFileAsURL(file) {
   return new Promise(resolve => {
     reader.onloadend = function () {
         resolve(reader.result)
-        console.log("file converted to base64")
     };
     reader.readAsDataURL(file);
   })
 }
 
+export function findIndexInArray(array, item, argumentToCompare) {
+  const index = array.findIndex((i) => {
+    if (argumentToCompare!= undefined) {
+      return i[argumentToCompare] === item;
+    } else {
+      return i === item
+    }
+  });
+  return index
+}

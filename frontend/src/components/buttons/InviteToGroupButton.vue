@@ -14,5 +14,5 @@ function inviteToGroup() {
 </script>
 
 <template>
-    <button @click="inviteToGroup" class=" gradient-animation text-white rounded-full">Invite To Group</button>
+    <button @click="inviteToGroup" class="gradient-animation ml-2 pl-2 pr-2 text-white rounded">Invite To Group</button>
 </template>

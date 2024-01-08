@@ -1,4 +1,4 @@
-import { formToObj } from "./helpers"
+import { formToObj } from "./helpers/helpers"
 import { postsComponent } from "./reactive_elements/postComponent"
 
 export async function sendLogin(event) {
@@ -51,7 +51,7 @@ export async function sendRegister(event) {
     }
 }
 
-export async function submitPostImg(image, postID, imageType) {
+export async function submitPostImg(image, postID) {
     const payload = {image:image,postID:postID}
     const init = {
         
@@ -61,10 +61,8 @@ export async function submitPostImg(image, postID, imageType) {
     try {
       const resp = await fetch("http://localhost:8000/submitPostImg", init);
       if (resp.ok) {
-        // adding image to post after adding new post
-        const postImageURL = `img/post/${postID}.${imageType}`;
-        const objIndex = postsComponent.value.posts.findIndex((post) => post.id == postID);
-        postsComponent.value.posts[objIndex].image = postImageURL;
+        const parsed = await resp.json()
+        return parsed
       } else {
         const parsedResp = await resp.json();
         throw new Error(parsedResp);

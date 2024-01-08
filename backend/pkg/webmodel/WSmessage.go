@@ -74,6 +74,8 @@ const (
 
 	LikePost = "likePost"
 
+	AddCloseFriend = "addCloseFriend"
+
 	// verification
 	VerifyGroupView = "verifyGroupView"
 )

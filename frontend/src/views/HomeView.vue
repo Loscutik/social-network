@@ -10,7 +10,7 @@
   import { useRoute } from 'vue-router';
   import { postsComponent } from '../js_modules/reactive_elements/postComponent';
   import PostList from '../components/posts/PostList.vue';
-  import {atBottom, scrollAtBottomListener} from '../js_modules/scrollListener'
+ import { atBottom, scrollAtBottomListener } from '../js_modules/helpers/scrollListener';
   const route = useRoute().params.id // the current id of the route
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts
@@ -46,7 +46,7 @@
   <div class="page-content bg-[#faf7f2] grid grid-cols-10" @scroll="onScroll">
       <Navbar class="col-span-10"></Navbar>
       <LeftInfoBar class="col-span-2"></LeftInfoBar>
-      <div id="postArea" class="col-span-6 content-center items-center" >
+      <div id="postArea" class="col-span-6 content-center items-center mt-16" >
         <NewPostBox :new-post-text="newPostText"/>
         <PostList></PostList>
       </div>
