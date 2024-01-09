@@ -190,7 +190,7 @@ func (dbm *DBModel) GetPostsInGroup(groupID string, userIDForReaction string, li
 }
 
 func (dbm *DBModel) GetUserPosts(userID string, userIDForReaction string, limit, offset int) ([]*models.Post, error) {
-	condition := ` WHERE p.userID=? `
+	condition := ` WHERE p.userID=? AND pType is NOT NULL `
 	arguments := []any{userID}
 
 	return dbm.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)

@@ -510,12 +510,13 @@ func TestGetPosts(t *testing.T) {
 	f := queries.DBModel{DB: db}
 
 	testCases := []struct {
-		groupID, userID string
+		groupID, currUserID,authorID string
 		exp             []*models.Post
 	}{
 		{
 			groupID: "",
-			userID:  "1",
+			authorID: "",
+			currUserID:  "1",
 			exp: []*models.Post{
 				{ID: "8", Theme: "Post with comments", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
 				{ID: "7", Theme: "Wise Kaa", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
@@ -536,7 +537,8 @@ func TestGetPosts(t *testing.T) {
 		},
 		{
 			groupID: "",
-			userID:  "2",
+			authorID: "",
+			currUserID:  "2",
 			exp: []*models.Post{
 				{ID: "8", Theme: "Post with comments", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
 				{ID: "7", Theme: "Wise Kaa", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
@@ -557,7 +559,8 @@ func TestGetPosts(t *testing.T) {
 		},
 		{
 			groupID: "",
-			userID:  "3",
+			authorID: "",
+			currUserID:  "3",
 			exp: []*models.Post{
 				{ID: "8", Theme: "Post with comments", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
 				{ID: "7", Theme: "Wise Kaa", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
@@ -577,7 +580,8 @@ func TestGetPosts(t *testing.T) {
 		},
 		{
 			groupID: "",
-			userID:  "4",
+			authorID: "",
+			currUserID:  "4",
 			exp: []*models.Post{
 				{ID: "8", Theme: "Post with comments", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
 				{ID: "7", Theme: "Wise Kaa", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
@@ -593,7 +597,8 @@ func TestGetPosts(t *testing.T) {
 		},
 		{
 			groupID: "1",
-			userID:  "2",
+			authorID: "",
+			currUserID:  "2",
 			exp: []*models.Post{
 				{ID: "gr2", Theme: "postingr1#2", Content: models.Content{UserID: "3"}, GroupID: "1", Privacy: 0},
 				{ID: "gr1", Theme: "postingr1#1", Content: models.Content{UserID: "2"}, GroupID: "1", Privacy: 0},
@@ -601,30 +606,88 @@ func TestGetPosts(t *testing.T) {
 		},
 		{
 			groupID: "1",
-			userID:  "1",
+			authorID: "",
+			currUserID:  "1",
 			exp: []*models.Post{
 				{ID: "gr2", Theme: "postingr1#2", Content: models.Content{UserID: "3"}, GroupID: "1", Privacy: 0},
 				{ID: "gr1", Theme: "postingr1#1", Content: models.Content{UserID: "2"}, GroupID: "1", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "1",
+			currUserID:  "1",
+			exp: []*models.Post{
+				{ID: "6", Theme: "Seamus", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "5", Theme: "My parrot", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "fr2", Theme: "postForFriend1#2", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "pr2", Theme: "postPrivate1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 1},
+				{ID: "fr1", Theme: "postForFriend1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "1", Theme: "cats", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "2",
+			currUserID:  "2",
+			exp: []*models.Post{
+				{ID: "8", Theme: "Post with comments", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "4", Theme: "My dog", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "fr3", Theme: "postForFriend2#1", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 2},
+				{ID: "fr4", Theme: "postForFriend2#2", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 2},
+				{ID: "pr1", Theme: "postPrivate2#1", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 1},
+				{ID: "2", Theme: "dogs", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "gr1", Theme: "postingr1#1", Content: models.Content{UserID: "2"}, GroupID: "1", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "1",
+			currUserID:  "3",
+			exp: []*models.Post{
+				{ID: "6", Theme: "Seamus", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "5", Theme: "My parrot", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "fr2", Theme: "postForFriend1#2", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "pr2", Theme: "postPrivate1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 1},
+				{ID: "fr1", Theme: "postForFriend1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "1", Theme: "cats", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "3",
+			currUserID:  "4",
+			exp: []*models.Post{
+				{ID: "7", Theme: "Wise Kaa", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "3", Theme: "My cat", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "gr2", Theme: "postingr1#2", Content: models.Content{UserID: "3"}, GroupID: "1", Privacy: 0},
 			},
 		},
 	}
 
 	for i, test := range testCases {
 		var posts []*models.Post
-		if test.groupID == "" {
-			posts, err = f.GetPostsNoGroup(test.userID, 20, 0)
+		if test.groupID == "" && test.authorID == ""  {
+			posts, err = f.GetPostsNoGroup(test.currUserID, 20, 0)
 			if err != nil {
 				t.Fatal(err)
 			}
-		} else {
-			posts, err = f.GetPostsInGroup(test.groupID, test.userID, 20, 0)
+		} 
+		if test.groupID != "" && test.authorID == ""  {
+			posts, err = f.GetPostsInGroup(test.groupID, test.currUserID, 20, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		if test.groupID == "" && test.authorID != ""  {
+			posts, err = f.GetUserPosts(test.authorID, test.currUserID, 20, 0)
 			if err != nil {
 				t.Fatal(err)
 			}
 		}
 
 		if !comparePosts(posts, test.exp) {
-			t.Fatalf("Test# %d (userID %s, groupID %s): \nExpected-----\n %s, \n\ngot----------\n %s", i, test.userID, test.groupID, stringPosts(test.exp), stringPosts(posts))
+			t.Fatalf("Test# %d (userID %s, groupID %s): \nExpected-----\n %s, \n\ngot----------\n %s", i, test.currUserID, test.groupID, stringPosts(test.exp), stringPosts(posts))
 		}
 
 	}
