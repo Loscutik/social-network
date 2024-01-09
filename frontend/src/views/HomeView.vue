@@ -44,7 +44,7 @@
 </script>
 
 <template>
-  <div class="page-content bg-[#faf7f2] grid grid-cols-10" @scroll="onScroll">
+  <div class="page-content bg-[#f7f7f7] grid grid-cols-10" @scroll="onScroll">
       <Navbar class="col-span-10"></Navbar>
       <LeftInfoBar class="col-span-2"></LeftInfoBar>
       <div id="postArea" class="col-span-6 content-center items-center mt-16" >

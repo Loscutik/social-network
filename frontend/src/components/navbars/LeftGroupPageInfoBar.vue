@@ -26,11 +26,11 @@ import GroupMemberList from './navbar_components/group_info_components/GroupMemb
         </div>
         <EventList/>
         <div @click="groupPageRender.viewAdminList = !groupPageRender.viewAdminList" class="flex bg-[#1e0c48] cursor-pointer items-center shadow-md pl-2 font-merriweather text-white h-12">
-          <i class="material-icons mr-4" title="Administration">person</i>     
+          <i class="material-icons mr-4" title="Administration">admin_panel_settings</i>     
           <p class="font-medium">Administrators</p>
         </div>
         <AdminList/>
-        <div class="flex bg-[#1e0c48] cursor-pointer items-center shadow-md pl-2 font-merriweather text-white h-12">
+        <div class="flex bg-[#0f0624] cursor-pointer items-center shadow-md pl-2 font-merriweather text-white h-12">
           <i class="material-icons mr-4" title="Administration">person</i>     
           <p class="font-medium">Members</p>
         </div>
