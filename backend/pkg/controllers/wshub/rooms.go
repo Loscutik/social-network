@@ -134,6 +134,21 @@ func (r *Room) DeleteClient(client *Client) {
 	}
 }
 
+func (r *Room) GetUsersInRoom() []struct{ID, UserName string} {
+	r.Clients.RLock()
+	defer r.Clients.RUnlock()
+	
+	users:=make ([]struct{ID, UserName string},len (r.Clients.items))
+	i:=0
+	for _, client := range r.Clients.items {
+		users[i].ID=client.UserID
+		users[i].UserName=client.UserName
+		i++
+	}
+
+	return users
+}
+
 func (r *Room) String() string {
 	return fmt.Sprintf("id: %s", r.ID)
 }

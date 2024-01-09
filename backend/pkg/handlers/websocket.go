@@ -136,7 +136,7 @@ func IndexWs(app *application.Application, wsReplyersSet wsconnection.WSmux) htt
 		app.InfoLog.Printf("connection %p to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
 		// the connection will be closed in WritePump or ReadPump functions
 
-		client, ok := wshub.NewClient(app.Hub, sess.User.ID, app.Hub.UniRoom, conn, nil, nil)
+		client, ok := wshub.NewClient(app.Hub, sess.User.ID, sess.User.UserName, app.Hub.UniRoom, conn, nil, nil)
 		if !ok {
 			errorhandle.ServerError(app, w, r, "cant create a client in Universal room", errors.New("universal room does not exist"))
 			return
@@ -218,7 +218,7 @@ func OpenChat(app *application.Application, wsReplyersSet wsconnection.WSmux) ht
 		}
 		app.InfoLog.Printf("connection %p to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
 
-		client, ok := wshub.NewClient(app.Hub, sess.User.ID, chatRoom, conn, nil, nil)
+		client, ok := wshub.NewClient(app.Hub, sess.User.ID, sess.User.UserName, chatRoom, conn, nil, nil)
 		if !ok {
 			errorhandle.ServerError(app, w, r, "cant create a client:", fmt.Errorf("room id '%s' does not exist", chatRoom.ID))
 			return
@@ -236,9 +236,13 @@ func OpenChat(app *application.Application, wsReplyersSet wsconnection.WSmux) ht
 
 		go currentConnection.ReadPump(app)
 
-		app.InfoLog.Printf("User '%s' opened %s chat id '%s'.", sess.User, chatType, chat.ID)
+		err = controllers.SendChattingUsers(app, currentConnection)
+			if err != nil && !errors.Is(err, webmodel.ErrWarning) {
+				logErrorAndCloseConn(app, conn, "sending chatting users failed", err)
+				return
+			}
 
-		// TODO send message to correspondent online user(s) "chatStaretd {chatID (G<groupID>||P<chatID>), currentUserID}"
+		app.InfoLog.Printf("User '%s' opened %s chat id '%s'.", sess.User, chatType, chat.ID)
 	}
 }
 
@@ -282,7 +286,7 @@ func getChat(app *application.Application, w http.ResponseWriter, r *http.Reques
 	case GROUP_CHAT:
 		chat, err = controllers.OpenGroupChat(app, goalID)
 		if err != nil {
-			errorhandle.ServerError(app, w, r, "error creating private chat", err)
+			errorhandle.ServerError(app, w, r, "error creating group chat", err)
 			return chat, false
 		}
 	default:
@@ -303,67 +307,69 @@ func getChatRoom(hub *wshub.Hub, chatID string, chatType string) (*wshub.Room, e
 		if !ok {
 			return nil, fmt.Errorf("private chat id '%s' was already created, try again", chatID)
 		}
-	} else {
-		if chatType == GROUP_CHAT {
-			return nil, fmt.Errorf("group chat for group id '%s' is already open", chatID)
-		}
-	}
+	} 
+	// TODO delete it (trying to rid of joinChat (that block was used with joinChat))
+	// else { 
+	// 	if chatType == GROUP_CHAT {
+	// 		return nil, fmt.Errorf("group chat for group id '%s' is already open", chatID)
+	// 	}
+	// }
 	return chatRoom, nil
 }
 
-func JoinGroupChat(app *application.Application, wsReplyersSet wsconnection.WSmux) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		// create chat and join current user to it
-		var err error
+// func JoinGroupChat(app *application.Application, wsReplyersSet wsconnection.WSmux) http.HandlerFunc {
+// 	return func(w http.ResponseWriter, r *http.Request) {
+// 		// create chat and join current user to it
+// 		var err error
 
-		sess, ok := r.Context().Value(CTX_USER).(*session.Session)
-		if !ok {
-			errorhandle.Forbidden(app, w, r, "error getting session from request context")
-			return
-		}
-		if !sess.IsLoggedin() {
-			errorhandle.Forbidden(app, w, r, "unauthorized session in request context")
-			return
-		}
+// 		sess, ok := r.Context().Value(CTX_USER).(*session.Session)
+// 		if !ok {
+// 			errorhandle.Forbidden(app, w, r, "error getting session from request context")
+// 			return
+// 		}
+// 		if !sess.IsLoggedin() {
+// 			errorhandle.Forbidden(app, w, r, "unauthorized session in request context")
+// 			return
+// 		}
 
-		groupID := r.URL.Query().Get("id")
-		if groupID == "" {
-			errorhandle.BadRequestError(app, w, r, "cant join to chat: no id specified for group")
-			return
-		}
+// 		groupID := r.URL.Query().Get("id")
+// 		if groupID == "" {
+// 			errorhandle.BadRequestError(app, w, r, "cant join to chat: no id specified for group")
+// 			return
+// 		}
 
-		chatRoom, ok := app.Hub.GetRoom(groupID)
-		if !ok {
-			errorhandle.BadRequestError(app, w, r, fmt.Sprintf("cant join to chat: room id '%s' is not registred in the Hub", groupID))
-			return
-		}
+// 		chatRoom, ok := app.Hub.GetRoom(groupID)
+// 		if !ok {
+// 			errorhandle.BadRequestError(app, w, r, fmt.Sprintf("cant join to chat: room id '%s' is not registred in the Hub", groupID))
+// 			return
+// 		}
 
-		conn, err := app.Upgrader.Upgrade(w, r, nil)
-		if err != nil {
-			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
-			return
-		}
-		app.InfoLog.Printf("connection %p to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
+// 		conn, err := app.Upgrader.Upgrade(w, r, nil)
+// 		if err != nil {
+// 			errorhandle.ServerError(app, w, r, "Upgrade failed:", err)
+// 			return
+// 		}
+// 		app.InfoLog.Printf("connection %p to '%s' is upgraded to the WebSocket protocol", conn, r.URL.Path)
 
-		client, ok := wshub.NewClient(app.Hub, sess.User.ID, chatRoom, conn, nil, nil)
-		if !ok {
-			errorhandle.ServerError(app, w, r, "cant create a client:", fmt.Errorf("room id '%s' does not exist", groupID))
-			return
-		}
-		currentConnection := &wsconnection.UsersConnection{
-			Session:  sess,
-			Client:   client,
-			Repliers: wsReplyersSet,
-		}
-		// the connection will be closed in WritePump or ReadPump functions
-		app.InfoLog.Printf("New client in room '%s' is created: %s", chatRoom, currentConnection.Client)
+// 		client, ok := wshub.NewClient(app.Hub, sess.User.ID, sess.User.UserName, chatRoom, conn, nil, nil)
+// 		if !ok {
+// 			errorhandle.ServerError(app, w, r, "cant create a client:", fmt.Errorf("room id '%s' does not exist", groupID))
+// 			return
+// 		}
+// 		currentConnection := &wsconnection.UsersConnection{
+// 			Session:  sess,
+// 			Client:   client,
+// 			Repliers: wsReplyersSet,
+// 		}
+// 		// the connection will be closed in WritePump or ReadPump functions
+// 		app.InfoLog.Printf("New client in room '%s' is created: %s", chatRoom, currentConnection.Client)
 
-		go currentConnection.WritePump(app)
+// 		go currentConnection.WritePump(app)
 
-		go currentConnection.ReadPump(app)
+// 		go currentConnection.ReadPump(app)
 
-		app.InfoLog.Printf("User '%s' joined to chat id '%s'.", sess.User, chatRoom.ID)
+// 		app.InfoLog.Printf("User '%s' joined to chat id '%s'.", sess.User, chatRoom.ID)
 
-		// TODO send message to the room {"userJoinChat" userID}
-	}
-}
+// 		// TODO send message to the room {"userJoinChat" userID}
+// 	}
+// }

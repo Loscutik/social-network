@@ -32,7 +32,7 @@ func ReplyCreateGroup(app *application.Application, currConnection *wsconnection
 		ID:          id,
 		Name:        groupData.Title,
 		Description: groupData.Description,
-		CreatorID:   currConnection.Session.User.ID,
+		CreatorID:   currConnection.Client.UserID,
 		DateCreate:  groupData.DateCreate,
 		Members: []models.UserBase{
 			*currConnection.Session.User,
@@ -82,10 +82,10 @@ func ReplyUserGroups(app *application.Application, currConnection *wsconnection.
 /* saves new group in DB and returns its ID */
 func saveGroupToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, groupData webmodel.Group) (string, error) {
 	var err error
-	id, err := app.DBModel.CreateGroup(groupData.Title, groupData.Description, currConnection.Session.User.ID, groupData.DateCreate)
+	id, err := app.DBModel.CreateGroup(groupData.Title, groupData.Description, currConnection.Client.UserID, groupData.DateCreate)
 	if err != nil {
 		return "", handleErrAddToDB(app, currConnection, message,
-			fmt.Sprintf("a new group '%s' created by userID '%s'", groupData.Title, currConnection.Session.User.ID), err)
+			fmt.Sprintf("a new group '%s' created by userID '%s'", groupData.Title, currConnection.Client.UserID), err)
 	}
 
 	app.InfoLog.Printf("New Group '%s' is created. id: '%s'", groupData.Title, id)

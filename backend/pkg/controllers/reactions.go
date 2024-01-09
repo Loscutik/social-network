@@ -38,9 +38,9 @@ func ReplyReaction(app *application.Application, currConnection *wsconnection.Us
 	var react liker.Liker
 	switch reactionData.MessageType {
 	case models.POST:
-		react = liker.NewLikePost(currConnection.Session.User.ID, currConnection.Session.User.UserName, reactionData)
+		react = liker.NewLikePost(currConnection.Client.UserID, currConnection.Client.UserName, reactionData)
 	case models.COMMENT:
-		react = liker.NewLikePost(currConnection.Session.User.ID, currConnection.Session.User.UserName, reactionData)
+		react = liker.NewLikePost(currConnection.Client.UserID, currConnection.Client.UserName, reactionData)
 	default:
 		return nil, currConnection.WSError(app, fmt.Sprintf("unexpected message type in reaction request %s", reactionData.MessageType), errors.New("unexpected message type"))
 	}

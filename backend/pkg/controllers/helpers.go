@@ -18,11 +18,10 @@ import (
 gets a post from DB by its ID
 */
 func getPost(app *application.Application, currConnection *wsconnection.UsersConnection, postId string, message webmodel.WSMessage) (*models.Post, error) {
-	post, err := app.DBModel.GetPostByID(postId, currConnection.Session.User.ID)
+	post, err := app.DBModel.GetPostByID(postId, currConnection.Client.UserID)
 	if err != nil {
 		return nil, handleErrGetFromDBByID(app, currConnection, message, "post", postId, err)
 	}
-	
 
 	return post, nil
 }

@@ -35,8 +35,8 @@ func ReplyNewPost(app *application.Application, currConnection *wsconnection.Use
 func savePostToDB(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage, postData webmodel.Post) (*models.Post, error) {
 	// dateCreate := postData.DateCreate //TODO get date from FrontEnd
 	post := createPostFromWebModelPost(postData)
-	post.Content.UserID = currConnection.Session.User.ID
-	post.Content.UserName = currConnection.Session.User.UserName
+	post.Content.UserID = currConnection.Client.UserID
+	post.Content.UserName = currConnection.Client.UserName
 
 	var err error
 	post, err = app.DBModel.AddPost(post)

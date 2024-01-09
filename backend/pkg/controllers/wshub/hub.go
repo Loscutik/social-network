@@ -203,19 +203,6 @@ func (h *Hub) GetOnlineUsers() MapID {
 	return usersID
 }
 
-func (h *Hub) GetOnlineStatusForUsers() MapID {
-	usersID := make(MapID, h.UniRoom.Clients.Len())
-	h.UniRoom.Clients.RLock()
-	defer h.UniRoom.Clients.RUnlock()
-	for userID, client := range h.UniRoom.Clients.items {
-		if userID != "" {
-			usersID[userID] = client
-		}
-	}
-
-	return usersID
-}
-
 func (h *Hub) IsUserOnline(userID string) bool {
 	h.rooms.RLock()
 	defer h.rooms.RUnlock()

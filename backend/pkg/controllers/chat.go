@@ -16,18 +16,18 @@ import (
 sends list of the current user's followers and followings
 */
 func ReplyGetChatList(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	follows, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
+	follows, err := app.DBModel.GetFollows(currConnection.Client.UserID)
 	if err != nil {
 		return nil, currConnection.WSError(app, "ReplyGetChatList: Failed to get search data from database", err)
 	}
-	groups, _ := app.DBModel.GetListOfUserGroups(currConnection.Session.User.ID)
+	groups, _ := app.DBModel.GetListOfUserGroups(currConnection.Client.UserID)
 	chats := []models.Chat{}
 	for _, user := range follows { // list of followers/following
-		chat := models.Chat{ID: user.ID, Name: user.UserName, Type: 0}
+		chat := models.Chat{ID: user.ID, Name: user.UserName, Type: models.PRIVATE_CHAT}
 		chats = append(chats, chat)
 	}
 	for _, group := range groups { // list of user's groups
-		chat := models.Chat{ID: group.ID, Name: group.Name, Type: 1}
+		chat := models.Chat{ID: group.ID, Name: group.Name, Type: models.GROUP_CHAT}
 		chats = append(chats, chat)
 	}
 	return chats, nil
@@ -40,7 +40,7 @@ used in OpenChat handler (to request /openChat/private?id=<recepientID>, userID 
 func OpenPrivateChat(app *application.Application, userID, recepientID string) (models.Chat, error) {
 	chat, err := app.DBModel.GetPrivateChat(userID, recepientID)
 	if errors.Is(err, models.ErrNoRecords) {
-		return createChat(app, userID, recepientID)
+		return newPrivateChat(app, userID, recepientID)
 	}
 	if err != nil {
 		return models.Chat{}, fmt.Errorf("OpenPrivateChat: get the chat id from DB failed: %v", err)
@@ -53,7 +53,7 @@ func OpenPrivateChat(app *application.Application, userID, recepientID string) (
 
 	return chat, nil
 }
-
+ 
 /*
 	gets group chat from DB along with its CHAT_MESSAGES_PORTION(10) last messages.
 
@@ -97,10 +97,10 @@ func ReplySendMessageToPrivateChat(app *application.Application, currConnection 
 		return nil, currConnection.WSError(app, "get chat members from DB failed", err)
 	}
 
-	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.Room.ID, currConnection.Session.User.ID, chatMessage.Content, nil, chatMessage.DateCreate)
+	id, err := app.DBModel.AddPrivateChatMessage(currConnection.Client.Room.ID, currConnection.Client.UserID, chatMessage.Content, nil, chatMessage.DateCreate)
 	if err != nil {
 		return nil, handleErrAddToDB(app, currConnection, message,
-			fmt.Sprintf("chat message ('%s') from userID '%s'", chatMessage.Content, currConnection.Session.User.ID), err)
+			fmt.Sprintf("chat message ('%s') from userID '%s'", chatMessage.Content, currConnection.Client.UserID), err)
 	}
 
 	chatMessage = fillInChatMessage(app, currConnection, chatMessage, id) // create a new ws message with type webmodel.InputChatMessage
@@ -112,7 +112,7 @@ func ReplySendMessageToPrivateChat(app *application.Application, currConnection 
 
 	var memebersNotSentTo []string
 	for _, memberID := range chatMembers {
-		if memberID == currConnection.Session.User.ID {
+		if memberID == currConnection.Client.UserID {
 			continue
 		}
 		if _, ok := usersSentTo[memberID]; !ok {
@@ -133,8 +133,8 @@ func ReplySendMessageToPrivateChat(app *application.Application, currConnection 
 		}
 		// TODO commented out notification atm for debugging purposes because UNIQUE constraint is preventing it from responing
 		/* for _, userID := range usersNotSentTo {
-			_, err := createNotificationFromUser(app, userID, currConnection.Session.User.ID,
-				webmodel.NOTE_NEW_PRIVATE_MESSAGE, fmt.Sprintf("you have a new message in the chat with %s", currConnection.Session.User.UserName))
+			_, err := createNotificationFromUser(app, userID, currConnection.Client.UserID,
+				webmodel.NOTE_NEW_PRIVATE_MESSAGE, fmt.Sprintf("you have a new message in the chat with %s", currConnection.Client.UserName))
 			if err != nil {
 				return nil, handleErrAddToDB(app, currConnection, message, fmt.Sprintf("notification for user (id'%s')", userID), err)
 			}
@@ -170,7 +170,7 @@ func ReplyChatPortion(app *application.Application, currConnection *wsconnection
 creates and saves in DB a new chat.
 Used in OpenPrivateChat function
 */
-func createChat(app *application.Application, userID, recepientID string) (models.Chat, error) {
+func newPrivateChat(app *application.Application, userID, recepientID string) (models.Chat, error) {
 	chat, err := app.DBModel.CreatePrivateChat(userID, recepientID)
 	if err != nil {
 		return chat, fmt.Errorf("creating a chat between users id '%s' and '%s' failed: %v", userID, recepientID, err)
@@ -186,8 +186,8 @@ used in ReplySendMessageToChat
 */
 func fillInChatMessage(app *application.Application, currConnection *wsconnection.UsersConnection, chatMessage webmodel.ChatMessage, messageID string) webmodel.ChatMessage {
 	chatMessage.MessageID = messageID
-	chatMessage.UserID = currConnection.Session.User.ID
-	chatMessage.UserName = currConnection.Session.User.UserName
+	chatMessage.UserID = currConnection.Client.UserID
+	chatMessage.UserName = currConnection.Client.UserName
 	chatMessage.DateCreate = time.Now()
 	return chatMessage
 }

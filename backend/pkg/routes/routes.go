@@ -62,7 +62,7 @@ func CreateAPIroutes(mux *http.ServeMux, app *application.Application, wsHandler
 	mux.Handle("/submitComment", routerMiddleware(app, handlers.SubmitComment(app)))
 	mux.Handle("/websocket", routerMiddleware(app, handlers.IndexWs(app, wsHandlers[WS_REPLYERS_UNI])))                  // websocket stuff here
 	mux.Handle(handlers.CREATE_CHAT_URL, routerMiddleware(app, handlers.OpenChat(app, wsHandlers[WS_REPLYERS_CHAT])))    // websocket stuff here
-	mux.Handle(handlers.JOIN_CHAT_URL, routerMiddleware(app, handlers.JoinGroupChat(app, wsHandlers[WS_REPLYERS_CHAT]))) // websocket stuff here
+	//mux.Handle(handlers.JOIN_CHAT_URL, routerMiddleware(app, handlers.JoinGroupChat(app, wsHandlers[WS_REPLYERS_CHAT]))) // websocket stuff here
 	mux.Handle("/checkAuth", routerMiddleware(app, passAuth()))                                                          // for initial page loading to check if a user is logged in
 	return mux
 }

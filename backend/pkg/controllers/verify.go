@@ -18,7 +18,7 @@ func ReplyVerifyGroupView(app *application.Application, currConnection *wsconnec
 	if webmodel.IsEmpty(groupID) {
 		return nil, currConnection.WSBadRequest(app, message, "groupID is empty")
 	}
-	userID := currConnection.Session.User.ID
+	userID := currConnection.Client.UserID
 
 	memberStatus, err := app.DBModel.CheckGroupMemberStatus(groupID, userID)
 	if err != nil {

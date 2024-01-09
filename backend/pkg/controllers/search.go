@@ -26,7 +26,7 @@ func ReplySearchUsersNotFriends(app *application.Application, currConnection *ws
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for GroupUser  '%s'", message.Payload), err)
 	}
-	userID := currConnection.Session.User.ID
+	userID := currConnection.Client.UserID
 
 	results, err := app.DBModel.GetListOfUsersNotFriends(searchQuery, userID)
 	if err != nil {
@@ -35,7 +35,6 @@ func ReplySearchUsersNotFriends(app *application.Application, currConnection *ws
 
 	return results, nil
 }
-
 
 func ReplySearchUsersNotInGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	searchQuery, err := parse.PayloadToGroupUser(message.Payload)
@@ -55,4 +54,3 @@ func ReplySearchUsersNotInGroup(app *application.Application, currConnection *ws
 
 	return results, nil
 }
-

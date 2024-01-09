@@ -20,12 +20,34 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 
 	err := sendOnlineUsersToCurrentUser(app, currConnection, onlineUsers)
 	if err != nil && !errors.Is(err, webmodel.ErrWarning) {
-		return currConnection.WSError(app, fmt.Sprintf("send list of online users to the user %s faild", currConnection.Session.User), err)
+		return currConnection.WSError(app, fmt.Sprintf("sending list of online users to the user %s faild", currConnection.Session.User), err)
 	}
 
-	// send the new online user to the them followers/ings
+	// send the new online user to their followers/ings
 
-	err = SendUserStatusToUsers(app, webmodel.UserOnline)(app,currConnection,webmodel.WSMessage{})
+	err = SendUserStatusToUsers(app, webmodel.UserOnline)(app, currConnection, webmodel.WSMessage{})
+	if err != nil {
+		return errors.Join(webmodel.ErrWarning, err)
+	}
+
+	return nil
+}
+
+/*
+sends the list of users in chat to the new joined user
+and the new user's joined status to the other users in chat
+*/
+func SendChattingUsers(app *application.Application, currConnection *wsconnection.UsersConnection) error {
+	onlineUsers := app.Hub.GetOnlineUsers()
+
+	err := sendUsersInChatToCurrentUser(app, currConnection, onlineUsers)
+	if err != nil && !errors.Is(err, webmodel.ErrWarning) {
+		return currConnection.WSError(app, fmt.Sprintf("sending list of users in chat to the user %s faild", currConnection.Session.User), err)
+	}
+
+	// send the new user to the chat members
+
+	err = SendUserStatusToChatMembers(app, webmodel.UserJoinedChat)(app, currConnection, webmodel.WSMessage{})
 	if err != nil {
 		return errors.Join(webmodel.ErrWarning, err)
 	}
@@ -37,7 +59,7 @@ func SendOnlineUsers(app *application.Application, currConnection *wsconnection.
 sends list of online users
 */
 func sendOnlineUsersToCurrentUser(app *application.Application, currConnection *wsconnection.UsersConnection, onlineUsers wshub.MapID) error {
-	users, err := app.DBModel.GetFilteredFollowsOrderedByMessagesToGivenUser(onlineUsers, currConnection.Session.User.ID)
+	users, err := app.DBModel.GetFilteredFollowsOrderedByMessagesToGivenUser(onlineUsers, currConnection.Client.UserID)
 	if err != nil {
 		return currConnection.WSError(app, "get the users from DB failed", err)
 	}
@@ -47,23 +69,32 @@ func sendOnlineUsersToCurrentUser(app *application.Application, currConnection *
 }
 
 /*
+sends list of users in chat to the current user
+*/
+func sendUsersInChatToCurrentUser(app *application.Application, currConnection *wsconnection.UsersConnection, onlineUsers wshub.MapID) error {
+	users := currConnection.Client.Room.GetUsersInRoom()
+
+	_, err := currConnection.SendSuccessMessage(app, webmodel.ChattingUsers, users)
+	return err
+}
+
+/*
 sends current user's status (on/offline) to their follows
 */
 func SendUserStatusToUsers(app *application.Application, statusType string) wsconnection.FuncReplier {
-	return func(app *application.Application, currConnection *wsconnection.UsersConnection, wsMessage webmodel.WSMessage) error{
+	return func(app *application.Application, currConnection *wsconnection.UsersConnection, wsMessage webmodel.WSMessage) error {
+		currentUser := models.UserBase{ID: currConnection.Client.UserID, UserName: currConnection.Client.UserName}
 
-		currentUser := models.UserBase{ID: currConnection.Session.User.ID, UserName: currConnection.Session.User.UserName}
-		
-		users, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
+		users, err := app.DBModel.GetFollows(currConnection.Client.UserID)
 		if err != nil {
 			return currConnection.WSError(app, "getFollows from DB failed", err)
 		}
-		
+
 		usersID := make([]string, len(users))
 		for i, user := range users {
 			usersID[i] = user.ID
 		}
-		
+
 		_, _, err = currConnection.SendMessageToUsers(app, usersID, statusType, currentUser)
 		if err != nil {
 			return currConnection.WSError(app, "SendMessageToUsers failed", err)
@@ -71,11 +102,14 @@ func SendUserStatusToUsers(app *application.Application, statusType string) wsco
 		return nil
 	}
 }
-func SendUserStatusToChatMembers(app *application.Application, statusType string) wsconnection.FuncReplier {
-	return func(app *application.Application, currConnection *wsconnection.UsersConnection, wsMessage webmodel.WSMessage) error{
 
-		currentUser := models.UserBase{ID: currConnection.Session.User.ID, UserName: currConnection.Session.User.UserName}
-		
+/*
+sends current user's status (join/quit chat) to users in the user's chat room
+*/
+func SendUserStatusToChatMembers(app *application.Application, statusType string) wsconnection.FuncReplier {
+	return func(app *application.Application, currConnection *wsconnection.UsersConnection, wsMessage webmodel.WSMessage) error {
+		currentUser := models.UserBase{ID: currConnection.Client.UserID, UserName: currConnection.Client.UserName}
+
 		_, _, err := currConnection.SendMessageToClientRoom(app, statusType, currentUser)
 		if err != nil {
 			return currConnection.WSError(app, "SendMessageToClientRoom failed", err)
@@ -83,4 +117,3 @@ func SendUserStatusToChatMembers(app *application.Application, statusType string
 		return nil
 	}
 }
-
