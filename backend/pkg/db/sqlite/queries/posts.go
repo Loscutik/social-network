@@ -12,7 +12,9 @@ import (
 )
 
 const (
-	SelectPostByIDQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName,  p.dateCreate, p.commentsQuantity, p.groupID,
+	SelectPostByIDQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName,  
+	p.dateCreate, p.commentsQuantity, 
+	p.groupID, p.postType,
 count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END), 
 (CASE WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=true)  THEN 1
 	 WHEN p.id IN (SELECT messageID FROM posts_likes pl  WHERE pl.userID = ? AND pl.like=false) THEN 0
@@ -23,14 +25,33 @@ LEFT JOIN posts_likes pl ON pl.messageID=p.id
 WHERE p.id = ?;
 `
 
-	SelectPostsByConditionQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, p.dateCreate, p.commentsQuantity, p.groupID, 
-count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
-(CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
-		
-FROM posts p
-LEFT JOIN users u ON u.id=p.userID
-LEFT JOIN posts_likes pl ON pl.messageID=p.id 
-LEFT JOIN (SELECT messageID, like FROM posts_likes pl  WHERE pl.userID = ?) ul ON ul.messageID=p.id 
+	// 	SelectPostsByConditionQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, p.dateCreate, p.commentsQuantity, p.groupID,
+	// count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
+	// (CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
+
+	// FROM posts p
+	// LEFT JOIN users u ON u.id=p.userID
+	// LEFT JOIN posts_likes pl ON pl.messageID=p.id
+	// LEFT JOIN (SELECT messageID, like FROM posts_likes pl  WHERE pl.userID = ?) ul ON ul.messageID=p.id
+	// `
+	SelectPostsByConditionQuery = `SELECT p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, 
+	p.dateCreate, p.commentsQuantity,
+	p.groupID,  
+	CASE WHEN p.userID=? THEN p.postType
+		 WHEN p.postType=0 THEN 0 
+		 WHEN p.postType=1 THEN 
+		 	(SELECT 1 FROM followers 
+			WHERE ((followerID=? AND followingID=p.userID) OR (followerID=p.userID AND followingID=?)) AND followStatus='following')
+		 WHEN p.postType=2 THEN 
+			(SELECT 2 FROM friends 
+			WHERE mainUser=p.userID AND friendUser=?)
+	END AS pType,
+	count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
+	(CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
+	FROM posts p
+	LEFT JOIN users u ON u.id=p.userID
+	LEFT JOIN posts_likes pl ON pl.messageID=p.id 
+	LEFT JOIN (SELECT messageID, like FROM posts_likes pl  WHERE pl.userID = ?) ul ON ul.messageID=p.id 
 `
 )
 
@@ -153,9 +174,8 @@ returns posts belonging to no group
 */
 func (dbm *DBModel) GetPostsNoGroup(userIDForReaction string, limit, offset int) ([]*models.Post, error) {
 	// TODO: get list of close friends, then also get posts by them, ignore other 'friends' posts who are not in the list of 'friends' (postType==2)
-	condition := ` WHERE p.groupID is NULL `
+	condition := ` WHERE p.groupID is NULL AND pType is NOT NULL` //see pType in the const SelectPostsByConditionQuery, it depends on postType, userIDForReaction, follows and friends tables
 	arguments := []any{}
-
 	return dbm.GetPostsByCondition(condition, arguments, userIDForReaction, limit, offset)
 }
 
@@ -188,9 +208,8 @@ func (dbm *DBModel) GetPostsByCondition(condition string, argumentsForCondition 
 	// exequting the query
 	var rows *sql.Rows
 	var err error
-	arguments := append([]any{userIDForReaction}, argumentsForCondition...)
+	arguments := append([]any{userIDForReaction,userIDForReaction, userIDForReaction, userIDForReaction, userIDForReaction}, argumentsForCondition...)
 	arguments = append(arguments, limit, offset)
-
 	rows, err = dbm.DB.Query(query, arguments...)
 	if err != nil {
 		return nil, err
@@ -225,16 +244,19 @@ func scanRowToPost(rows *sql.Rows) (*models.Post, error) {
 	post.Content.Likes = make([]int, models.N_REACTIONS)
 
 	var postID, theme, content, images, category, userID, userName, groupID sql.NullString
-	var commentsQuantity sql.NullInt64
+	var commentsQuantity, privacy sql.NullInt64
 	var postCreate sql.NullTime
 
 	// parse the row with fields:
-	// p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName, p.dateCreate, p.commentsQuantity, p.groupID,
+	// p.id, p.theme, p.content, p.images, p.category, p.userID, u.userName,
+	// p.dateCreate, p.commentsQuantity,
+	// p.groupID,  p.postType,
 	// count(CASE WHEN pl.like THEN TRUE END), count(CASE WHEN NOT pl.like THEN TRUE END),
 	// (CASE WHEN ul.like is NULL THEN -1 WHEN ul.like THEN 1 WHEN NOT  ul.like THEN 0 END)
 	err := rows.Scan(&postID, &theme, &content, &images, &category,
 		&userID, &userName,
-		&postCreate, &commentsQuantity, &groupID,
+		&postCreate, &commentsQuantity,
+		&groupID, &privacy, 
 		&post.Content.Likes[models.LIKE], &post.Content.Likes[models.DISLIKE],
 		&post.Content.UserReaction,
 	)
@@ -249,13 +271,13 @@ func scanRowToPost(rows *sql.Rows) (*models.Post, error) {
 		return nil, models.ErrNoRecords
 	}
 
-	post = assemblePost(post, postID, theme, content, images, category, userID, userName, groupID, commentsQuantity, postCreate)
+	post = assemblePost(post, postID, theme, content, images, category, userID, userName, groupID, privacy, commentsQuantity, postCreate)
 
 	return post, err
 }
 
 func assemblePost(post *models.Post, postID, theme, content, images, category, userID, userName, groupID sql.NullString,
-	commentsQuantity sql.NullInt64, postCreate sql.NullTime,
+	privacy, commentsQuantity sql.NullInt64, postCreate sql.NullTime,
 ) *models.Post {
 	post.ID = postID.String
 	post.Theme = theme.String
@@ -267,6 +289,8 @@ func assemblePost(post *models.Post, postID, theme, content, images, category, u
 	post.CommentsQuantity = int(commentsQuantity.Int64)
 	post.Content.DateCreate = postCreate.Time
 	post.GroupID = groupID.String
+	post.Privacy = int(privacy.Int64)
+
 
 	return post
 }
@@ -287,7 +311,7 @@ func (dbm *DBModel) ModifyPost(id string, theme, content string, images []string
 	}
 	if len(images) != 0 {
 		fields += "images=?, "
-		fieldsValues = append(fieldsValues, helpers.JoinToNullString(images))//TODO check when img added to a post with other images (seems it'll del old records)
+		fieldsValues = append(fieldsValues, helpers.JoinToNullString(images)) // TODO check when img added to a post with other images (seems it'll del old records)
 	}
 	fields, ok := strings.CutSuffix(fields, ", ")
 	if !ok {
