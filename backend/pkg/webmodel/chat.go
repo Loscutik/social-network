@@ -7,6 +7,7 @@ import (
 type ChatMessage struct {
 	MessageID  string    `json:"messageID,omitempty"`
 	UserID     string    `json:"userID,omitempty"` // server uses current user to identify the message's author and chat which the user is writing to
+	GroupID    string    `json:"groupID,omitempty"`
 	UserName   string    `json:"userName,omitempty"`
 	Content    string    `json:"content"`
 	DateCreate time.Time `json:"dateCreate,omitempty"`

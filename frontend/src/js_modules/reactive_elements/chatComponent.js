@@ -9,38 +9,54 @@ export const chatSockets = {} // chatRoomID is the key and the ws connection is 
 export const chatComponent = ref({
   chatList: [], //list of users in the friends list
   messages: [],
-  currentOpenChat: "",
+  currentOpenChat: {},
   isChatOpen: false,
   messagesLoaded: false,
   offset: 0,
-  openCloseChatWindow(recipientID, userID) {
+  openCloseChatWindow(recipient) {
+    this.isChatOpen = !this.isChatOpen;
     this.offset = 0;
     this.messages = [];
-    this.isChatOpen = !this.isChatOpen;
+    console.log(this.currentOpenChat);
     if (this.isChatOpen) {
-      this.openPrivateChat(userID, recipientID);
-      this.currentOpenChat = recipientID;
+      if (recipient.type == 0) {
+        this.openPrivateChat(recipient.id);
+      } else if (recipient.type == 1) {
+        this.openGroupChat(recipient.id);
+      }
+      this.currentOpenChat = recipient;
     } else {
-      const currentSocket = chatSockets[recipientID];
+      const currentSocket = chatSockets[this.currentOpenChat.id];
       currentSocket.closeWebsocket();
-      delete chatSockets[recipientID];
-      this.currentOpenChat = "";
-      this.messagesLoaded = false
+      delete chatSockets[this.currentOpenChat.id];
+
+      this.currentOpenChat = {};
+      this.messagesLoaded = false;
     }
   },
-  sendMessage(recipientID, message) {
-    const socket = chatSockets[recipientID];
-    const payload = new chatMessage(message);
-    socket.request("sendMessageToPrivateChat", payload);
-  },
-  openPrivateChat(userID, recipientID) {
+
+  openPrivateChat(recipientID) {
     const socket = new Socket();
     chatSockets[recipientID] = socket;
     socket.launchWebsocket(`openChat/private?id=${recipientID}`);
 
     socket.loadPageAfterWsOpen(function () {
-      chatComponent.value.getChatMessages(recipientID)
+      chatComponent.value.getChatMessages(recipientID);
     });
+  },
+  openGroupChat(groupID) {
+    const socket = new Socket();
+    chatSockets[groupID] = socket;
+    socket.launchWebsocket(`openChat/group?id=${groupID}`);
+
+    socket.loadPageAfterWsOpen(function () {
+      chatComponent.value.getChatMessages(groupID);
+    });
+  },
+  sendMessage(recipientID, message) {
+    const socket = chatSockets[recipientID];
+    const payload = new chatMessage(message);
+    socket.request("sendMessageToPrivateChat", payload);
   },
   getChatList(userID) {
     //directed to ws_response_router.js
@@ -50,8 +66,8 @@ export const chatComponent = ref({
     //receives data from ReplyGetChatList
     this.chatList = payload.data;
   },
-  getChatMessages(recipientID) {
-    const socket = chatSockets[recipientID];
+  getChatMessages(recipientid) {
+    const socket = chatSockets[recipientid];
     socket.request("chatPortion", chatComponent.value.offset);
   },
   renderChatMessages(payload) {

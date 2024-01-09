@@ -5,17 +5,17 @@ import { onMounted,ref, watch } from 'vue';
 import {atTop} from '../../js_modules/helpers/scrollListener'
   const chatBox = ref(null)
   const messageBody = ref("")
-  const recipientID = ref(chatComponent.value.currentOpenChat)
+  const recipient = ref(chatComponent.value.currentOpenChat)
   function sendMessage() {
-    chatComponent.value.sendMessage(chatComponent.value.currentOpenChat, messageBody.value)
+    chatComponent.value.sendMessage(chatComponent.value.currentOpenChat.id, messageBody.value)
     messageBody.value = ""
     //console.log(messageBody.value)
   }
-  
+  // get the user id from the chatlist here
   watch(() => atTop.value, scrolledTop => {
     if (scrolledTop) {
       chatComponent.value.offset+=10
-      chatComponent.value.getChatMessages(recipientID.value)
+      chatComponent.value.getChatMessages(recipient.value.id)
     }
   })
   onMounted(() =>{
@@ -34,8 +34,8 @@ import {atTop} from '../../js_modules/helpers/scrollListener'
   <div class="fixed bottom-3 right-3 flex flex-col border rounded" :style="{height: '350px', width: '380px'}">
     <!-- Top Area -->
     <div :style="{ borderTopLeftRadius: '4px', borderTopRightRadius: '4px'}" class="flex items-center justify-between bg-[#4a1eb3] px-4 py-2 text-white shadow-md font-merriweather h-12">
-      <span class="text-lg font-medium">{{ recipientID }} </span>
-      <button class="text-xl font-semibold" @click="chatComponent.openCloseChatWindow(recipientID)"><i class="material-icons mt-2">close</i></button>
+      <span class="text-lg font-medium">{{ recipient.name }} </span>
+      <button class="text-xl font-semibold" @click="chatComponent.openCloseChatWindow(recipient)"><i class="material-icons mt-2">close</i></button>
     </div>
 
     <!-- Center Area for messages -->

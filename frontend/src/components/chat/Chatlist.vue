@@ -2,9 +2,10 @@
   import { watch } from 'vue';
   import { chatComponent } from '../../js_modules/reactive_elements/chatComponent';
   import { currentUser, onlineUserTracker } from '../../js_modules/reactive_elements/userComponent';
+import SingleChatlistElement from './SingleChatlistElement.vue';
 
   
-  watch(() => currentUser.value.userInfo.id, UpdatedUserID => { //getChatList when userID changes
+  watch(() => currentUser.value.userInfo.id, UpdatedUserID => { //getChatList when userID loads
     chatComponent.value.getChatList(UpdatedUserID)
   })
 </script>
@@ -16,14 +17,8 @@
         <p class="font-medium">Chats</p>
       </div>
       <ul class="p-3 overflow-y-auto h-screen">
-        <li v-for="user in chatComponent.chatList" :key="user.id" class="mb-2 flex items-center chatlist cursor-pointer" @click="chatComponent.openCloseChatWindow(user.id, currentUser.userInfo.id)">
-          <img src="/favicon.ico" :alt="user.userName" class="mr-2 h-8 w-8 rounded-full"/>
-          <p class="text-sm font-medium">
-            <span v-if="onlineUserTracker.onlineUsers[user.id]">ONLINEE</span>
-            <span v-else>OFFLINEEE</span>
-             {{ user.userName }}
-          </p>
-        </li>
+        <SingleChatlistElement v-for="user in chatComponent.chatList" :key="user.id"  :user="user"></SingleChatlistElement>
+
       </ul>
     </div>
   </div>
