@@ -104,7 +104,7 @@ func ReplyGetGroupProfile(app *application.Application, currConnection *wsconnec
 
 	group, err := app.DBModel.GetGroupByID(groupID)
 	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("Could not get group from db with id: %s", message.Payload), err)
+		return nil, handleErrGetFromDBByID(app, currConnection, message, "group", groupID, err)
 	}
 
 	return group, nil

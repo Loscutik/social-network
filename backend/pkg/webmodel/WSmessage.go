@@ -23,13 +23,14 @@ const (
 	DeletePost          = "deletePost"
 	NewComment          = "newComment"
 
-	OpenChat                 = "openChat"
+	// OpenChat                 = "openChat"
 	SendMessageToOpendChat   = "sendMessageToOpendChat"
 	InputChatMessage         = "inputChatMessage"
 	CloseChat                = "closeChat"
 	ChatPortion              = "chatPortion"
 	GetChatList              = "getChatList"
 	SendMessageToPrivateChat = "sendMessageToPrivateChat"
+	UserQuit                 = "userQuit"
 
 	OnlineUsers = "onlineUsers"
 	UserOnline  = "newOnlineUser"

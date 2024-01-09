@@ -16,7 +16,8 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel"
 )
 
-const CTX_USER = "userSession"
+type contestKey string
+const CTX_USER = contestKey("userSession")
 
 // page functions
 func GetAllPosts(app *application.Application) http.Handler {

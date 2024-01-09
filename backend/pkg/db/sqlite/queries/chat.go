@@ -244,9 +244,6 @@ func (dbm *DBModel) execQuerySelectChatMessages(query string, arguments []any, s
 	}
 
 	if err = rows.Err(); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, models.ErrNoRecords
-		}
 		return nil, err
 	}
 

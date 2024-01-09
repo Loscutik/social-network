@@ -22,7 +22,7 @@ func ReplyRequestToJoinToGroup(app *application.Application, currConnection *wsc
 
 	group, err := app.DBModel.GetGroupByID(groupID)
 	if err != nil {
-		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no group with id '%s'", groupID))
+		return nil, handleErrGetFromDBByID(app, currConnection, message, "group", groupID, err)
 	}
 
 	err = app.DBModel.AddUserToGroup(groupID, currConnection.Session.User.ID, false)
@@ -62,7 +62,7 @@ func ReplyInviteToGroup(app *application.Application, currConnection *wsconnecti
 	}
 	group, err := app.DBModel.GetGroupByID(userGroup.GroupID)
 	if err != nil {
-		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no group with id '%s'", userGroup.GroupID))
+		return nil, handleErrGetFromDBByID(app, currConnection, message, "group", userGroup.GroupID, err)
 	}
 	err = app.DBModel.AddUserToGroup(group.ID, userGroup.User, false)
 	if err != nil {

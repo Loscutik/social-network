@@ -124,7 +124,6 @@ func (h *Hub) Run() {
 			}
 		case message := <-h.sendToListOfUsers:
 			// h.rooms.Lock()
-			fmt.Println("start to send message in uni room: ", message.content)
 
 			usersSentTo := make(map[string]bool)
 

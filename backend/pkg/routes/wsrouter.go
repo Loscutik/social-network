@@ -14,8 +14,10 @@ const (
 	WS_REPLYERS_CHAT
 )
 
-func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[string]Replier
+func CreateUniWsRoutes(app *application.Application) wsconnection.WSmux { // wsconnection.WSmux is map[string]Replier
 	return wsconnection.WSmux{
+		webmodel.UserOffline: sendReplyForLoggedUser(wsconnection.FuncReplier(controllers.SendUserStatusToUsers(app, webmodel.UserOffline))),
+
 		webmodel.PostsPortion:        sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPosts)),
 		webmodel.PostsPortionInGroup: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyPostsInGroup)),
 		webmodel.UserPostsPortion:    sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyUserPostsPortion)), // WIP
@@ -73,10 +75,11 @@ func CreateUniWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[strin
 	}
 }
 
-func CreateChatWsRoutes() wsconnection.WSmux { // wsconnection.WSmux is map[string]Replier
+func CreateChatWsRoutes(app *application.Application) wsconnection.WSmux { // wsconnection.WSmux is map[string]Replier
 	return wsconnection.WSmux{
 		webmodel.SendMessageToPrivateChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToPrivateChat)),
 		webmodel.ChatPortion:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
+		webmodel.UserOffline:              sendReplyForLoggedUser(wsconnection.FuncReplier(controllers.SendUserStatusToChatMembers(app, webmodel.UserQuit))),
 	}
 }
 

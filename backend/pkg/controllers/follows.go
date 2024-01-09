@@ -132,7 +132,7 @@ func ReplyAcceptFollowRequest(app *application.Application, currConnection *wsco
 
 	err = app.DBModel.MarkNotificationRead(followResponse.Id)
 	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("mark notification (id '%s') as read failed", followResponse.Id), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("mark notification (id '%d') as read failed", followResponse.Id), err)
 	}
 
 	return followResponse, nil
@@ -157,7 +157,7 @@ func ReplyDeclineFollowRequest(app *application.Application, currConnection *wsc
 
 	err = app.DBModel.MarkNotificationRead(followResponse.Id)
 	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("mark notification (id '%s') as read failed", followResponse.Id), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("mark notification (id '%d') as read failed", followResponse.Id), err)
 	}
 
 	return followResponse, nil
