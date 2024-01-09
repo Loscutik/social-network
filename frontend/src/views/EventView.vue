@@ -27,11 +27,11 @@ function loadPageData() {
 </script>
 
 <template>
-    <div id="mainPage" class="content-center flex flex-col bg-[#faf7f2] h-screen">
+    <div id="mainPage" class="content-center flex flex-col bg-[#f7f7f7] h-screen">
 
     <Navbar></Navbar>
     <LeftEventPageInfoBar/>
-    <div class="bg-[#faf7f2] mt-16">
+    <div class="bg-[#f7f7f7] mt-16">
     
       
       <div id="allPostData" class="flex flex-col centerContent p-16 border border-gray-200 rounded bg-[#ffffff]">

@@ -16,12 +16,21 @@ import (
 sends list of the current user's followers and followings
 */
 func ReplyGetChatList(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	results, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
+	follows, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
 	if err != nil {
 		return nil, currConnection.WSError(app, "ReplyGetChatList: Failed to get search data from database", err)
 	}
-
-	return results, nil
+	groups, _ := app.DBModel.GetListOfUserGroups(currConnection.Session.User.ID)
+	chats := []models.Chat{}
+	for _, user := range follows { // list of followers/following
+		chat := models.Chat{ID: user.ID, Name: user.UserName, Type: 0}
+		chats = append(chats, chat)
+	}
+	for _, group := range groups { // list of user's groups
+		chat := models.Chat{ID: group.ID, Name: group.Name, Type: 1}
+		chats = append(chats, chat)
+	}
+	return chats, nil
 }
 
 /*
