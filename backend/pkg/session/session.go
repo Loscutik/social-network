@@ -161,11 +161,11 @@ func (s *Session) timeToExpired() time.Duration {
 }
 
 func (s *Session) String() string {
-	return fmt.Sprintf("Status: %v\nSessionUuid: %s\nExp: %v\nUser:\n  ID: %s\n  UserName: %s\n",s.loginStatus, s.SessionUuid, s.ExpirySession,s.User.ID,s.User.UserName)
+	return fmt.Sprintf("Status: %v\nSessionUuid: %s\nExp: %v\nUser:\n  ID: %s\n  UserName: %s\n", s.loginStatus, s.SessionUuid, s.ExpirySession, s.User.ID, s.User.UserName)
 }
 
 func GetNotloggedinSession() *Session {
-	return &Session{loginStatus: Notloggedin, User:  nil}
+	return &Session{loginStatus: Notloggedin, User: nil}
 }
 
 func createCookie(value string, expiresAt time.Time) *http.Cookie {

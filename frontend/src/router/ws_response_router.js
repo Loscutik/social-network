@@ -5,7 +5,11 @@ import { groupInfoComponent, groupListComponent, groupMembersComponent } from ".
 import { notificationsComponent } from "../js_modules/reactive_elements/notificationComponent";
 import { postsComponent } from "../js_modules/reactive_elements/postComponent"
 import { searchComponent } from "../js_modules/reactive_elements/searchComponent";
-import { currentUser, userComponent } from "../js_modules/reactive_elements/userComponent"
+import {
+  currentUser,
+  onlineUserTracker,
+  userComponent,
+} from "../js_modules/reactive_elements/userComponent";
 import { verifyComponent } from "../js_modules/reactive_elements/verifyPageView";
 import { eventInfo, eventsComponent } from "../js_modules/reactive_elements/eventsComponent";
 import ws from "../js_modules/ws";
@@ -16,6 +20,27 @@ import { chatComponent } from "../js_modules/reactive_elements/chatComponent";
 
 export const wsResponseRouter = {
   // CURRENTLY WORKING
+  // online/offline tracker
+  newOnlineUser(payload) {
+    onlineUserTracker.value.renderNewOnlineUser(payload);
+  },
+  onlineUsers(payload) {
+    onlineUserTracker.value.renderOnlineUsers(payload);
+  },
+  offlineUser(payload) {
+    onlineUserTracker.value.renderOfflineUser(payload);
+  },
+  // chat
+  inputChatMessage(payload) {
+    chatComponent.value.messages.push(payload.data);
+  },
+  sendMessageToPrivateChat(payload) {
+    // irrelevant
+  },
+  chatPortion(payload) {
+    chatComponent.value.renderChatMessages(payload)
+  },
+  // search
   searchGroupsUsers(payload) {
     searchComponent.value.renderSearchResults(payload);
   },
@@ -25,6 +50,7 @@ export const wsResponseRouter = {
   searchNotCloseFriends(payload) {
     searchComponent.value.renderCloseFriendSearchResults(payload);
   },
+  // profile page
   getUserProfile(payload) {
     userComponent.value.renderUserInfo(payload);
   },
@@ -118,8 +144,12 @@ export const wsResponseRouter = {
     notificationsComponent.value.removeNotification(payload.data.Id);
   },
   addCloseFriend(payload) {
-    const index = findIndexInArray(searchComponent.value.closeFriendSearchResults, payload.data, 'id');
-    searchComponent.value.closeFriendSearchResults.splice(index, 1)
+    const index = findIndexInArray(
+      searchComponent.value.closeFriendSearchResults,
+      payload.data,
+      "id"
+    );
+    searchComponent.value.closeFriendSearchResults.splice(index, 1);
   },
   //misc
   setProfileType(payload) {
@@ -176,11 +206,6 @@ export const wsResponseRouter = {
   },
 
   // TODO
-
-  chatPortion(payload) {
-    "handle chat in frontend";
-  },
-  onlineUsers(payload) {},
 
   sendMessageToOpendChat(payload) {
     "sends a message from another user to current client";

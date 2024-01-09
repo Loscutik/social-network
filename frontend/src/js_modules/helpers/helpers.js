@@ -63,3 +63,9 @@ export function findIndexInArray(array, item, argumentToCompare) {
   });
   return index
 }
+
+export function sortObjArrayByParameter(array, parameters) {
+  array.sort(function (a, b) {
+    return a[parameters] > b[parameters];
+  });
+}

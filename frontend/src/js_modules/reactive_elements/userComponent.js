@@ -67,6 +67,23 @@ export const userComponent = ref({
   
 });
 
+export const onlineUserTracker = ref({
+  onlineUsers: {},
+  renderOnlineUsers(payload) {
+    if (payload.data != null) {
+      payload.data.forEach((user) => {
+        this.onlineUsers[user.id] = user.userName;
+      });
+    }
+  },
+  renderNewOnlineUser(payload) {
+    this.onlineUsers[payload.data.id] = payload.data.userName;
+  },
+  renderOfflineUser(payload) {
+    delete this.onlineUsers[payload.data.id]
+  }
+});
+
 watch(
   () => userComponent.value.userInfo.id,
   (userID) => {

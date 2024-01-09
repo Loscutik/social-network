@@ -7,7 +7,6 @@ import ws from '../js_modules/ws';
 import { useRoute } from 'vue-router';
 import { postsComponent } from '../js_modules/reactive_elements/postComponent';
 import { groupMembersComponent } from '../js_modules/reactive_elements/groupsComponent';
-import Chatlist from '../components/chat/Chatlist.vue';
 import PostList from '../components/posts/PostList.vue';
 import {verifyComponent} from '../js_modules/reactive_elements/verifyPageView'
 import BlockedPostList from '../components/posts/BlockedPostList.vue';
@@ -15,11 +14,11 @@ import { groupInfoComponent } from '../js_modules/reactive_elements/groupsCompon
 import JoinGroupButton from '../components/buttons/JoinGroupButton.vue';
 import LeaveGroupButton from '../components/buttons/LeaveGroupButton.vue';
 import { atBottom, scrollAtBottomListener } from '../js_modules/helpers/scrollListener';
-import AddGroupMemberSearch from '../components/search/AddGroupMemberSearch.vue';
 import RequestedButton from '../components/buttons/RequestedButton.vue';
 import AddEvent from '../components/events/AddEvent.vue';
 import { eventsRender } from '../js_modules/reactive_elements/external_view_refs/viewRender';
 import { eventsComponent } from '../js_modules/reactive_elements/eventsComponent';
+import ChatComponent from "../components/chat/ChatComponent.vue";
 const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
 const groupID = useRoute().params.id // the current group id of the route
   const newPostText="Add post to group"
@@ -83,9 +82,6 @@ const groupID = useRoute().params.id // the current group id of the route
     </div>
       
     
-    <Chatlist></Chatlist>
-    <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>
-    <Chat v-if="chatComponent.isChatOpen"/> -->
-
+    <ChatComponent/>
   </div>
 </template>

@@ -29,7 +29,7 @@ const (
 	CloseChat                = "closeChat"
 	ChatPortion              = "chatPortion"
 	GetChatList              = "getChatList"
-	SendMessageToPrivateChat = "sendMessageToChat"
+	SendMessageToPrivateChat = "sendMessageToPrivateChat"
 
 	OnlineUsers = "onlineUsers"
 	UserOnline  = "newOnlineUser"

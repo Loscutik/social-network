@@ -87,7 +87,6 @@ func GetPostImgUrl(postID string) string { // need to get the file with extensio
 func findFile(targetDir string, pattern string) string {
 
 	matches, err := filepath.Glob(targetDir + pattern)
-	fmt.Println(matches)
 	if err != nil {
 		fmt.Println(err)
 	}

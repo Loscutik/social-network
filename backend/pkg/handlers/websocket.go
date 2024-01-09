@@ -21,7 +21,7 @@ import (
 
 const (
 	CREATE_CHAT_URL = "/openChat/"
-	JOIN_CHAT_URL   = "/joinChat"
+	JOIN_CHAT_URL   = "/joinChat/"
 )
 
 const (
@@ -185,7 +185,6 @@ func OpenChat(app *application.Application, wsReplyersSet wsconnection.WSmux) ht
 	return func(w http.ResponseWriter, r *http.Request) {
 		// create chat and join current user to it
 		var err error
-
 		sess, ok := r.Context().Value(CTX_USER).(*session.Session)
 		if !ok {
 			errorhandle.Forbidden(app, w, r, "error getting session from request context")
@@ -206,7 +205,6 @@ func OpenChat(app *application.Application, wsReplyersSet wsconnection.WSmux) ht
 		if !ok {
 			return
 		}
-
 		chatRoom, err := getChatRoom(app.Hub, chat.ID, chatType)
 		if err != nil {
 			errorhandle.BadRequestError(app, w, r, err.Error())

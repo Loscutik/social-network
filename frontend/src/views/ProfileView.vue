@@ -7,15 +7,13 @@
   import { postsComponent } from '../js_modules/reactive_elements/postComponent';
   import { followersComponent } from '../js_modules/reactive_elements/followerComponent'
   import { userComponent } from '../js_modules/reactive_elements/userComponent';
-  import Chatlist from '../components/chat/Chatlist.vue';
   import PostList from '../components/posts/PostList.vue';
   import ProfileDataBox from "../components/ProfileDataBox.vue";
   import BlockedPostList from "../components/posts/BlockedPostList.vue";
  import { atBottom, scrollAtBottomListener } from '../js_modules/helpers/scrollListener';
   import {verifyComponent} from "../js_modules/reactive_elements/verifyPageView"
-  
+import ChatComponent from "../components/chat/ChatComponent.vue";
   userComponent.value.userInfo.profileImg = "" // to prevent wrong images loading
-
   const route = useRoute().params.id
   const offset = ref(0) // when scrolling down to post limit, it will add 10 to offset and launch getAllPosts again
   function getNewPosts() { // have this activate when at the bottom of posts
@@ -43,7 +41,6 @@
 <template>
   <div class="main bg-[#faf7f2] flex flex-col">
   <Navbar></Navbar>
-  <Chatlist></Chatlist>
   <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
     <div id="pageInfo" class="centerContent flex flex-col bg-[#ffffff] border border-gray-200 rounded mt-16 w-20 h-100">
 
@@ -52,7 +49,6 @@
     </div>
     <PostList v-if="canSeePosts"></PostList>
     <BlockedPostList v-else></BlockedPostList>
-      <!-- <ChatButton @open-chat="chatComponent.openChatWindow"/>
-        <Chat v-if="chatComponent.isChatOpen"/> -->
+    <ChatComponent></ChatComponent>
     </div>
 </template>
