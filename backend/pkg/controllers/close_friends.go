@@ -14,6 +14,11 @@ func ReplyAddCloseFriend(app *application.Application, currConnection *wsconnect
 	if err != nil {
 		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for a new post: %s", message.Payload), err)
 	}
+
+	if webmodel.IsEmpty(friendID) {
+		return nil, currConnection.WSBadRequest(app, message, "friendID is empty")
+	}
+
 	err = app.DBModel.AddCloseFriendToDB(friendID, currConnection.Session.User.ID)
 	if err != nil {
 		return nil, currConnection.WSError(app, "Couldn't add close friend to db", err)

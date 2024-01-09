@@ -183,7 +183,7 @@ sends current user's status (on/offline) to their follows
 func (uc *UsersConnection)SendUserStatusToUsers(app *application.Application, statusType string) error {
 	currentUser := webmodel.UserBase{ID: uc.Session.User.ID, UserName: uc.Session.User.UserName}
 
-	users, err := app.DBModel.GetFollows(uc.Session.User.ID)
+	users, err := app.DBModel.GetFollows(uc.Session.User.ID) //TODO move this logic to controllers pkg 
 	if err != nil {
 		return uc.WSError(app, "getFollows from DB failed", err)
 	}

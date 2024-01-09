@@ -18,7 +18,7 @@ sends list of the current user's followers and followings
 func ReplyGetChatList(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	results, err := app.DBModel.GetFollows(currConnection.Session.User.ID)
 	if err != nil {
-		return nil, currConnection.WSError(app, "ReplySearchUsersNotInGroup: Failed to get search data from database", err)
+		return nil, currConnection.WSError(app, "ReplyGetChatList: Failed to get search data from database", err)
 	}
 
 	return results, nil
@@ -34,12 +34,12 @@ func OpenPrivateChat(app *application.Application, userID, recepientID string) (
 		return createChat(app, userID, recepientID)
 	}
 	if err != nil {
-		return models.Chat{}, fmt.Errorf("get the chat id from DB failed: %v", err)
+		return models.Chat{}, fmt.Errorf("OpenPrivateChat: get the chat id from DB failed: %v", err)
 	}
 
 	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(chat.ID, webmodel.CHAT_MESSAGES_PORTION, 0)
 	if err != nil {
-		return chat, fmt.Errorf("get the chat messages from DB failed: %v", err)
+		return chat, fmt.Errorf("OpenPrivateChat: get the chat messages from DB failed: %v", err)
 	}
 
 	return chat, nil
@@ -55,15 +55,15 @@ func OpenGroupChat(app *application.Application, groupID string) (models.Chat, e
 	var err error
 	groupChat.Name, err = app.DBModel.GetGroupNameByID(groupID)
 	if errors.Is(err, models.ErrNoRecords) {
-		return models.Chat{}, fmt.Errorf("no group with id %s", groupID)
+		return models.Chat{}, fmt.Errorf("OpenGroupChat: no group with id %s", groupID)
 	}
 	if err != nil {
-		return models.Chat{}, fmt.Errorf("get the group id from DB failed: %v", err)
+		return models.Chat{}, fmt.Errorf("OpenGroupChat: get the group id from DB failed: %v", err)
 	}
 
 	groupChat.Messages, err = app.DBModel.GetGroupChatMessagesByGroupId(groupID, webmodel.CHAT_MESSAGES_PORTION, 0)
 	if err != nil {
-		return groupChat, fmt.Errorf("get the group chat messages from DB failed: %v", err)
+		return groupChat, fmt.Errorf("OpenGroupChat: get the group chat messages from DB failed: %v", err)
 	}
 	return groupChat, nil
 }

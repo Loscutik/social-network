@@ -510,40 +510,213 @@ func TestGetPosts(t *testing.T) {
 	f := queries.DBModel{DB: db}
 
 	testCases := []struct {
-		groupID string
-		exp     []string
+		groupID, currUserID,authorID string
+		exp             []*models.Post
 	}{
 		{
 			groupID: "",
-			exp:     []string{"1", "2", "3", "4", "5", "6", "7", "8"},
+			authorID: "",
+			currUserID:  "1",
+			exp: []*models.Post{
+				{ID: "8", Theme: "Post with comments", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "7", Theme: "Wise Kaa", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "6", Theme: "Seamus", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "5", Theme: "My parrot", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "4", Theme: "My dog", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "3", Theme: "My cat", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "fr2", Theme: "postForFriend1#2", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "fr3", Theme: "postForFriend2#1", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 2},
+				{ID: "fr4", Theme: "postForFriend2#2", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 2},
+				{ID: "pr1", Theme: "postPrivate2#1", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 1},
+				{ID: "pr2", Theme: "postPrivate1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 1},
+				{ID: "pr3", Theme: "postPrivate3#1", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 1},
+				{ID: "2", Theme: "dogs", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "fr1", Theme: "postForFriend1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "1", Theme: "cats", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "",
+			currUserID:  "2",
+			exp: []*models.Post{
+				{ID: "8", Theme: "Post with comments", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "7", Theme: "Wise Kaa", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "6", Theme: "Seamus", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "5", Theme: "My parrot", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "4", Theme: "My dog", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "3", Theme: "My cat", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "fr2", Theme: "postForFriend1#2", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "fr3", Theme: "postForFriend2#1", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 2},
+				{ID: "fr4", Theme: "postForFriend2#2", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 2},
+				{ID: "pr1", Theme: "postPrivate2#1", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 1},
+				{ID: "pr2", Theme: "postPrivate1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 1},
+				{ID: "pr3", Theme: "postPrivate3#1", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 1},
+				{ID: "2", Theme: "dogs", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "fr1", Theme: "postForFriend1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "1", Theme: "cats", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "",
+			currUserID:  "3",
+			exp: []*models.Post{
+				{ID: "8", Theme: "Post with comments", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "7", Theme: "Wise Kaa", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "6", Theme: "Seamus", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "5", Theme: "My parrot", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "4", Theme: "My dog", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "3", Theme: "My cat", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "fr2", Theme: "postForFriend1#2", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "fr5", Theme: "postForFriend3#1", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 2},
+				{ID: "pr1", Theme: "postPrivate2#1", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 1},
+				{ID: "pr2", Theme: "postPrivate1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 1},
+				{ID: "pr3", Theme: "postPrivate3#1", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 1},
+				{ID: "2", Theme: "dogs", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "fr1", Theme: "postForFriend1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "1", Theme: "cats", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "",
+			currUserID:  "4",
+			exp: []*models.Post{
+				{ID: "8", Theme: "Post with comments", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "7", Theme: "Wise Kaa", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "6", Theme: "Seamus", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "5", Theme: "My parrot", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "4", Theme: "My dog", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "3", Theme: "My cat", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "fr2", Theme: "postForFriend1#2", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "2", Theme: "dogs", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "fr1", Theme: "postForFriend1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "1", Theme: "cats", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+			},
 		},
 		{
 			groupID: "1",
-			exp:     []string{"gr1", "gr2"},
+			authorID: "",
+			currUserID:  "2",
+			exp: []*models.Post{
+				{ID: "gr2", Theme: "postingr1#2", Content: models.Content{UserID: "3"}, GroupID: "1", Privacy: 0},
+				{ID: "gr1", Theme: "postingr1#1", Content: models.Content{UserID: "2"}, GroupID: "1", Privacy: 0},
+			},
+		},
+		{
+			groupID: "1",
+			authorID: "",
+			currUserID:  "1",
+			exp: []*models.Post{
+				{ID: "gr2", Theme: "postingr1#2", Content: models.Content{UserID: "3"}, GroupID: "1", Privacy: 0},
+				{ID: "gr1", Theme: "postingr1#1", Content: models.Content{UserID: "2"}, GroupID: "1", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "1",
+			currUserID:  "1",
+			exp: []*models.Post{
+				{ID: "6", Theme: "Seamus", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "5", Theme: "My parrot", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "fr2", Theme: "postForFriend1#2", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "pr2", Theme: "postPrivate1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 1},
+				{ID: "fr1", Theme: "postForFriend1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "1", Theme: "cats", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "2",
+			currUserID:  "2",
+			exp: []*models.Post{
+				{ID: "8", Theme: "Post with comments", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "4", Theme: "My dog", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "fr3", Theme: "postForFriend2#1", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 2},
+				{ID: "fr4", Theme: "postForFriend2#2", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 2},
+				{ID: "pr1", Theme: "postPrivate2#1", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 1},
+				{ID: "2", Theme: "dogs", Content: models.Content{UserID: "2"}, GroupID: "", Privacy: 0},
+				{ID: "gr1", Theme: "postingr1#1", Content: models.Content{UserID: "2"}, GroupID: "1", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "1",
+			currUserID:  "3",
+			exp: []*models.Post{
+				{ID: "6", Theme: "Seamus", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "5", Theme: "My parrot", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+				{ID: "fr2", Theme: "postForFriend1#2", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "pr2", Theme: "postPrivate1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 1},
+				{ID: "fr1", Theme: "postForFriend1#1", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 2},
+				{ID: "1", Theme: "cats", Content: models.Content{UserID: "1"}, GroupID: "", Privacy: 0},
+			},
+		},
+		{
+			groupID: "",
+			authorID: "3",
+			currUserID:  "4",
+			exp: []*models.Post{
+				{ID: "7", Theme: "Wise Kaa", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "3", Theme: "My cat", Content: models.Content{UserID: "3"}, GroupID: "", Privacy: 0},
+				{ID: "gr2", Theme: "postingr1#2", Content: models.Content{UserID: "3"}, GroupID: "1", Privacy: 0},
+			},
 		},
 	}
 
-	for _, test := range testCases {
+	for i, test := range testCases {
 		var posts []*models.Post
-		if test.groupID == "" {
-			posts, err = f.GetPostsNoGroup("1", 10, 0)
+		if test.groupID == "" && test.authorID == ""  {
+			posts, err = f.GetPostsNoGroup(test.currUserID, 20, 0)
 			if err != nil {
 				t.Fatal(err)
 			}
-		} else {
-			posts, err = f.GetPostsInGroup(test.groupID, "1", 10, 0)
+		} 
+		if test.groupID != "" && test.authorID == ""  {
+			posts, err = f.GetPostsInGroup(test.groupID, test.currUserID, 20, 0)
 			if err != nil {
 				t.Fatal(err)
 			}
 		}
-		res := make([]string, len(posts))
-		for i, post := range posts {
-			res[i] = post.ID
+		if test.groupID == "" && test.authorID != ""  {
+			posts, err = f.GetUserPosts(test.authorID, test.currUserID, 20, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
 		}
 
-		if reflect.DeepEqual(res, test.exp) {
-			t.Fatalf("Expected %#v, got %#v", test.exp, res)
+		if !comparePosts(posts, test.exp) {
+			t.Fatalf("Test# %d (userID %s, groupID %s): \nExpected-----\n %s, \n\ngot----------\n %s", i, test.currUserID, test.groupID, stringPosts(test.exp), stringPosts(posts))
 		}
 
 	}
+}
+
+func stringPost(p *models.Post) string {
+	return fmt.Sprintf("ID: %s\nTheme: %s\n AuthorID: %s, Group %s, Privacy: %d", p.ID, p.Theme, p.Content.UserID, p.GroupID, p.Privacy)
+}
+
+func stringPosts(posts []*models.Post) string {
+	str := ""
+	for _, post := range posts {
+		str += fmt.Sprintf("%s\n", stringPost(post))
+	}
+	return str
+}
+
+func comparePost(a, b *models.Post) bool {
+	return a.ID == b.ID && a.Theme == b.Theme && a.Content.UserID == b.Content.UserID && a.GroupID == b.GroupID && a.Privacy == b.Privacy
+}
+
+func comparePosts(a, b []*models.Post) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := 0; i < len(a); i++ {
+		if !comparePost(a[i], b[i]) {
+			return false
+		}
+	}
+	return true
 }

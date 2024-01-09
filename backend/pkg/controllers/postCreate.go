@@ -28,10 +28,6 @@ func ReplyNewPost(app *application.Application, currConnection *wsconnection.Use
 		return nil, err
 	}
 
-	// posts, err := getPosts(app, currConnection, 0, webmodel.POSTS_ON_POSTSVIEW)
-	// if err != nil {
-	// 	return nil, err
-	// }
 	post.Content.Likes = []int{0, 0} // to prevent error in frontend
 	return post, nil
 }

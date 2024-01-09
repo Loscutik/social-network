@@ -19,7 +19,7 @@ func (dbm *DBModel) GetListOfGroupsUsers(searchQuery string) ([]models.SearchRes
 	`
 	rows, err := dbm.DB.Query(q, searchQuery, searchQuery)
 	if err != nil {
-		return results, err
+		return results, fmt.Errorf("GetListOfSearchResults query failed: %w", err)
 	}
 	defer rows.Close()
 	for rows.Next() {
