@@ -10,7 +10,7 @@
 </script>
 
 <template>
-  <div class="bg-gray-100 border-gray-200 fixed right-0 mt-16 w-60">
+  <div :style="{ borderLeft: '1px solid #dfdfdf'}" class="fixed right-0 mt-16 w-60">
     <div class="bg-[#ffffff]">
       <div class="flex bg-[#4a1eb3] items-center shadow-md pl-4 font-merriweather text-white h-12">
         <p class="font-medium">Chats</p>

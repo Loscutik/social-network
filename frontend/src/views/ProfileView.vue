@@ -39,7 +39,7 @@ import ChatComponent from "../components/chat/ChatComponent.vue";
 </script>
 
 <template>
-  <div class="main bg-[#faf7f2] flex flex-col">
+  <div class="main bg-[#f7f7f7] flex flex-col">
   <Navbar></Navbar>
   <LeftProfileFollowerInfoBar></LeftProfileFollowerInfoBar>
     <div id="pageInfo" class="centerContent flex flex-col bg-[#ffffff] border border-gray-200 rounded mt-16 w-20 h-100">

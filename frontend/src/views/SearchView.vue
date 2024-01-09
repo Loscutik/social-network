@@ -20,7 +20,7 @@ import ChatComponent from "../components/chat/ChatComponent.vue";
 </script>
 
 <template>
-    <div class="page-content grid grid-cols-10">
+    <div class="page-content grid grid-cols-10 bg-[#f7f7f7]">
       <Navbar class="col-span-10"></Navbar>
       <LeftMainPageInfoBar class="col-span-2"></LeftMainPageInfoBar>
       <div id="postArea" class="col-span-6 content-center items-center">
