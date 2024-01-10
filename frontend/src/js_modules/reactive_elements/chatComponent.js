@@ -3,6 +3,7 @@ import ws from "../ws";
 import Socket from "../models/webSocketModel";
 import { chatMessage } from "../models/chatMessageModel";
 import { sortObjArrayByParameter } from "../helpers/helpers";
+import { currentUser } from "./userComponent";
 
 export const chatSockets = {} // chatRoomID is the key and the ws connection is the value for every property
 
@@ -17,8 +18,12 @@ export const chatComponent = ref({
     this.isChatOpen = !this.isChatOpen;
     this.offset = 0;
     this.messages = [];
-    console.log(this.currentOpenChat);
     if (this.isChatOpen) {
+      this.chatList.forEach((chatElem, index) => { // set the amount of new messages to 0
+        if (chatElem.id == recipient.id) {
+          this.chatList[index].newMessages = 0
+        }
+      });
       if (recipient.type == 0) {
         this.openPrivateChat(recipient.id);
       } else if (recipient.type == 1) {
@@ -56,7 +61,7 @@ export const chatComponent = ref({
   sendMessage(recipientID, message) {
     const socket = chatSockets[recipientID];
     const payload = new chatMessage(message);
-    socket.request("sendMessageToPrivateChat", payload);
+    socket.request("sendMessageToChat", payload);
   },
   getChatList(userID) {
     //directed to ws_response_router.js
@@ -64,6 +69,9 @@ export const chatComponent = ref({
   },
   renderChatList(payload) {
     //receives data from ReplyGetChatList
+    payload.data.forEach(chatElem => {
+      chatElem["newMessages"]=0
+    })
     this.chatList = payload.data;
   },
   getChatMessages(recipientid) {
@@ -73,8 +81,20 @@ export const chatComponent = ref({
   renderChatMessages(payload) {
     if (payload.data.messages) {
       this.messages = this.messages.concat(payload.data.messages);
-      sortObjArrayByParameter(this.messages, "dateCreate");
-      this.messagesLoaded = true;
+      this.messages = sortObjArrayByParameter(this.messages, "dateCreate");
+      console.log(this.messages)
+      this.messagesLoaded = true; // for scrolling to the bottom of new messages
     }
   },
+  handleNewMessage(payload) {
+    
+    this.messages.push(payload.data);
+      
+    this.chatList.forEach((chatElem, index) => {
+      if (payload.data.id == chatElem.id && payload.data.id !== this.currentOpenChat.id) { // if the incoming message chat is already open, don't show new message counter
+        this.chatList[index].newMessages += 1
+      }
+    })
+    //this.getChatList(currentUser.value.userInfo.id); // TODO: get it working with sorting user list by last send messages
+  }
 });

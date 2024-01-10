@@ -32,13 +32,22 @@ export const wsResponseRouter = {
   },
   // chat
   inputChatMessage(payload) {
-    chatComponent.value.messages.push(payload.data);
+    chatComponent.value.handleNewMessage(payload)
   },
-  sendMessageToPrivateChat(payload) {
+  sendMessageToChat(payload) {
     // irrelevant
   },
   chatPortion(payload) {
     chatComponent.value.renderChatMessages(payload)
+  },
+  chattingUsers(payload) {
+
+  },
+  userJoinedChat(payload) {
+
+  },
+  userQuitChat(payload) {
+
   },
   // search
   searchGroupsUsers(payload) {

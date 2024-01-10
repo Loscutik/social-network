@@ -1,6 +1,7 @@
 
 import { ref } from "vue";
 import ws from "../ws";
+import { verifyComponent } from "./verifyPageView";
 
 export const notificationsComponent = ref({
   notifications: [],
@@ -17,7 +18,9 @@ export const notificationsComponent = ref({
   },
   newNotification(payload) {
     // add notification visual element
+
     this.notifications.unshift(payload.data);
+    handleNotificationTypes(payload.data)
   },
   removeNotification(notificationID) {
     let i = this.notifications
@@ -26,3 +29,14 @@ export const notificationsComponent = ref({
     this.notifications.splice(i, 1);
   }
 });
+
+function handleNotificationTypes(notification) {
+  switch (type) {
+    case "join group request accepted":
+        verifyComponent.value.verifyGroupView(notification.groupId.String)
+      break;
+
+    default:
+      break;
+  }
+}

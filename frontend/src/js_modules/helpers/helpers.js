@@ -68,4 +68,5 @@ export function sortObjArrayByParameter(array, parameters) {
   array.sort(function (a, b) {
     return a[parameters] > b[parameters];
   });
+  return array
 }

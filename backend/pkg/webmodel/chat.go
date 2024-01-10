@@ -12,6 +12,7 @@ type ChatMessage struct {
 	Content    string    `json:"content"`
 	DateCreate time.Time `json:"dateCreate,omitempty"`
 	Images     []string  `json:"images,omitempty"`
+	ID         string    `json:"id,omitempty"` // generic ID for either userID for private chat or groupID for group chat
 }
 
 func (m *ChatMessage) Validate() string {

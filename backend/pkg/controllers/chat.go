@@ -258,5 +258,6 @@ func fillInChatMessage(app *application.Application, currConnection *wsconnectio
 	chatMessage.MessageID = messageID
 	chatMessage.UserID = currConnection.Client.UserID
 	chatMessage.UserName = currConnection.Client.UserName
+	chatMessage.ID = currConnection.Client.Room.ID // TODO: add userID OR groupID to this (atm it only has groupID)
 	return chatMessage
 }
