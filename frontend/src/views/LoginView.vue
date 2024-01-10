@@ -9,21 +9,19 @@
 
 <template>
   
-    <div class="grid grid-rows-[auto,1fr]">
-      <router-link to="/register" class="register-link text-center p-3 text-lg shadow-xl w-1/6 mx-auto mt-5 cursor-pointer gradient-animation rounded">Register instead</router-link>
-        
-        <div class="flex flex-col justify-center items-center">
+    <div class="grid grid-rows-[auto,1fr]">        
+        <div class="flex flex-col m-16 justify-center items-center">
             <form id="loginForm" @submit.prevent="handleLogin" class="bg-slate-100 p-6 rounded-md shadow-xl w-1/4">
                 <input type="text" name="username" placeholder="Username" class="w-full p-3 mb-4 border border-gray-400 rounded">
                 <input type="password" name="password" placeholder="Password" class="w-full p-3 mb-4 border border-gray-400 rounded">
-                <input type="submit" value="Login" class="w-full p-3 text-white text-lg cursor-pointer gradient-animation rounded">
+                <input type="submit" value="Login" class="hoverButton w-full p-3 text-white text-lg cursor-pointer gradient-animation rounded">
+                <router-link to="/register" class="hoverButton flex w-full mt-10 justify-center items-center p-3 text-black text-lg cursor-pointer gradient-animation rounded">Register instead</router-link>
             </form>
         </div>
         <div v-if="error !== undefined" class="bg-red-200 border border-red-500 text-red-700 p-3 rounded m-4 text-center w-1/4 mx-auto">
             {{ error }}
         </div>
     </div>
-    
 </template>
 
 <style>
