@@ -1,25 +1,44 @@
 <script setup>
   import { chatComponent } from '../../js_modules/reactive_elements/chatComponent';
   import { currentUser } from '../../js_modules/reactive_elements/userComponent';
-import { onMounted,ref, watch } from 'vue';
+import { onMounted,onUnmounted,ref, watch } from 'vue';
 import {atTop} from '../../js_modules/helpers/scrollListener'
-  const chatBox = ref(null)
+import { convertDateToDateString, convertDateToLocale } from '../../js_modules/helpers/helpers';
+
+  let oldScrollHeight = 0
+  const chatBox = ref(HTMLElement | null)
   const messageBody = ref("")
   const recipient = ref(chatComponent.value.currentOpenChat)
   function sendMessage() {
     chatComponent.value.sendMessage(chatComponent.value.currentOpenChat.id, messageBody.value)
     messageBody.value = ""
-    //console.log(messageBody.value)
   }
+
   // get the user id from the chatlist here
   watch(() => atTop.value, scrolledTop => {
     if (scrolledTop) {
+      oldScrollHeight = chatBox.value.scrollHeight
       chatComponent.value.offset+=10
       chatComponent.value.getChatMessages(recipient.value.id)
-    }
+      watch(() => chatComponent.value.messages, updated => { // have it retain the current position of the message
+        if (chatBox.value!= null) {
+          chatBox.value.scrollTo({
+          top: chatBox.value.scrollHeight - oldScrollHeight
+        })
+        }
+        
+      })
+    } 
   })
+  
   onMounted(() =>{
-    chatBox.value.scrollTop = 140
+    watch(() => chatComponent.value.messagesLoaded, loaded => { // TODO: fix error when closing chat
+      chatBox.value.scrollTo({ // scroll to bottom of chat when messages have loaded
+        top: chatBox.value.scrollHeight,
+        left:0,
+        behavior: "smooth"
+      })
+    })
   })
   function handleScroll(e) {
     if (e.target.scrollTop<=0 && !atTop.value) {
@@ -42,10 +61,10 @@ import {atTop} from '../../js_modules/helpers/scrollListener'
     <div class="flex-1 overflow-y-scroll p-5 bg-gray-200" id="chatBox" ref="chatBox" @scroll="handleScroll"> <!-- TODO need to add a scroll lietener here for message offset -->
       <div v-for="(message, index) in chatComponent.messages" :key="index" class="flex flex-col">
         <div v-if="message.userID == currentUser.userInfo.id" class="border mb-1 p-2 rounded bg-purple-300">
-          <strong >{{ message.userName }}:</strong> {{ message.content }}
+          <strong >{{ message.userName }}:</strong> {{ message.content }} {{ convertDateToLocale(message.dateCreate)  }}
         </div>
         <div v-else class="flex-end border mb-1 p-2 rounded bg-white">
-          <strong >{{ message.userName }}:</strong> {{ message.content }}
+          <strong >{{ message.userName }}:</strong> {{ message.content }} {{ convertDateToLocale(message.dateCreate)  }}
         </div>
       </div>
     </div>
