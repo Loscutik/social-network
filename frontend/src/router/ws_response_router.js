@@ -32,22 +32,19 @@ export const wsResponseRouter = {
   },
   // chat
   inputChatMessage(payload) {
-    chatComponent.value.handleNewMessage(payload)
+    chatComponent.value.handleNewMessage(payload);
   },
   sendMessageToChat(payload) {
     // irrelevant
   },
   chatPortion(payload) {
-    chatComponent.value.renderChatMessages(payload)
+    chatComponent.value.renderChatMessages(payload);
   },
-  chattingUsers(payload) {
-
-  },
-  userJoinedChat(payload) {
-
-  },
-  userQuitChat(payload) {
-
+  chattingUsers(payload) {},
+  userJoinedChat(payload) {},
+  userQuitChat(payload) {},
+  getChatList(payload) {
+    chatComponent.value.renderChatList(payload);
   },
   // search
   searchGroupsUsers(payload) {
@@ -223,7 +220,4 @@ export const wsResponseRouter = {
   goingToEvent(payload) {},
   notGoingToEvent(payload) {},
   getEventInfo(payload) {},
-  getChatList(payload) {
-    chatComponent.value.renderChatList(payload);
-  },
 };
