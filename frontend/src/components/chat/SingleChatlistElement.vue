@@ -8,18 +8,18 @@ import { onlineUserTracker } from '../../js_modules/reactive_elements/userCompon
 
 <template>
     <li class="mb-2 flex items-center chatlist cursor-pointer" @click="chatComponent.openCloseChatWindow(user)">
-        <div v-if="user.type==0"> <!-- if chat type is private -->
+        <div class="flex flex-row" v-if="user.type==0"> <!-- if chat type is private -->
             <img src="/favicon.ico" :alt="user.name" class="mr-2 h-8 w-8 rounded-full"/>
-            <p class="text-sm font-medium">
-                <span v-if="onlineUserTracker.onlineUsers[user.id]">ONLINEE</span>
-                <span v-else>OFFLINEEE</span>
+            <p class="block text-sm font-base content-center">
+                <span class="font-bold text-gray-600" v-if="onlineUserTracker.onlineUsers[user.id]"><i class="material-icons text-green-500">circle</i>ONLINE:</span>
+                <span class="font-bold text-gray-600" v-else><i class="material-icons mt-1 text-red-500">circle</i>OFFLINE:</span>
                 {{ user.name }}
             </p>
         </div>
-        <div v-else-if="user.type==1"> <!-- if chat type is group -->
+        <div class="flex flex-row" v-else-if="user.type==1"> <!-- if chat type is group -->
             <img src="/favicon.ico" :alt="user.name" class="mr-2 h-8 w-8 rounded-full"/>
-            <p class="text-sm font-medium">
-                Group: {{ user.name }}
+            <p class="block text-sm font-base content-center">
+                <span class="text-gray-600"><i class="material-icons mt-1 text-gray-500">circle</i><span class="font-bold">GROUP:</span> {{ user.name }} </span>
             </p>
         </div>
     </li>
