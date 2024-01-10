@@ -54,6 +54,8 @@ func OpenPrivateChat(app *application.Application, userID, recepientID string) (
 		return models.Chat{}, fmt.Errorf("OpenPrivateChat: get the chat id from DB failed: %v", err)
 	}
 
+	chat.Type = models.CHAT_TYPE_PRIVATE
+
 	chat.Messages, err = app.DBModel.GetPrivateChatMessagesByChatId(chat.ID, webmodel.CHAT_MESSAGES_PORTION, 0)
 	if err != nil {
 		return chat, fmt.Errorf("OpenPrivateChat: get the chat messages from DB failed: %v", err)
