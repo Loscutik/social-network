@@ -12,7 +12,7 @@ function addCloseFriend(userID) {
     <ul v-if="searchComponent.closeFriendSearchResults.length" class="closeFriendsList flex bg-purple-800">
             <li v-for="user in searchComponent.closeFriendSearchResults" class="singleListElem">
                 <router-link :to="new routerParams('profile', user.id)">{{ user.name }}</router-link>
-                <button :class="smallButtonstyle" @click="addCloseFriend(user.id)">Add close friend</button>
+                <button :class="smallButtonstyle" @click="addCloseFriend(user.id)">Add best friend</button>
             </li>
     </ul>
 </template>
