@@ -38,8 +38,8 @@ func main() {
 	}
 
 	var wsHandlers [2]wsconnection.WSmux
-	wsHandlers[routes.WS_REPLYERS_UNI] = routes.CreateUniWsRoutes()
-	wsHandlers[routes.WS_REPLYERS_CHAT] = routes.CreateChatWsRoutes()
+	wsHandlers[routes.WS_REPLYERS_UNI] = routes.CreateUniWsRoutes(app)
+	wsHandlers[routes.WS_REPLYERS_CHAT] = routes.CreateChatWsRoutes(app)
 
 	mux := http.NewServeMux()
 	app.Server.Handler = routes.CreateAPIroutes(mux, app, wsHandlers)

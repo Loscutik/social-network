@@ -18,8 +18,8 @@ const (
 )
 
 const (
-	PRIVATE_CHAT = iota
-	GROUP_CHAT
+	CHAT_TYPE_PRIVATE = iota
+	CHAT_TYPE_GROUP
 )
 
 var (

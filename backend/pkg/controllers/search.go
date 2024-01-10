@@ -24,11 +24,30 @@ func ReplySearchGroupsUsers(app *application.Application, currConnection *wsconn
 func ReplySearchUsersNotFriends(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	searchQuery, err := parse.PayloadToString(message.Payload)
 	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("ReplySearchUsersNotInGroup: Invalid payload for GroupUser  '%s'", message.Payload), err)
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for GroupUser  '%s'", message.Payload), err)
 	}
-	userID := currConnection.Session.User.ID
+	userID := currConnection.Client.UserID
 
 	results, err := app.DBModel.GetListOfUsersNotFriends(searchQuery, userID)
+	if err != nil {
+		return nil, currConnection.WSError(app, "Failed to get search data from database", err)
+	}
+
+	return results, nil
+}
+
+func ReplySearchUsersNotInGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	searchQuery, err := parse.PayloadToGroupUser(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("ReplySearchUsersNotInGroup: Invalid payload for GroupUser  '%s'", message.Payload), err)
+	}
+
+	errmessage := searchQuery.Validate()
+	if errmessage != "" {
+		return nil, currConnection.WSBadRequest(app, message, errmessage)
+	}
+
+	results, err := app.DBModel.GetUsersByPartialNameNotInGroup(searchQuery.User, searchQuery.GroupID)
 	if err != nil {
 		return nil, currConnection.WSError(app, "ReplySearchUsersNotInGroup: Failed to get search data from database", err)
 	}

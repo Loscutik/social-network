@@ -21,7 +21,7 @@ func ReplyNewComment(app *application.Application, currConnection *wsconnection.
 		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
-	err = saveCommentToDB(app, currConnection, message, comment, currConnection.Session.User.ID)
+	err = saveCommentToDB(app, currConnection, message, comment, currConnection.Client.UserID)
 	if err != nil {
 		return nil, err
 	}

@@ -1,6 +1,7 @@
 package wsconnection
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -100,7 +101,7 @@ func (uc *UsersConnection) WritePump(app *application.Application) {
 		chann := uc.Client.ReceivedMessages
 		select {
 		case message, ok := <-chann:
-			fmt.Printf("write message %s\n", message)
+			// fmt.Printf("write message %s\n", message)
 			if !ok {
 				// The hub closed the channel.
 				uc.Client.Conn.WriteMessage(websocket.CloseMessage, []byte{})
@@ -153,8 +154,12 @@ func writeMessage(app *application.Application, w io.WriteCloser, message []byte
 
 func (uc *UsersConnection) deleteClientAndSendUserOffline(app *application.Application) error {
 	app.Hub.UnRegisterClientFromHub(uc.Client)
-	if uc.Session.User.ID != "" {
-		return uc.SendUserStatusToUsers(app, webmodel.UserOffline)
+	if uc.Client.UserID != "" {
+		roomID, err := json.Marshal(uc.Client.Room.ID)
+		if err != nil {
+			return err
+		}
+		return uc.Repliers[webmodel.UserOffline].SendReply(app, uc, webmodel.WSMessage{Type: webmodel.UserOffline, Payload: roomID})
 	}
 	return nil
 }

@@ -8,7 +8,7 @@ import (
 )
 
 func (dbm *DBModel) AddNotification(note *models.Notification) (int, error) {
-	q := `INSERT INTO 'notifications' (userID, fromUserID, type, body, groupID, postID , read, dateCreate) VALUES (?,?,?,?,?,?,?,?)`
+	q := `INSERT OR REPLACE INTO 'notifications' (userID, fromUserID, type, body, groupID, postID , read, dateCreate) VALUES (?,?,?,?,?,?,?,?)`
 	res, err := dbm.DB.Exec(q, note.UserID, note.FromUserID, note.Type, note.Body, note.GroupID, note.PostID, note.Read, note.DateCreate)
 	if err != nil {
 		return 0, err

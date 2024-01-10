@@ -43,7 +43,7 @@ func ReplySetProfileType(app *application.Application, currConnection *wsconnect
 		return nil, currConnection.WSBadRequest(app, message, "wrong profile type")
 	}
 
-	err = app.DBModel.SetUsersProfileType(currConnection.Session.User.ID, profileType)
+	err = app.DBModel.SetUsersProfileType(currConnection.Client.UserID, profileType)
 	if err != nil {
 		return nil, currConnection.WSError(app, "get user from DB failed", err)
 	}

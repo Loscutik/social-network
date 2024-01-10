@@ -11,21 +11,6 @@ import (
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/webmodel/parse"
 )
 
-func ReplyPosts(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-	offset, err := parse.PayloadToInt(message.Payload)
-	if err != nil {
-		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
-	}
-
-	posts, err := app.DBModel.GetPostsNoGroup(currConnection.Session.User.ID, webmodel.POSTS_ON_POSTSVIEW, offset)
-	if err != nil {
-		return nil, currConnection.WSError(app, "getting posts from DB failed", err)
-	}
-
-	createPostsPreview(posts)
-	return posts, nil
-}
-
 func ReplyDeletePost(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	postID, err := parse.PayloadToString(message.Payload)
 	if err != nil {
@@ -49,6 +34,21 @@ func ReplyDeletePost(app *application.Application, currConnection *wsconnection.
 	return postID, nil
 }
 
+func ReplyPosts(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+	offset, err := parse.PayloadToInt(message.Payload)
+	if err != nil {
+		return nil, currConnection.WSError(app, fmt.Sprintf("Invalid payload for the portion of messages '%s'", message.Payload), err)
+	}
+
+	posts, err := app.DBModel.GetPostsNoGroup(currConnection.Client.UserID, webmodel.POSTS_ON_POSTSVIEW, offset)
+	if err != nil {
+		return nil, currConnection.WSError(app, "getting posts from DB failed", err)
+	}
+
+	createPostsPreview(posts)
+	return posts, nil
+}
+
 func ReplyPostsInGroup(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
 	postsInGroupPortion, err := parse.PayloadToPostsInGroupPortion(message.Payload)
 	if err != nil {
@@ -60,7 +60,7 @@ func ReplyPostsInGroup(app *application.Application, currConnection *wsconnectio
 		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
-	posts, err := app.DBModel.GetPostsInGroup(postsInGroupPortion.GroupID, currConnection.Session.User.ID, webmodel.POSTS_ON_POSTSVIEW, postsInGroupPortion.Offset)
+	posts, err := app.DBModel.GetPostsInGroup(postsInGroupPortion.GroupID, currConnection.Client.UserID, webmodel.POSTS_ON_POSTSVIEW, postsInGroupPortion.Offset)
 	if err != nil {
 		return nil, currConnection.WSError(app, "getting posts from DB failed", err)
 	}
@@ -80,7 +80,7 @@ func ReplyUserPostsPortion(app *application.Application, currConnection *wsconne
 		return nil, currConnection.WSBadRequest(app, message, errmessage)
 	}
 
-	posts, err := app.DBModel.GetUserPosts(userPostsPortion.UserID, currConnection.Session.User.ID, webmodel.POSTS_ON_POSTSVIEW, userPostsPortion.Offset)
+	posts, err := app.DBModel.GetUserPosts(userPostsPortion.UserID, currConnection.Client.UserID, webmodel.POSTS_ON_POSTSVIEW, userPostsPortion.Offset)
 	if err != nil {
 		return nil, currConnection.WSError(app, "getting posts from DB failed", err)
 	}

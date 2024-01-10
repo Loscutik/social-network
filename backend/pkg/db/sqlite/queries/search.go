@@ -31,6 +31,11 @@ func (dbm *DBModel) GetListOfGroupsUsers(searchQuery string) ([]models.SearchRes
 
 		results = append(results, result)
 	}
+
+	if err := rows.Err(); err != nil {
+		return results, fmt.Errorf("GetListOfSearchResults: row scan failed: %w", err)
+	}
+
 	return results, nil
 }
 
@@ -51,11 +56,16 @@ func (dbm *DBModel) GetListOfUsersNotFriends(searchQuery, userID string) ([]mode
 		var result models.SearchResult
 		err := rows.Scan(&result.ID, &result.Name)
 		if err != nil {
-			return results, fmt.Errorf("GetListOfSearchResults row scan failed: %w", err)
+			return results, fmt.Errorf("GetListOfUsersNotFriends: row scan failed: %w", err)
 		}
 
 		results = append(results, result)
 	}
+	
+	if err := rows.Err(); err != nil {
+		return results, fmt.Errorf("GetListOfUsersNotFriends: row scan failed: %w", err)
+	}
+
 	return results, nil
 }
 

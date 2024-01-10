@@ -2,6 +2,7 @@ package helpers
 
 import (
 	"database/sql"
+	"fmt"
 	"reflect"
 	"testing"
 )
@@ -31,5 +32,22 @@ func TestJoinToNullString(t *testing.T) {
 		if !reflect.DeepEqual(tt.expected, res) {
 			t.Fatalf("case %d: expected %#v, got %#v\n", i, tt.expected, res)
 		}
+	}
+}
+
+func TestGetPostImgUrl(t *testing.T) {
+	testCases := []struct {
+		postID string
+		
+	}{
+		{
+			postID: "1",
+		},
+	}
+
+	for i, test:= range testCases {
+		res:= GetPostImgUrl(test.postID)
+
+		fmt.Printf("Test #%d: res: %v\n", i, res)
 	}
 }

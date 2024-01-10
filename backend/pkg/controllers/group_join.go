@@ -22,20 +22,20 @@ func ReplyRequestToJoinToGroup(app *application.Application, currConnection *wsc
 
 	group, err := app.DBModel.GetGroupByID(groupID)
 	if err != nil {
-		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no group with id '%s'", groupID))
+		return nil, handleErrGetFromDBByID(app, currConnection, message, "group", groupID, err)
 	}
 
-	err = app.DBModel.AddUserToGroup(groupID, currConnection.Session.User.ID, false)
+	err = app.DBModel.AddUserToGroup(groupID, currConnection.Client.UserID, false)
 	if err != nil {
 		return nil, handleErrAddToDB(app, currConnection, message,
-			fmt.Sprintf("user (id '%s') to group (id '%s')", currConnection.Session.User.ID, groupID), err)
+			fmt.Sprintf("user (id '%s') to group (id '%s')", currConnection.Client.UserID, groupID), err)
 	}
 
 	note, err := createNotificationForGroup(app,
 		group.CreatorID,
-		currConnection.Session.User.ID,
+		currConnection.Client.UserID,
 		webmodel.NOTE_JOIN_GROUP_REQUEST,
-		fmt.Sprintf("user  %s wants to join group %s", currConnection.Session.User.UserName, group.Name),
+		fmt.Sprintf("user  %s wants to join group %s", currConnection.Client.UserName, group.Name),
 		groupID,
 	)
 	if err != nil {
@@ -62,7 +62,7 @@ func ReplyInviteToGroup(app *application.Application, currConnection *wsconnecti
 	}
 	group, err := app.DBModel.GetGroupByID(userGroup.GroupID)
 	if err != nil {
-		return nil, currConnection.WSBadRequest(app, message, fmt.Sprintf("no group with id '%s'", userGroup.GroupID))
+		return nil, handleErrGetFromDBByID(app, currConnection, message, "group", userGroup.GroupID, err)
 	}
 	err = app.DBModel.AddUserToGroup(group.ID, userGroup.User, false)
 	if err != nil {
@@ -71,9 +71,9 @@ func ReplyInviteToGroup(app *application.Application, currConnection *wsconnecti
 	}
 	note, err := createNotificationForGroup(app,
 		userGroup.User,
-		currConnection.Session.User.ID,
+		currConnection.Client.UserID,
 		webmodel.NOTE_INVITE_TO_GROUP,
-		fmt.Sprintf("user %s invites you to join group %s", currConnection.Session.User.UserName, group.Name),
+		fmt.Sprintf("user %s invites you to join group %s", currConnection.Client.UserName, group.Name),
 		group.ID,
 	)
 	if err != nil {
@@ -99,7 +99,7 @@ func ReplyAcceptRequestToJoinGroup(app *application.Application, currConnection 
 
 	newNote, err := createNotificationForGroup(app,
 		note.FromUserID.String,
-		currConnection.Session.User.ID,
+		currConnection.Client.UserID,
 		webmodel.NOTE_JOIN_GROUP_REQUEST_ACCEPTED,
 		"your request to join a group has been accepted",
 		note.GroupID.String,
@@ -129,7 +129,7 @@ func ReplyDeclineRequestToJoinGroup(app *application.Application, currConnection
 
 	newNote, err := createNotificationForGroup(app,
 		note.FromUserID.String,
-		currConnection.Session.User.ID,
+		currConnection.Client.UserID,
 		webmodel.NOTE_JOIN_GROUP_REQUEST_DECLINED,
 		"your request to join a group has been declined",
 		note.GroupID.String,
@@ -159,7 +159,7 @@ func ReplyAcceptInvitationToGroup(app *application.Application, currConnection *
 
 	newNote, err := createNotificationForGroup(app,
 		note.FromUserID.String,
-		currConnection.Session.User.ID,
+		currConnection.Client.UserID,
 		webmodel.NOTE_INVITE_TO_GROUP_ACCEPTED,
 		"user has accepted the invitation to join a group",
 		note.GroupID.String,
@@ -189,7 +189,7 @@ func ReplyDeclineInvitationToGroup(app *application.Application, currConnection 
 
 	newNote, err := createNotificationForGroup(app,
 		note.FromUserID.String,
-		currConnection.Session.User.ID,
+		currConnection.Client.UserID,
 		webmodel.NOTE_INVITE_TO_GROUP_REJECTED,
 		"user has rejected the invitation to join a group",
 		note.GroupID.String,

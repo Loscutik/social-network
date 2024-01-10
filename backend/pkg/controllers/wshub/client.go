@@ -9,7 +9,7 @@ import (
 // Client is a middleman between the websocket connection and the hub.
 type Client struct {
 	UserID   string
-	//UserName string
+	UserName string
 	Room     *Room
 
 	// The websocket connection.
@@ -22,13 +22,12 @@ type Client struct {
 }
 
 // TODO use this in the correct place
-func NewClient(hub *Hub, userID string, room *Room, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan bool)( *Client, bool) {
+func NewClient(hub *Hub, userID, userName string, room *Room, conn *websocket.Conn, receivedMessages chan []byte, clientRegistered chan bool)( *Client, bool) {
 	client := &Client{
 		UserID:   userID,
-		//UserName: userName,
+		UserName: userName,
 		Room:     room,
 		Conn:     conn,
-		// OnlineUsers:      make(chan  MapID),
 	}
 
 	if receivedMessages == nil {

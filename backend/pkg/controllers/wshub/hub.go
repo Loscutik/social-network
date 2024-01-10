@@ -40,7 +40,7 @@ func NewHub() *Hub {
 		roomUnregister:    make(chan *Room),
 		// OnlineUsersRequest: make(chan *Client),
 	}
-	uniRoom := createRoom(hub, UNIVERSAL_ROOM_ID)
+	uniRoom := createRoom(hub, UNIVERSAL_ROOM_ID, UNIVERSAL_ROOM_ID)
 	hub.rooms.Set(UNIVERSAL_ROOM_ID, uniRoom)
 	hub.UniRoom = uniRoom
 
@@ -124,7 +124,6 @@ func (h *Hub) Run() {
 			}
 		case message := <-h.sendToListOfUsers:
 			// h.rooms.Lock()
-			fmt.Println("start to send message in uni room: ", message.content)
 
 			usersSentTo := make(map[string]bool)
 
@@ -192,19 +191,6 @@ func (h *Hub) UnRegisterClientFromHub(c *Client) {
 }
 
 func (h *Hub) GetOnlineUsers() MapID {
-	usersID := make(MapID, h.UniRoom.Clients.Len())
-	h.UniRoom.Clients.RLock()
-	defer h.UniRoom.Clients.RUnlock()
-	for userID, client := range h.UniRoom.Clients.items {
-		if userID != "" {
-			usersID[userID] = client
-		}
-	}
-
-	return usersID
-}
-
-func (h *Hub) GetOnlineStatusForUsers() MapID {
 	usersID := make(MapID, h.UniRoom.Clients.Len())
 	h.UniRoom.Clients.RLock()
 	defer h.UniRoom.Clients.RUnlock()
