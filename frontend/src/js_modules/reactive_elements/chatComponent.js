@@ -20,8 +20,8 @@ export const chatComponent = ref({
     this.messages = [];
     if (this.isChatOpen) {
       this.chatList.forEach((chatElem, index) => { // set the amount of new messages to 0
-        if (chatElem.id == recipient.id) {
-          this.chatList[index].newMessages = 0
+        if (chatElem.genericID == recipient.genericID) {
+          this.chatList[index].unreadMessages = 0;
         }
       });
       if (recipient.type == 0) {
@@ -69,8 +69,16 @@ export const chatComponent = ref({
   },
   renderChatList(payload) {
     //receives data from ReplyGetChatList
-    payload.data.forEach(chatElem => {
-      chatElem["newMessages"]=0
+
+    //
+    payload.data.forEach((chatElem, index) => {
+      if (this.chatList[index]) { 
+        // can't do the chatlist sorting within the browser because we don't have last message data, also we'd need to update it with every new message and then sort
+        chatElem["unreadMessages"] = this.chatList[index].unreadMessages; // when reordering the chatlist, it keeps the old unreadMessage counter
+      } else {
+        chatElem["unreadMessages"] = 0;
+      }
+      
     })
     this.chatList = payload.data;
   },
@@ -82,8 +90,10 @@ export const chatComponent = ref({
     if (payload.data.messages) {
       this.messages = this.messages.concat(payload.data.messages);
       this.messages = sortObjArrayByParameter(this.messages, "dateCreate");
-      console.log(this.messages)
-      this.messagesLoaded = true; // for scrolling to the bottom of new messages
+      setTimeout(function() {
+        chatComponent.value.messagesLoaded = true; // for scrolling to the bottom of new messages
+      }, 10)
+      
     }
   },
   handleNewMessage(payload) {
@@ -91,8 +101,12 @@ export const chatComponent = ref({
     this.messages.push(payload.data);
       
     this.chatList.forEach((chatElem, index) => {
-      if (payload.data.id == chatElem.id && payload.data.id !== this.currentOpenChat.id) { // if the incoming message chat is already open, don't show new message counter
-        this.chatList[index].newMessages += 1
+      if (
+        payload.data.genericID == chatElem.id &&
+        payload.data.genericID !== this.currentOpenChat.id
+      ) {
+        // if the incoming message chat is already open, don't show new message counter
+        this.chatList[index].unreadMessages += 1;
       }
     })
     //this.getChatList(currentUser.value.userInfo.id); // TODO: get it working with sorting user list by last send messages

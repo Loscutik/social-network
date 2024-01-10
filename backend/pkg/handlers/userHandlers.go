@@ -27,7 +27,9 @@ func RegisterUser(app *application.Application) http.Handler {
 			errorhandle.ServerError(app, w, r, "RegisterUser: unmarshalling failed", err)
 			return
 		}
-
+		if body.UserName == "" { // if the user has not specified a user name
+			body.UserName = body.FirstName
+		}
 		user, err := controllers.CreateUser(body)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "RegisterUser: creating user failed", err)
