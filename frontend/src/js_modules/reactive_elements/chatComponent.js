@@ -88,8 +88,8 @@ export const chatComponent = ref({
   },
   renderChatMessages(payload) {
     if (payload.data.messages) {
-      this.messages = this.messages.concat(payload.data.messages);
-      this.messages = sortObjArrayByParameter(this.messages, "dateCreate");
+      this.messages = payload.data.messages.concat(this.messages);
+      //this.messages = sortObjArrayByParameter(this.messages, "dateCreate");
       setTimeout(function() {
         chatComponent.value.messagesLoaded = true; // for scrolling to the bottom of new messages
       }, 10)

@@ -38,10 +38,11 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	fmt.Println("chat=", chat)
 	expRes := models.Chat{
 		ID:   "chat1",
+		Name: "test1",
 		Type: 0,
 	}
 	if !reflect.DeepEqual(expRes, chat) {
-		t.Fatalf("expected \n%#v\n got \n%#v", expRes.Messages, chat.Messages)
+		t.Fatalf("expected \n%#v\n got \n%#v", expRes, chat)
 	}
 
 	chat.Messages, err = f.GetPrivateChatMessagesByChatId(chat.ID, 3, 0)
@@ -72,13 +73,10 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 		},
 	}
 
-	expChat := models.Chat{
-		ID:       chat.ID,
-		Type:     0,
-		Messages: expmess,
-	}
-	if !reflect.DeepEqual(expChat, chat) {
-		t.Fatalf("Expected %v, got %v", &expChat, &chat)
+	expRes.Messages=  expmess
+	
+	if !reflect.DeepEqual(expRes, chat) {
+		t.Fatalf("Expected\n %v, got\n %v", &expRes, &chat)
 	}
 
 	fmt.Printf("%v\n", chat)
@@ -100,13 +98,9 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 		},
 	}
 
-	expChat = models.Chat{
-		ID:       chat.ID,
-		Type:     0,
-		Messages: expmess,
-	}
-	if !reflect.DeepEqual(expChat, chat) {
-		t.Fatalf("Expected %v, got %v", expChat, chat)
+	expRes.Messages=  expmess
+	if !reflect.DeepEqual(expRes, chat) {
+		t.Fatalf("Expected\n %v, got\n %v", expRes, chat)
 	}
 	fmt.Printf("%v\n", chat)
 
@@ -127,24 +121,39 @@ func TestGetChatMessagesByUsersIds(t *testing.T) {
 	fmt.Println("id=", chat)
 	expRes = models.Chat{
 		ID:   "chat2",
+		Name: "test2",
 		Type: 0,
 	}
 	if !reflect.DeepEqual(expRes, chat) {
 		t.Fatalf("expected %v, got %v", expRes, chat)
 	}
-
 	fmt.Println("-----get last 3 messages")
+	expmess = []*models.ChatMessage{
+		{
+			ID:         "9",
+			Content:    "mes1 from 1 to 3",
+			UserID:     "1",
+			UserName:   "no",
+			DateCreate: time.Date(2023, time.November, 24, 10, 59, 33, 656479916, time.UTC),
+		},
+	
+		{
+			ID:         "8",
+			Content:    "hello from 1 to 3",
+			UserID:     "1",
+			UserName:   "no",
+			DateCreate: time.Date(2023, time.November, 23, 10, 59, 33, 656479916, time.UTC),
+		},
+	}
+	expRes.Messages=expmess
 	chat.Messages, err = f.GetPrivateChatMessagesByChatId(chat.ID, 3, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	expChat = models.Chat{
-		ID:   chat.ID,
-		Type: 0,
-	}
-	if !reflect.DeepEqual(expChat, chat) {
-		t.Fatalf("Expected %v, got %v", expChat, chat)
+
+	if !reflect.DeepEqual(expRes, chat) {
+		t.Fatalf("Expected\n %v,\n got\n %v", expRes, chat)
 	}
 	fmt.Printf("%v\n", chat)
 }
