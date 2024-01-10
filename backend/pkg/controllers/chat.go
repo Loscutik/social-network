@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/application"
 	"01.kood.tech/git/Hems_Chrisworth/social-network/backend/pkg/controllers/wsconnection"
@@ -23,7 +24,6 @@ sends list of the current user's followers and followings and joined groups
 // TODO: sort chat list based on last message
 */
 func ReplyGetChatList(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
-
 	follows, err := app.DBModel.GetFollows(currConnection.Client.UserID)
 	if err != nil {
 		return nil, currConnection.WSError(app, "ReplyGetChatList: Failed to get search data from database", err)
@@ -60,6 +60,7 @@ func OpenPrivateChat(app *application.Application, userID, recepientID string) (
 	if err != nil {
 		return chat, fmt.Errorf("OpenPrivateChat: get the chat messages from DB failed: %v", err)
 	}
+	slices.Reverse(chat.Messages)
 
 	return chat, nil
 }
@@ -84,6 +85,8 @@ func OpenGroupChat(app *application.Application, groupID string) (models.Chat, e
 	if err != nil {
 		return groupChat, fmt.Errorf("OpenGroupChat: get the group chat messages from DB failed: %v", err)
 	}
+	slices.Reverse(groupChat.Messages)
+
 	return groupChat, nil
 }
 
@@ -233,6 +236,8 @@ func ReplyChatPortion(app *application.Application, currConnection *wsconnection
 	default:
 		return nil, errors.New("wrong type of chat room")
 	}
+
+	slices.Reverse(chat.Messages)
 
 	app.InfoLog.Printf("Send the next portion of messages to private chat id: '%s'.", currConnection.Client.Room.ID)
 
