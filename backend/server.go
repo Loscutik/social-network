@@ -31,7 +31,7 @@ func main() {
 	}
 	defer dbModel.DB.Close()
 
-	addr := fmt.Sprintf("localhost:%s", port)
+	addr := fmt.Sprintf(":%s", port)
 	app := application.New(dbModel, addr)
 	if err != nil {
 		log.Fatalln(err)
