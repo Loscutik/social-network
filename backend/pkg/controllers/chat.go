@@ -18,9 +18,12 @@ const (
 )
 
 /*
-sends list of the current user's followers and followings
+sends list of the current user's followers and followings and joined groups
+
+// TODO: sort chat list based on last message
 */
 func ReplyGetChatList(app *application.Application, currConnection *wsconnection.UsersConnection, message webmodel.WSMessage) (any, error) {
+
 	follows, err := app.DBModel.GetFollows(currConnection.Client.UserID)
 	if err != nil {
 		return nil, currConnection.WSError(app, "ReplyGetChatList: Failed to get search data from database", err)
@@ -112,7 +115,6 @@ func ReplySendMessageToChat(app *application.Application, currConnection *wsconn
 	if err != nil {
 		return nil, currConnection.WSError(app, "sending message to client room failed", err)
 	}
-
 	err = sentMessageToUsersNotInChat(app, currConnection, message, chatMembers, usersSentTo, jsonMessage)
 	return "sent", err // reply to current user
 }
@@ -258,6 +260,12 @@ func fillInChatMessage(app *application.Application, currConnection *wsconnectio
 	chatMessage.MessageID = messageID
 	chatMessage.UserID = currConnection.Client.UserID
 	chatMessage.UserName = currConnection.Client.UserName
-	chatMessage.ID = currConnection.Client.Room.ID // TODO: add userID OR groupID to this (atm it only has groupID)
+	var chatGenericID string
+	if currConnection.Client.Room.Type == "group" {
+		chatGenericID = currConnection.Client.Room.ID
+	} else if currConnection.Client.Room.Type == "private" {
+		chatGenericID = chatMessage.UserID
+	}
+	chatMessage.GenericID = chatGenericID
 	return chatMessage
 }
