@@ -27,7 +27,7 @@ func (dbm *DBModel) CreatePrivateChat(userID1, userID2 string) (models.Chat, err
 	}
 
 	chat.ID = chatID
-	chat.Type = models.PRIVATE_CHAT
+	chat.Type = models.CHAT_TYPE_PRIVATE
 	return chat, nil
 }
 
@@ -89,7 +89,7 @@ func (dbm *DBModel) GetLastMessageDateFromUserToRecipient(userId string, recipie
 
 func (dbm *DBModel) GetPrivateChat(usrID1, usrID2 string) (models.Chat, error) {
 	var chat models.Chat
-	chat.Type = models.PRIVATE_CHAT
+	chat.Type = models.CHAT_TYPE_PRIVATE
 
 	q := `SELECT chatID 
 			FROM chat_members mb
@@ -114,8 +114,8 @@ func (dbm *DBModel) GetPrivateChat(usrID1, usrID2 string) (models.Chat, error) {
 	return chat, nil
 }
 
-func (dbm *DBModel) GetPrivateChatMembers(chatID string) ([2]string, error) {
-	var members [2]string
+func (dbm *DBModel) GetPrivateChatMembersIDs(chatID string) ([]string, error) {
+	members := make([]string, 2)
 
 	q := `SELECT userID  
 			FROM chat_members mb

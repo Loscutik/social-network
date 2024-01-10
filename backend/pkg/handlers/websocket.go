@@ -24,93 +24,6 @@ const (
 	JOIN_CHAT_URL   = "/joinChat/"
 )
 
-const (
-	PRIVATE_CHAT = "private"
-	GROUP_CHAT   = "group"
-)
-
-var connectedClients = make(map[string]*websocket.Conn) // list of active clients
-/*
-func WebsocketConnectionHandler() http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// Retrieve user information (userID) from the request context (this is given to the req context in the middleware)
-		userID, ok := r.Context().Value("userID").(string) // ok -> boolean true if userID string was found in the context
-		if !ok {
-			log.Println("Error getting userID from context (check middleware)")
-			w.Header().Add("Access-Control-Allow-Origin", "*")
-			w.WriteHeader(http.StatusForbidden)
-			return
-		}
-
-		// upgrade web connection to use websocket
-		connection, err := upgrader.Upgrade(w, r, nil)
-		if err != nil {
-			log.Println(err)
-			return
-		}
-		defer connection.Close()
-
-		// Add user to connectedClients map of (userID and *websocket.Conn)
-		connectedClients[userID] = connection
-
-		for {
-			messageType, payload, err := connection.ReadMessage() // read message
-			if err != nil {
-				log.Println(err)
-				delete(connectedClients, userID)
-				return
-			}
-
-			if messageType == websocket.TextMessage {
-				var msg models.Message
-				if err := json.Unmarshal(payload, &msg); err != nil {
-					log.Println(err)
-					return
-				}
-				handleWebsocketMessage(connection, msg) // decide on what to do with the websocket message
-			}
-		}
-	})
-}
-func handleWebsocketMessage(conn *websocket.Conn, msg models.Message) {
-	switch msg.MessageType {
-	case "msg":
-		handleChatMessage(conn, msg)
-	case "login":
-		handleLoginAction(conn, msg)
-	case "logout":
-		handleLogoutAction(conn, msg)
-	default:
-		fmt.Println("Unsupported messageType in websocket connection:", msg.MessageType)
-	}
-}
-
-
-func handleChatMessage(conn *websocket.Conn, msg models.Message) {
-	// Check if the message is intended for a specific user
-	recipient, found := connectedClients[msg.ReceiverID]
-	if !found {
-		log.Println("Recipient not found in connectedClients")
-		return
-	}
-
-	// Forward the message to the recipient to frontend ws.js
-	err := recipient.WriteJSON(msg)
-	if err != nil {
-		log.Println("Error forwarding message to recipient:", err)
-		return
-	}
-}
-
-func handleLoginAction(conn *websocket.Conn, msg models.Message) {
-	// once user has logged in, add user to connectedClients map
-}
-
-func handleLogoutAction(conn *websocket.Conn, msg models.Message) {
-	// remove user from connectedClients map when they clicked log out
-}
-*/
-
 // IndexWs handles websocket requests from the main page. URL: /ws
 func IndexWs(app *application.Application, wsReplyersSet wsconnection.WSmux) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -237,10 +150,10 @@ func OpenChat(app *application.Application, wsReplyersSet wsconnection.WSmux) ht
 		go currentConnection.ReadPump(app)
 
 		err = controllers.SendChattingUsers(app, currentConnection)
-			if err != nil && !errors.Is(err, webmodel.ErrWarning) {
-				logErrorAndCloseConn(app, conn, "sending chatting users failed", err)
-				return
-			}
+		if err != nil && !errors.Is(err, webmodel.ErrWarning) {
+			logErrorAndCloseConn(app, conn, "sending chatting users failed", err)
+			return
+		}
 
 		app.InfoLog.Printf("User '%s' opened %s chat id '%s'.", sess.User, chatType, chat.ID)
 	}
@@ -277,13 +190,13 @@ func getChat(app *application.Application, w http.ResponseWriter, r *http.Reques
 	var chat models.Chat
 	var err error
 	switch chatType {
-	case PRIVATE_CHAT:
+	case controllers.PRIVATE_CHAT_ROOM:
 		chat, err = controllers.OpenPrivateChat(app, currentUserID, goalID)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "error creating private chat", err)
 			return chat, false
 		}
-	case GROUP_CHAT:
+	case controllers.GROUP_CHAT_ROOM:
 		chat, err = controllers.OpenGroupChat(app, goalID)
 		if err != nil {
 			errorhandle.ServerError(app, w, r, "error creating group chat", err)
@@ -303,13 +216,13 @@ for a group chat creates a new room , returns an error, if it already exists.
 func getChatRoom(hub *wshub.Hub, chatID string, chatType string) (*wshub.Room, error) {
 	chatRoom, ok := hub.GetRoom(chatID)
 	if !ok {
-		chatRoom, ok = wshub.NewRoom(hub, chatID)
+		chatRoom, ok = wshub.NewRoom(hub, chatID, chatType)
 		if !ok {
 			return nil, fmt.Errorf("private chat id '%s' was already created, try again", chatID)
 		}
-	} 
+	}
 	// TODO delete it (trying to rid of joinChat (that block was used with joinChat))
-	// else { 
+	// else {
 	// 	if chatType == GROUP_CHAT {
 	// 		return nil, fmt.Errorf("group chat for group id '%s' is already open", chatID)
 	// 	}

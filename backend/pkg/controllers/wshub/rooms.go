@@ -17,8 +17,8 @@ func NewSafeClientsMap() *SafeClientsMap {
 }
 
 type Room struct {
-	ID string `json:"id"`
-	// TODO del Name       string          `json:"name,omitempty"`
+	ID         string          `json:"id"`
+	Type       string          `json:"name,omitempty"`
 	Clients    *SafeClientsMap `json:"-"`
 	Registered chan bool
 }
@@ -105,19 +105,19 @@ func (sm *SafeRoomsMap) RRange(act func(key string, value *Room)) {
 /*
 creates a new room and registers it in the hub
 */
-func NewRoom(hub *Hub, ID string) (*Room, bool ){
-	room := createRoom(hub, ID)
+func NewRoom(hub *Hub, ID, typeOfRoom string) (*Room, bool) {
+	room := createRoom(hub, ID, typeOfRoom)
 
 	hub.RegisterRoomToHub(room)
 	// Wait for client registration to complete
-	ok:=<-room.Registered
+	ok := <-room.Registered
 	return room, ok
 }
 
-func createRoom(hub *Hub, ID string) *Room {
+func createRoom(hub *Hub, ID,typeOfRoom string) *Room {
 	return &Room{
 		ID: ID,
-		// TODO del Name:       roomName,
+		Type:       typeOfRoom,
 		Clients:    NewSafeClientsMap(),
 		Registered: make(chan bool),
 	}
@@ -134,15 +134,15 @@ func (r *Room) DeleteClient(client *Client) {
 	}
 }
 
-func (r *Room) GetUsersInRoom() []struct{ID, UserName string} {
+func (r *Room) GetUsersInRoom() []struct{ ID, UserName string } {
 	r.Clients.RLock()
 	defer r.Clients.RUnlock()
-	
-	users:=make ([]struct{ID, UserName string},len (r.Clients.items))
-	i:=0
+
+	users := make([]struct{ ID, UserName string }, len(r.Clients.items))
+	i := 0
 	for _, client := range r.Clients.items {
-		users[i].ID=client.UserID
-		users[i].UserName=client.UserName
+		users[i].ID = client.UserID
+		users[i].UserName = client.UserName
 		i++
 	}
 

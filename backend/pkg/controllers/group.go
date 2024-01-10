@@ -54,7 +54,7 @@ func ReplyGroupMembers(app *application.Application, currConnection *wsconnectio
 		return nil, currConnection.WSBadRequest(app, message, "groupID is empty")
 	}
 
-	members, err := app.DBModel.GetListOfMembers(groupID)
+	members, err := app.DBModel.GetListOfGroupMembers(groupID)
 	if err != nil {
 		return nil, currConnection.WSError(app, "getting list of members from DB failed", err)
 	}

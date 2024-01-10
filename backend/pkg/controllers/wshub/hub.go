@@ -40,7 +40,7 @@ func NewHub() *Hub {
 		roomUnregister:    make(chan *Room),
 		// OnlineUsersRequest: make(chan *Client),
 	}
-	uniRoom := createRoom(hub, UNIVERSAL_ROOM_ID)
+	uniRoom := createRoom(hub, UNIVERSAL_ROOM_ID, UNIVERSAL_ROOM_ID)
 	hub.rooms.Set(UNIVERSAL_ROOM_ID, uniRoom)
 	hub.UniRoom = uniRoom
 

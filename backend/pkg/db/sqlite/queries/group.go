@@ -90,7 +90,7 @@ func (dbm *DBModel) GetGroupByID(id string) (models.Group, error) {
 
 	group.ID = id
 
-	group.Members, err = dbm.GetListOfMembers(id)
+	group.Members, err = dbm.GetListOfGroupMembers(id)
 	if err != nil {
 		return group, fmt.Errorf("GetGroupByID: getting list of members failed: %w", err)
 	}
@@ -98,7 +98,7 @@ func (dbm *DBModel) GetGroupByID(id string) (models.Group, error) {
 	return group, nil
 }
 
-func (dbm *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) {
+func (dbm *DBModel) GetListOfGroupMembers(groupID string) ([]models.UserBase, error) {
 	var members []models.UserBase
 	q := `SELECT userID, users.userName FROM group_members
 	LEFT JOIN users ON group_members.userID=users.id 
@@ -106,7 +106,7 @@ func (dbm *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) 
 
 	rows, err := dbm.DB.Query(q, groupID)
 	if err != nil {
-		return members, fmt.Errorf("GetListOfMembers: query failed: %w", err)
+		return members, fmt.Errorf("GetListOfGroupMembers: query failed: %w", err)
 	}
 	defer rows.Close()
 
@@ -114,17 +114,45 @@ func (dbm *DBModel) GetListOfMembers(groupID string) ([]models.UserBase, error) 
 		var user models.UserBase
 		err := rows.Scan(&user.ID, &user.UserName)
 		if err != nil {
-			return members, fmt.Errorf("GetListOfMembers: row scan failed: %w", err)
+			return members, fmt.Errorf("GetListOfGroupMembers: row scan failed: %w", err)
 		}
 
 		members = append(members, user)
 	}
 
 	if err := rows.Err(); err != nil {
-		return members, fmt.Errorf("GetListOfMembers: row scan failed: %w", err)
+		return members, fmt.Errorf("GetListOfGroupMembers: row scan failed: %w", err)
 	}
 
 	return members, nil
+}
+
+func (dbm *DBModel) GetGroupMembersIDs(groupID string) ([]string, error) {
+	var membersIDs []string
+	q := `SELECT userID FROM group_members
+		 WHERE groupID=? AND isMember`
+
+	rows, err := dbm.DB.Query(q, groupID)
+	if err != nil {
+		return membersIDs, fmt.Errorf("GetGroupMembersIDs: query failed: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var userID string
+		err := rows.Scan(&userID)
+		if err != nil {
+			return membersIDs, fmt.Errorf("GetGroupMembersIDs: row scan failed: %w", err)
+		}
+
+		membersIDs = append(membersIDs, userID)
+	}
+
+	if err := rows.Err(); err != nil {
+		return membersIDs, fmt.Errorf("GetGroupMembersIDs: row scan failed: %w", err)
+	}
+
+	return membersIDs, nil
 }
 
 /*

@@ -246,12 +246,12 @@ func TestGetListOfMembers(t *testing.T) {
 	}
 
 	for _, group := range groups {
-		members, err := f.GetListOfMembers(group.ID)
+		members, err := f.GetListOfGroupMembers(group.ID)
 		if err != nil {
 			t.Fatal(err)
 		}
 		if !reflect.DeepEqual(members, group.Members) {
-			t.Fatalf("Expected %v, got %v",group.Members, members)
+			t.Fatalf("Expected %v, got %v", group.Members, members)
 		}
 	}
 }
@@ -297,7 +297,7 @@ func TestGetListOfUserGroups(t *testing.T) {
 			t.Fatal(err)
 		}
 		if !reflect.DeepEqual(groups, test.groups) {
-			t.Fatalf("test# %d: Expected %v, got %v",i, test.groups, groups)
+			t.Fatalf("test# %d: Expected %v, got %v", i, test.groups, groups)
 		}
 	}
 }
@@ -395,7 +395,7 @@ func TestGetGroupByID(t *testing.T) {
 		{
 			groupID: "1",
 			group: models.Group{
-				ID: "1", Name: "group1", Description: "group1 by user 2, id 1", CreatorID: "2", 
+				ID: "1", Name: "group1", Description: "group1 by user 2, id 1", CreatorID: "2",
 				DateCreate: time.Date(2023, time.November, 23, 10, 55, 23, 656479916, time.UTC),
 				Members: []models.UserBase{
 					{ID: "2", UserName: "test1"},
@@ -406,7 +406,7 @@ func TestGetGroupByID(t *testing.T) {
 		{
 			groupID: "2",
 			group: models.Group{
-				ID: "2", Name: "group2", Description: "group2 by user 2, id 2", CreatorID: "2", 
+				ID: "2", Name: "group2", Description: "group2 by user 2, id 2", CreatorID: "2",
 				DateCreate: time.Date(2023, time.November, 24, 10, 55, 23, 656479916, time.UTC),
 				Members: []models.UserBase{
 					{ID: "1", UserName: "no"},
@@ -418,7 +418,7 @@ func TestGetGroupByID(t *testing.T) {
 		{
 			groupID: "3",
 			group: models.Group{
-				ID: "3", Name: "group3", Description: "group3 by user 1, id 3", CreatorID: "1", 
+				ID: "3", Name: "group3", Description: "group3 by user 1, id 3", CreatorID: "1",
 				DateCreate: time.Date(2023, time.November, 25, 10, 55, 23, 656479916, time.UTC),
 				Members: []models.UserBase{
 					{ID: "1", UserName: "no"},

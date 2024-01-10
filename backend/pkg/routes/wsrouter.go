@@ -77,9 +77,9 @@ func CreateUniWsRoutes(app *application.Application) wsconnection.WSmux { // wsc
 
 func CreateChatWsRoutes(app *application.Application) wsconnection.WSmux { // wsconnection.WSmux is map[string]Replier
 	return wsconnection.WSmux{
-		webmodel.SendMessageToPrivateChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToPrivateChat)),
-		webmodel.ChatPortion:              sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
-		webmodel.UserOffline:              sendReplyForLoggedUser(wsconnection.FuncReplier(controllers.SendUserStatusToChatMembers(app, webmodel.UserQuitChat))),
+		webmodel.SendMessageToChat: sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplySendMessageToChat)),
+		webmodel.ChatPortion:       sendReplyForLoggedUser(wsconnection.FuncReplyCreator(controllers.ReplyChatPortion)),
+		webmodel.UserOffline:       sendReplyForLoggedUser(wsconnection.FuncReplier(controllers.SendUserStatusToChatMembers(app, webmodel.UserQuitChat))),
 	}
 }
 
