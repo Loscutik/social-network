@@ -106,7 +106,7 @@ func ReplySendMessageToChat(app *application.Application, currConnection *wsconn
 		return nil, currConnection.WSError(app, "get chat members from DB failed", err)
 	}
 
-	chatMessage = fillInChatMessage(app, currConnection, chatMessage, messageId) // create a new ws message with type webmodel.InputChatMessage
+	chatMessage = fillInChatMessage(app, currConnection, chatMessage, messageId, chatMembers) // create a new ws message with type webmodel.InputChatMessage
 
 	jsonMessage, usersSentTo, err := currConnection.SendMessageToClientRoom(app, webmodel.InputChatMessage, chatMessage)
 	if err != nil {
@@ -206,8 +206,7 @@ func ReplyChatPortion(app *application.Application, currConnection *wsconnection
 	currentRoom := currConnection.Client.Room
 
 	chat := models.Chat{
-		ID:   currentRoom.ID,
-		Name: "Private Chat",
+		ID: currentRoom.ID,
 	}
 
 	switch currentRoom.Type {
@@ -254,10 +253,18 @@ func newPrivateChat(app *application.Application, userID, recepientID string) (m
 sends a chat message to the users in chat
 used in ReplySendMessageToChat
 */
-func fillInChatMessage(app *application.Application, currConnection *wsconnection.UsersConnection, chatMessage webmodel.ChatMessage, messageID string) webmodel.ChatMessage {
+func fillInChatMessage(app *application.Application, currConnection *wsconnection.UsersConnection, chatMessage webmodel.ChatMessage, messageID string, chatMembers []string) webmodel.ChatMessage {
 	chatMessage.MessageID = messageID
 	chatMessage.UserID = currConnection.Client.UserID
 	chatMessage.UserName = currConnection.Client.UserName
-	chatMessage.ID = currConnection.Client.Room.ID // TODO: add userID OR groupID to this (atm it only has groupID)
+	if currConnection.Client.Room.Type == PRIVATE_CHAT_ROOM {
+		if currConnection.Client.UserID == chatMembers[0] {
+			chatMessage.ChatWithID = chatMembers[1]
+		} else {
+			chatMessage.ChatWithID = chatMembers[0]
+		}
+	} else {
+		chatMessage.ChatWithID = currConnection.Client.Room.ID
+	}
 	return chatMessage
 }

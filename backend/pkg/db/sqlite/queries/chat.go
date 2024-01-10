@@ -91,15 +91,22 @@ func (dbm *DBModel) GetPrivateChat(usrID1, usrID2 string) (models.Chat, error) {
 	var chat models.Chat
 	chat.Type = models.CHAT_TYPE_PRIVATE
 
-	q := `SELECT chatID 
-			FROM chat_members mb
-			WHERE mb.userID=?
-			  AND chatID IN (SELECT chatID FROM chat_members cmb WHERE cmb.userID=?) 
+	q := `SELECT mb1.chatID, users.userName 
+			FROM chat_members mb1
+			INNER JOIN chat_members mb2 ON mb1.chatID=mb2.chatID AND mb2.userID=?
+			LEFT JOIN users ON mb1.userID = users.id
+			WHERE mb1.userID=?
 	`
+	// TODO old query q := `SELECT chatID, users.userName  
+			// FROM chat_members mb
+			// LEFT JOIN users ON mb.userID = users.id
+			// WHERE mb.userID=?
+			//   AND chatID IN (SELECT chatID FROM chat_members cmb WHERE cmb.userID=?) 
+	// `//usrID2, usrID1
 
 	row := dbm.DB.QueryRow(q, usrID1, usrID2)
 
-	err := row.Scan(&chat.ID)
+	err := row.Scan(&chat.ID, &chat.Name)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return chat, models.ErrNoRecords
