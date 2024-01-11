@@ -1,15 +1,11 @@
 # Social-Network
 <br>
 <br>
-<br>
-<br>
 ## Introduction
 
 This is a project of social network website. Users can create their profiles, write and comment posts in a general feed and in groups, create group events and send private messages.
 
 Here you can find the [task description](https://github.com/01-edu/public/tree/master/subjects/social-network) and [>>> AUDIT QUESTIONS <<<](https://github.com/01-edu/public/tree/master/subjects/social-network/audit).
-<br>
-<br>
 <br>
 <br>
 ### After registering a profile, users can:
@@ -29,8 +25,6 @@ Here you can find the [task description](https://github.com/01-edu/public/tree/m
 - See notifications of important updates
 <br>
 <br>
-<br>
-<br>
 ### Used technologies
 
 **JavaScript** and **Vue.js** as its framework
@@ -38,8 +32,6 @@ Here you can find the [task description](https://github.com/01-edu/public/tree/m
 **Vite server** for the front-end part
 **GoLang** for handling all the requests and responses on back-end
 **SQLite** for handling all the back-end database operations
-<br>
-<br>
 <br>
 <br>
 ## How to launch
@@ -60,16 +52,13 @@ Then, please follow these steps:
 7. To stop the app, press `Ctrl+C` while focused in terminal
 <br>
 <br>
-<br>
-<br>
 You can use the following user accounts for testing, but we recommend creating your own for better user experience:
 
 |  Username  |  Password  |    E-mail    |
 |------------|------------|--------------|
 | no         | no         | no@no.no     |
 | yes        | yes        | yes@yes.yes  |
-<br>
-<br>
+
 <br>
 <br>
 ## Authors
@@ -78,4 +67,3 @@ You can use the following user accounts for testing, but we recommend creating y
 - [Lauri99](https://01.kood.tech/git/Lauri99)
 - [Obudarah](https://01.kood.tech/git/obudarah)
 - [Must Kass](https://01.kood.tech/git/Mustkass)
-<br>
