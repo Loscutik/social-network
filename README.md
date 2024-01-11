@@ -1,36 +1,55 @@
-# social-network
+# Social-Network
 
-This is a project made with Javascript with Vue as a framework running on the Vite server in the frontend and Go that handles all the requests/responses and SQLite that handles database operations in the backend.
+## Introduction
 
-# installation
+This is a project of social network website. Users can create their profiles, write and comment posts in a general feed and in groups, create group events and send private messages.
 
-install node dependencies
-you need to have nodeJS installed in your WSL2 along with npm.
+Here you can find the [task description](https://github.com/01-edu/public/tree/master/subjects/social-network) and [>>> audit questions <<<](https://github.com/01-edu/public/tree/master/subjects/social-network/audit).
 
-# usage
+### After registering a profile, users can:
 
-In WSL/Linux:
-After cloning the repo, go into main directory in terminal and launch command: `sh run_project.sh`. This will launch the frontend of the website.
-Then open *A NEW* terminal in `backend` directory and run command `go run .`. This will run the backend server of the project.
+- Set up profile visibility
+- Follow other users
+- Add best friends
+- Create posts in general feed
+- Set up a visibility for each created post
+- Write comments to other posts
+- Create groups
+- Join existing groups
+- Create group events
+- Mark if user will go to an event or not
+- Send private messages to other users
+- Participate in group chats
+- See notifications of important updates
 
-To stop the app, press `Ctrl+C` while focused in terminal
+### Used technologies
 
-In Windows:
-Go to the `/frontend` repository and run:
-`npm install`
-`npm run dev`
-Then go to the `/backend` repository and run:
-`go run .`
+**JavaScript** and **Vue.js** as its framework
+**CSS** and **Tailwind CSS** as its framework
+**Vite server** for the front-end part
+**GoLang** for handling all the requests and responses on back-end
+**SQLite** for handling all the back-end database operations
 
-#TODO: have it run on docker eventually
+## How to launch
 
+You may need to instal [Docker](https://www.docker.com/get-started/)and [Node.js](https://nodejs.org/en) to proceed.
 
-# 
-You will have to create a Facebook-like social network that will contain the following features:
+Then, please follow these steps:
 
-Followers
-Profile
-Posts
-Groups
-Notification
-Chats
+- Open the project folder
+- Launch your Docker app
+
+- Open a terminal
+- Type `docker compose up`
+- Open [http://localhost:8080/](http://localhost:8080/) in your web browser
+
+- Nice, you did it! :D The social network is now launched! 
+
+- To stop the app, press `Ctrl+C` while focused in terminal
+
+## Authors
+
+- [Hems Chrisworth](https://01.kood.tech/git/Hems_Chrisworth)
+- [Lauri99](https://01.kood.tech/git/Lauri99)
+- [Obudarah](https://01.kood.tech/git/obudarah)
+- [Must Kass](https://01.kood.tech/git/Mustkass)
