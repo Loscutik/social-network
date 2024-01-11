@@ -6,6 +6,7 @@ import { sortObjArrayByParameter } from "../helpers/helpers";
 import { currentUser } from "./userComponent";
 
 export const chatSockets = {} // chatRoomID is the key and the ws connection is the value for every property
+export const chatMessageInput = ref("")
 
 export const chatComponent = ref({
   chatList: [], //list of users in the friends list
