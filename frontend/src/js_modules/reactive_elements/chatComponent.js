@@ -109,6 +109,9 @@ export const chatComponent = ref({
         this.chatList[index].unreadMessages += 1;
       }
     })
+    setTimeout(function() {
+      chatComponent.value.messagesLoaded = true; // for scrolling to the bottom of new messages
+    }, 10)
     //this.getChatList(currentUser.value.userInfo.id); // TODO: get it working with sorting user list by last send messages
   }
 });

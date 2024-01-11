@@ -31,6 +31,14 @@ import { convertDateToDateString, convertDateToLocale } from '../../js_modules/h
     } 
   })
   
+  watch(() => chatComponent.value.messages.length, messages =>setTimeout(() => { // TODO: fix error when closing chat
+    chatBox.value.scrollTo({ // scroll to bottom of chat when messages have loaded
+      top: chatBox.value.scrollHeight,
+      left:0,
+      behavior: "smooth"
+    })
+  },10))
+  
   onMounted(() =>{
     watch(() => chatComponent.value.messagesLoaded, loaded => { // TODO: fix error when closing chat
       chatBox.value.scrollTo({ // scroll to bottom of chat when messages have loaded
@@ -70,9 +78,9 @@ import { convertDateToDateString, convertDateToLocale } from '../../js_modules/h
     </div>
 
     <!-- Input Box and Send Button -->
-    <div :style="{ borderBottomLeftRadius: '4px', borderBottomRightRadius: '4px'}" class="bg-gray-100 flex items-center justify-between p-4">
+    <div :style="{ borderBottomLeftRadius: '4px', borderBottomRightRadius: '4px'}" class="bg-gray-100 flex items-center justify-between p-4"  @keyup.enter="sendMessage">
       <input v-model="messageBody" class="flex-1 rounded border p-2" placeholder="Type your message..." />
-      <button class="hoverButton gradient-animation rounded ml-2 bg-purple-800 px-4 py-2 text-white" @click="sendMessage">Send</button>
+      <button class="hoverButton gradient-animation rounded ml-2 bg-purple-800 px-4 py-2 text-white"  @click="sendMessage">Send</button>
     </div>
   </div>
 </template>
