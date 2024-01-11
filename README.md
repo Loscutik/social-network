@@ -57,7 +57,8 @@ Then, please follow these steps:
 
 You can use the following user accounts for testing, but we recommend creating your own for better user experience:
 
-** Password is the first name of the user
+** Password is the first name of the user'
+** The profiles have no images because of Gitea so you can add your own if you want to test it!
 
 |  Username  |  Password  |    E-mail    |
 |------------|------------|--------------|
