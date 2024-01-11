@@ -10,11 +10,11 @@ Here you can find the [task description](https://github.com/01-edu/public/tree/m
 
 ### Used technologies
 
-**JavaScript** and **Vue.js** as its framework <br>
-**CSS** and **Tailwind CSS** as its framework <br>
+**JavaScript** with **Vue.js** as its framework <br>
+**CSS** and **Tailwind CSS** <br>
 **Vite server** for the front-end part <br>
-**GoLang** for handling all the requests and responses on back-end <br>
-**SQLite** for handling all the back-end database operations <br>
+**Go** for handling all the requests and responses on back-end <br>
+**SQLite3** for handling all the back-end database operations <br>
 
 <br>
 
@@ -42,7 +42,7 @@ You may need to install [Docker](https://www.docker.com/get-started/) and [Node.
 
 Then, please follow these steps:
 
-1. Open the project folder
+1. Open the project folder in a code editor like VS Code
 2. Launch your Docker app
 
 3. Open a terminal
@@ -57,11 +57,14 @@ Then, please follow these steps:
 
 You can use the following user accounts for testing, but we recommend creating your own for better user experience:
 
+** Password is the first name of the user
+
 |  Username  |  Password  |    E-mail    |
 |------------|------------|--------------|
-| no         | no         | no@no.no     |
-| yes        | yes        | yes@yes.yes  |
-
+| John       | John       | John@John.John|
+| kickstart  | kickstart  | Mary@Mary.Mary|
+|crystalman99| Jesse      | Jesse@Jesse.Jesse|
+| thaMan     | Benton     | Benton@Benton.Benton|
 <br>
 
 ## Authors

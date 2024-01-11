@@ -14,6 +14,7 @@ type UserCredentials struct {
 	FirstName   string `json:"firstName,omitempty"`
 	LastName    string `json:"lastName,omitempty"`
 	Image       string `json:"image,omitempty"`
+	AboutMe     string `json:"aboutMe,omitempty"`
 }
 
 func (u *UserCredentials) Validate() string {

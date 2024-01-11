@@ -172,7 +172,7 @@ export const wsResponseRouter = {
     eventInfo.value.renderEventInfo(payload);
   },
   createGroupEvent(payload) {
-    eventsComponent.value.eventsList.push(payload.data);
+    eventsComponent.value.renderNewGroupEvent(payload);
   },
   setUserOptionForEvent(payload) {
     eventsComponent.value.getEventInfo(payload.data.eventID);

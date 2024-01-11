@@ -26,6 +26,7 @@ type User struct {
 	Followings      []UserBase `json:"followings,omitempty"`
 	LastMessageDate string     `json:"lastMessageDate,omitempty"`
 	ProfileImg      string     `json:"profileImg,omitempty"`
+	AboutMe         string     `json:"aboutMe,omitempty"`
 }
 
 type UserBase struct {

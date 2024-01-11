@@ -11,7 +11,7 @@ import (
 )
 
 const (
-	ConstFields    = ` u.id, u.userName, u.email, u.dateCreate, u.dateBirth, u.gender, u.firstName, u.lastName, u.profileType `
+	ConstFields    = ` u.id, u.userName, u.email, u.dateCreate, u.dateBirth, u.gender, u.firstName, u.lastName, u.profileType, u.aboutMe `
 	UserBaseFields = ` users.id, users.userName `
 )
 
@@ -94,7 +94,7 @@ func (dbm *DBModel) GetUserByID(id string) (*models.User, error) {
 
 	user := &models.User{}
 	row := dbm.DB.QueryRow(q, id)
-	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.ProfileType)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.ProfileType, &user.AboutMe)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, models.ErrNoRecords
@@ -168,7 +168,7 @@ func (dbm *DBModel) GetUserByNameOrEmail(str string) (*models.User, error) {
 
 	user := &models.User{}
 	row := dbm.DB.QueryRow(q, str, str)
-	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.ProfileType, &user.Password)
+	err := row.Scan(&user.ID, &user.UserName, &user.Email, &user.DateCreate, &user.DateBirth, &user.Gender, &user.FirstName, &user.LastName, &user.ProfileType, &user.AboutMe, &user.Password)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, models.ErrNoRecords
@@ -285,8 +285,8 @@ func (dbm *DBModel) CheckUserByEmail(email string) error {
 inserts the new user into DB. It doesn't do any check of unique data. But if DB have some restricts, it will return an error
 */
 func (dbm *DBModel) InsertUser(user *models.User) error {
-	q := `INSERT INTO users  (id, userName, email, password_hash, dateCreate, dateBirth, gender, firstName, lastName, profileType) VALUES (?,?,?,?,?,?,?,?,?,?)`
-	_, err := dbm.DB.Exec(q, user.ID, user.UserName, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName, user.ProfileType)
+	q := `INSERT INTO users  (id, userName, email, password_hash, dateCreate, dateBirth, gender, firstName, lastName, profileType, aboutMe) VALUES (?,?,?,?,?,?,?,?,?,?, ?)`
+	_, err := dbm.DB.Exec(q, user.ID, user.UserName, user.Email, user.Password, user.DateCreate, user.DateBirth, user.Gender, user.FirstName, user.LastName, user.ProfileType, user.AboutMe)
 	if err != nil {
 		return err
 	}

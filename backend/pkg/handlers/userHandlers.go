@@ -87,7 +87,9 @@ func LoginUser(app *application.Application) http.Handler {
 			errorhandle.ServerError(app, w, r, "LoginUser: unmarshalling failed", err)
 			return
 		}
-
+		if body.UserName == "" { // if when registering and username isn't specified
+			body.UserName = body.FirstName
+		}
 		user, err := app.DBModel.GetUserByNameOrEmail(body.UserName)
 		if err != nil {
 			if err == models.ErrNoRecords {

@@ -7,5 +7,6 @@ CREATE TABLE users (
 	dateBirth TIMESTAMP NOT NULL,
 	gender TEXT NOT NULL,    
 	firstName TEXT NOT NULL,
+	aboutMe TEXT NOT NULL,
 	lastName TEXT NOT NULL
 );

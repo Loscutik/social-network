@@ -17,6 +17,7 @@ func CreateUser(u webmodel.UserCredentials) (*models.User, error) {
 		Gender:     u.Gender,
 		FirstName:  u.FirstName,
 		LastName:   u.LastName,
+		AboutMe:    u.AboutMe,
 	}
 	var err error
 

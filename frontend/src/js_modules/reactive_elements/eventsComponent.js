@@ -27,6 +27,13 @@ export const eventsComponent = ref({
   },
   getEventInfo(eventID) {
     ws.request("getGroupEvent", eventID);
+  },
+  renderNewGroupEvent(payload) {
+    if (this.eventsList) {
+      this.eventsList.push(payload.data);
+    } else {
+      this.eventsList = [payload.data]
+    }
   }
 });
 
