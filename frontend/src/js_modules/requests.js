@@ -1,3 +1,4 @@
+import { LOGIN_INVALID_CREDENTIALS } from "./consts"
 import { formToObj } from "./helpers/helpers"
 import { postsComponent } from "./reactive_elements/postComponent"
 
@@ -7,7 +8,6 @@ export async function sendLogin(event) {
         method: "POST",
         body: JSON.stringify(loginObj) 
     }
-    console.log(loginObj)
     try {
         const resp = await fetch("http://localhost:8000/loginUser", init)
         if (resp.ok) {
@@ -21,7 +21,7 @@ export async function sendLogin(event) {
         }
     } catch (err) {
         console.log(err)
-        return "Invalid credentials"
+        return LOGIN_INVALID_CREDENTIALS
     }
 }
 
@@ -73,6 +73,23 @@ export async function submitPostImg(image, postID) {
     }
 }
 
-function hasValue(post, postID) {
-    return post.id == postID
+export async function submitCommentImg(image, commentID) {
+  const payload = { image: image, commentID: commentID };
+  const init = {
+    method: "POST",
+    body: JSON.stringify(payload),
+  };
+  try {
+    const resp = await fetch("http://localhost:8000/submitCommentImg", init);
+    if (resp.ok) {
+      const parsed = await resp.json();
+      return parsed;
+    } else {
+      const parsedResp = await resp.json();
+      throw new Error(parsedResp);
+    }
+  } catch (err) {
+    console.log(err);
+    alert(err);
+  }
 }

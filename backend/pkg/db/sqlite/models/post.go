@@ -54,6 +54,7 @@ type Content struct {
 	DateCreate   time.Time     `json:"dateCreate,omitempty"`
 	Likes        []int         `json:"likes,omitempty"` // index 0 keeps number of dislikes, index 1 keeps number of likes
 	Images       []string      `json:"-"`
+	Image        string        `json:"image,omitempty"`
 	UserReaction UserReactions `json:"userReaction,omitempty"` //-1 => no reaction
 }
 

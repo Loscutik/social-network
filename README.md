@@ -33,6 +33,7 @@ Here you can find the [task description](https://github.com/01-edu/public/tree/m
 - Send private messages to other users
 - Participate in group chats
 - See notifications of important updates
+- ** To select specific people that see posts, use the 'close friends' functionality once a user is following you.
 
 <br>
 
@@ -57,8 +58,6 @@ Then, please follow these steps:
 
 You can use the following user accounts for testing, but we recommend creating your own for better user experience:
 
-** Password is the first name of the user'
-** The profiles have no images because of Gitea so you can add your own if you want to test it!
 
 |  Username  |  Password  |    E-mail    |
 |------------|------------|--------------|

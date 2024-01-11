@@ -56,6 +56,9 @@ func (dbm *DBModel) GetCommentsByPostID(postID, userIDForReaction string, limit,
 		if err != nil {
 			return nil, err
 		}
+		if len(comment.Content.Images) > 0 {
+			comment.Content.Image = "img/comment/" + comment.Content.Images[0]
+		}
 
 		comments = append(comments, comment)
 	}

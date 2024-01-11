@@ -3,6 +3,7 @@ package helpers
 import (
 	"encoding/base64"
 	"errors"
+	"fmt"
 	"net/http"
 	"os"
 	"strings"
@@ -39,15 +40,15 @@ func CreateUserImgFromBytes(bytes []byte, userID, imgType string) (string, error
 	return fileName, nil
 }
 
-func CreatePostImgFromBytes(bytes []byte, postID, imgType string) (string, error) {
+func CreateImgFromBytes(bytes []byte, ID, imgType, contentType string) (string, error) {
 
 	mimeType := http.DetectContentType(bytes)
 	fileExtension := strings.Split(mimeType, "/")
 	if fileExtension[0] != "image" {
-		return "", errors.New("invalid file type as profile img")
+		return "", errors.New("invalid file type as img")
 	}
-	fileName := postID + "." + fileExtension[1]
-	f, err := os.Create("data/img/post/" + fileName)
+	fileName := ID + "." + fileExtension[1]
+	f, err := os.Create(fmt.Sprintf("data/img/%s/%s", contentType, fileName))
 	if err != nil {
 		return "", err
 	}

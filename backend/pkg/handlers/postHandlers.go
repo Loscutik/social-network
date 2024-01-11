@@ -17,6 +17,7 @@ import (
 )
 
 type contestKey string
+
 const CTX_USER = contestKey("userSession")
 
 // page functions
@@ -90,7 +91,7 @@ func SubmitPostImg(app *application.Application) http.Handler {
 		if imageData.Image != "" {
 			img := strings.Split(imageData.Image, ",")
 			bytes, _ := helpers.ConvertBase64ToImg(img[1])
-			fileName, _ := helpers.CreatePostImgFromBytes(bytes, imageData.PostID, img[0])
+			fileName, _ := helpers.CreateImgFromBytes(bytes, imageData.PostID, img[0], "post")
 			app.DBModel.ModifyPost(imageData.PostID, "", "", []string{fileName})
 			payload, _ := json.Marshal(fileName)
 			w.WriteHeader(http.StatusOK)

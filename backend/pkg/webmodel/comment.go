@@ -8,6 +8,12 @@ type Comment struct {
 	PostID     string    `json:"postID"`
 	Content    string    `json:"content"`
 	DateCreate time.Time `json:"date,omitempty"`
+	Image      string    `json:"image,omitempty"`
+}
+
+type CommentImg struct {
+	Image     string
+	CommentID string
 }
 
 func (c *Comment) Validate() string {
