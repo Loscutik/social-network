@@ -1,13 +1,16 @@
 # Social-Network
+
 <br>
-<br>
+
 ## Introduction
 
 This is a project of social network website. Users can create their profiles, write and comment posts in a general feed and in groups, create group events and send private messages.
 
 Here you can find the [task description](https://github.com/01-edu/public/tree/master/subjects/social-network) and [>>> AUDIT QUESTIONS <<<](https://github.com/01-edu/public/tree/master/subjects/social-network/audit).
+
 <br>
 <br>
+
 ### After registering a profile, users can:
 
 - Set up profile visibility
@@ -23,8 +26,10 @@ Here you can find the [task description](https://github.com/01-edu/public/tree/m
 - Send private messages to other users
 - Participate in group chats
 - See notifications of important updates
+
 <br>
 <br>
+
 ### Used technologies
 
 **JavaScript** and **Vue.js** as its framework
@@ -32,8 +37,10 @@ Here you can find the [task description](https://github.com/01-edu/public/tree/m
 **Vite server** for the front-end part
 **GoLang** for handling all the requests and responses on back-end
 **SQLite** for handling all the back-end database operations
+
 <br>
 <br>
+
 ## How to launch
 
 You may need to instal [Docker](https://www.docker.com/get-started/) and [Node.js](https://nodejs.org/en) to proceed.
@@ -50,8 +57,10 @@ Then, please follow these steps:
 6. Nice, you did it! :D The social network is now launched! 
 
 7. To stop the app, press `Ctrl+C` while focused in terminal
+
 <br>
 <br>
+
 You can use the following user accounts for testing, but we recommend creating your own for better user experience:
 
 |  Username  |  Password  |    E-mail    |
@@ -61,6 +70,7 @@ You can use the following user accounts for testing, but we recommend creating y
 
 <br>
 <br>
+
 ## Authors
 
 - [Hems Chrisworth](https://01.kood.tech/git/Hems_Chrisworth)
