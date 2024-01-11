@@ -51,7 +51,7 @@ function loadPageData() {
         </div>
       </div>
     </div>
-    
+    <ChatComponent></ChatComponent>
   </div>
     
     

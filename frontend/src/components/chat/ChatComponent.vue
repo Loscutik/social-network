@@ -6,5 +6,5 @@ import Chatlist from './Chatlist.vue';
 
 <template>
     <Chatlist></Chatlist>
-      <Chat v-if="chatComponent.isChatOpen"></Chat>
+      
 </template>
