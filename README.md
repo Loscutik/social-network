@@ -38,7 +38,7 @@ Here you can find the [task description](https://github.com/01-edu/public/tree/m
 
 ## How to launch
 
-You may need to instal [Docker](https://www.docker.com/get-started/) and [Node.js](https://nodejs.org/en) to proceed.
+You may need to install [Docker](https://www.docker.com/get-started/) and [Node.js](https://nodejs.org/en) to proceed.
 
 Then, please follow these steps:
 
@@ -51,7 +51,7 @@ Then, please follow these steps:
 
 6. Nice, you did it! The social network is now launched! 😀
 
-7. To stop the app, press `Ctrl+C` while focused in terminal
+7. To stop the app, press `Ctrl+C` while focused on terminal
 
 <br>
 
