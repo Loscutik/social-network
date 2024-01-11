@@ -1,7 +1,5 @@
 # Social-Network
 
-<br>
-
 ## Introduction
 
 This is a project of social network website. Users can create their profiles, write and comment posts in a general feed and in groups, create group events and send private messages.
@@ -9,6 +7,15 @@ This is a project of social network website. Users can create their profiles, wr
 Here you can find the [task description](https://github.com/01-edu/public/tree/master/subjects/social-network) and [>>> AUDIT QUESTIONS <<<](https://github.com/01-edu/public/tree/master/subjects/social-network/audit).
 
 <br>
+
+### Used technologies
+
+**JavaScript** and **Vue.js** as its framework <br>
+**CSS** and **Tailwind CSS** as its framework <br>
+**Vite server** for the front-end part <br>
+**GoLang** for handling all the requests and responses on back-end <br>
+**SQLite** for handling all the back-end database operations <br>
+
 <br>
 
 ### After registering a profile, users can:
@@ -28,18 +35,6 @@ Here you can find the [task description](https://github.com/01-edu/public/tree/m
 - See notifications of important updates
 
 <br>
-<br>
-
-### Used technologies
-
-**JavaScript** and **Vue.js** as its framework <br>
-**CSS** and **Tailwind CSS** as its framework <br>
-**Vite server** for the front-end part <br>
-**GoLang** for handling all the requests and responses on back-end <br>
-**SQLite** for handling all the back-end database operations <br>
-
-<br>
-<br>
 
 ## How to launch
 
@@ -54,11 +49,10 @@ Then, please follow these steps:
 4. Type `docker compose up`
 5. Open [http://localhost:8080/](http://localhost:8080/) in your web browser
 
-6. Nice, you did it! :D The social network is now launched! 
+6. Nice, you did it! The social network is now launched! 😀
 
 7. To stop the app, press `Ctrl+C` while focused in terminal
 
-<br>
 <br>
 
 You can use the following user accounts for testing, but we recommend creating your own for better user experience:
@@ -68,7 +62,6 @@ You can use the following user accounts for testing, but we recommend creating y
 | no         | no         | no@no.no     |
 | yes        | yes        | yes@yes.yes  |
 
-<br>
 <br>
 
 ## Authors
