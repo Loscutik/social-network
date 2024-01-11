@@ -32,11 +32,11 @@ Here you can find the [task description](https://github.com/01-edu/public/tree/m
 
 ### Used technologies
 
-**JavaScript** and **Vue.js** as its framework
-**CSS** and **Tailwind CSS** as its framework
-**Vite server** for the front-end part
-**GoLang** for handling all the requests and responses on back-end
-**SQLite** for handling all the back-end database operations
+**JavaScript** and **Vue.js** as its framework <br>
+**CSS** and **Tailwind CSS** as its framework <br>
+**Vite server** for the front-end part <br>
+**GoLang** for handling all the requests and responses on back-end <br>
+**SQLite** for handling all the back-end database operations <br>
 
 <br>
 <br>
